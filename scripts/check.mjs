@@ -31,7 +31,7 @@ for (const f of htmlFiles) {
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1];
   if (!title) { err(url, 'нет <title>'); continue; }
   const t = unesc(title);
-  if (!isApp && t.length > 66) warn(url, `длинный title (${t.length}): ${t}`);
+  if (!isApp && t.length > 60) warn(url, `длинный title (${t.length}): ${t}`);
   if (t.length < 15) err(url, 'слишком короткий title');
   if (url !== '/404.html') { if (titles.has(t)) err(url, `повтор title с ${titles.get(t)}: ${t}`); titles.set(t, url); }
   const d = unesc((html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '');
@@ -46,6 +46,7 @@ for (const f of htmlFiles) {
   if (!/<html lang="ru"/.test(html)) err(url, 'нет lang="ru"');
   const h1 = (html.match(/<h1[\s>]/g) || []).length;
   if (!isApp && h1 !== 1) err(url, `H1 найдено ${h1}`);
+  if (!isApp) { const lv = [...html.matchAll(/<h([1-6])[\s>]/g)].map(m => +m[1]); for (let i = 1; i < lv.length; i++) if (lv[i] > lv[i - 1] + 1) { err(url, `пропуск уровня заголовков: h${lv[i - 1]} → h${lv[i]}`); break; } }
   const robots = (html.match(/<meta name="robots" content="([^"]*)"/) || [])[1] || '';
   if (url !== '/404.html' && /noindex/.test(robots)) err(url, 'страница закрыта от индекса');
   if (html.length > 260000) { big++; warn(url, `тяжёлая страница: ${(html.length / 1024) | 0} КБ`); }

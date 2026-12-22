@@ -5,7 +5,7 @@ import { esc, ldJson } from './util.mjs';
 import { SITE_NAME, verification } from './config.mjs';
 import { nodes, crumbNode } from './shell.mjs';
 
-export const APP_TITLE = 'Мой глобус — интерактивный 3D-глобус: отметить города и страны';
+export const APP_TITLE = 'Мой глобус — 3D-глобус: отметить города и страны';
 export const APP_DESCRIPTION = 'Откройте 3D-глобус и отметьте, где вы были: введите город — страна подставится сама. Вращайте Землю и приближайте до улиц. Бесплатно, без рекламы.';
 
 export function patchApp(html, site) {

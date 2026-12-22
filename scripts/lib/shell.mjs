@@ -53,7 +53,7 @@ ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}ol.steps li{counter-
 .faq h3{margin:18px 0 4px}.faq p{margin:0 0 6px}
 .note{font-size:14.5px;color:var(--mute)}
 .az{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 18px}.az a{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 9px;font-weight:600}
-footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mute);font-size:14.5px}footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:22px}footer h4{margin:0 0 8px;color:var(--text);font-size:15px}footer ul{list-style:none;margin:0;padding:0}footer li{margin:4px 0}footer a{color:var(--mute)}footer a:hover{color:var(--text)}
+footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mute);font-size:14.5px}footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:22px}footer .fh{margin:0 0 8px;color:var(--text);font-size:15px;font-weight:700}footer ul{list-style:none;margin:0;padding:0}footer li{margin:4px 0}footer a{color:var(--mute)}footer a:hover{color:var(--text)}
 `.replace(/\n/g, '').replace(/\s{2,}/g, ' ');
 
 const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="lg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#3a4a68"/><stop offset="1" stop-color="#10151f"/></radialGradient></defs><circle cx="16" cy="16" r="14.5" fill="url(#lg)" stroke="#2e384c"/><path d="M5 13c4-3 7-1 9 1s5 1 6 4-3 5-6 5-6-2-8-5z" fill="#27324a" opacity=".9"/><circle cx="21" cy="11" r="2.6" fill="#ffcf6a"/><circle cx="21" cy="11" r="5" fill="#ffcf6a" opacity=".22"/></svg>`;
@@ -121,10 +121,10 @@ ${crumbs.length > 1 ? crumbsHtml(crumbs) : ''}
 ${p.body}
 </div></main>
 <footer><div class="wrap"><div class="cols">
-<div><h4>${SITE_NAME}</h4><p>Бесплатный интерактивный глобус для личной карты путешествий. Без рекламы и трекеров.</p><p><a class="btn sm" href="/app/">Открыть глобус</a></p></div>
-<div><h4>Карты и списки</h4><ul><li><a href="/karta-mira/">Карта мира со странами</a></li><li><a href="/strany/">Все страны от А до Я</a></li><li><a href="/stolicy-stran-mira/">Столицы стран мира</a></li><li><a href="/skolko-stran-v-mire/">Сколько стран в мире</a></li></ul></div>
-<div><h4>Части света</h4><ul><li><a href="/strany/evropa/">Страны Европы</a></li><li><a href="/strany/aziya/">Страны Азии</a></li><li><a href="/strany/afrika/">Страны Африки</a></li><li><a href="/strany/severnaya-amerika/">Северная Америка</a></li><li><a href="/strany/yuzhnaya-amerika/">Южная Америка</a></li><li><a href="/strany/okeaniya/">Океания</a></li></ul></div>
-<div><h4>О сайте</h4><ul><li><a href="/kak-otmetit-posesennye-strany/">Как отметить страны на карте</a></li><li><a href="/globus-onlayn/">Глобус онлайн</a></li><li><a href="/o-proekte/">О проекте</a></li><li><a href="/istochniki-dannykh/">Источники данных</a></li><li><a href="/konfidentsialnost/">Конфиденциальность</a></li><li><a href="/llms.txt">llms.txt</a> · <a href="/data/countries.json">открытые данные</a></li></ul></div>
+<div><p class="fh">${SITE_NAME}</p><p>Бесплатный интерактивный глобус для личной карты путешествий. Без рекламы и трекеров.</p><p><a class="btn sm" href="/app/">Открыть глобус</a></p></div>
+<div><p class="fh">Карты и списки</p><ul><li><a href="/karta-mira/">Карта мира со странами</a></li><li><a href="/strany/">Все страны от А до Я</a></li><li><a href="/stolicy-stran-mira/">Столицы стран мира</a></li><li><a href="/skolko-stran-v-mire/">Сколько стран в мире</a></li></ul></div>
+<div><p class="fh">Части света</p><ul><li><a href="/strany/evropa/">Страны Европы</a></li><li><a href="/strany/aziya/">Страны Азии</a></li><li><a href="/strany/afrika/">Страны Африки</a></li><li><a href="/strany/severnaya-amerika/">Северная Америка</a></li><li><a href="/strany/yuzhnaya-amerika/">Южная Америка</a></li><li><a href="/strany/okeaniya/">Океания</a></li></ul></div>
+<div><p class="fh">О сайте</p><ul><li><a href="/kak-otmetit-posesennye-strany/">Как отметить страны на карте</a></li><li><a href="/globus-onlayn/">Глобус онлайн</a></li><li><a href="/o-proekte/">О проекте</a></li><li><a href="/istochniki-dannykh/">Источники данных</a></li><li><a href="/konfidentsialnost/">Конфиденциальность</a></li><li><a href="/llms.txt">llms.txt</a> · <a href="/data/countries.json">открытые данные</a></li></ul></div>
 </div>
 <p class="note" style="margin-top:22px">Границы стран: Natural Earth. Улицы: © участники OpenStreetMap, Overture Maps. Обновлено ${CONTENT_DATE.split('-').reverse().join('.')}.${EMAIL ? ` Почта: <a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>.` : ''}</p>
 </div></footer>

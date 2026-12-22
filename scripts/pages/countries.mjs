@@ -31,7 +31,7 @@ export function countryPages(ctx) {
       feats: co.feats, others, cities, capital: cap ? { lon: cap.lon, lat: cap.lat } : null, tiny: isTiny(co),
       label: `${co.ru} на карте`, desc: `Карта: ${co.ru} и ${n ? 'соседние страны' : 'ближайшие земли'}. Звезда — ${co.type === 'T' ? 'главный город' : 'столица'}, точки — крупные города.`, uid: 'k' + idx,
     });
-    const fig = `<figure>${svg}<figcaption>${esc(co.ru)} на карте: звезда — ${co.type === 'T' ? 'главный город' : 'столица'}, точки — крупные города. Соседние государства показаны серым.</figcaption></figure>`;
+    const fig = `<figure>${svg}<figcaption>${esc(co.ru)} на карте: звезда — ${co.type === 'T' ? 'главный город' : 'столица'}, точки — крупные города.${n ? ' Соседние государства показаны серым.' : ''}</figcaption></figure>`;
 
     /* ---- facts ---- */
     const rows = [];
@@ -87,7 +87,7 @@ export function countryPages(ctx) {
 
     /* ---- title, description, data for search engines ---- */
     const tail = n ? 'столица, соседи, города' : 'столица и города';
-    const title = fit([`${co.ru} на карте мира: ${tail}`, `${co.ru} на карте: ${tail}`, `${co.ru} на карте мира`], 62);
+    const title = fit([`${co.ru} на карте мира: ${tail}`, `${co.ru} на карте: ${tail}`, `${co.ru} на карте мира`], 60);
     let desc = `Где находится ${co.ru}: ${placeLabel(co, part)}. ${co.type === 'T' ? 'Главный город' : 'Столица'} — ${cap ? cap.ru : co.capRu}.`;
     if (n) { const names = mainNeighbours(co, nb).map(o => o.ru); const nbs = ' Соседи: ' + fewNames(names, 4) + '.'; if (names.length && (desc + nbs).length < 135) desc += nbs; }
     else if (co.type !== 'T') desc += ' Островное государство.';
