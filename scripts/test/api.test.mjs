@@ -7,7 +7,7 @@ process.env.DATABASE_URL = 'postgres://test:test@db.example.test/globus';
 process.env.GLOBUS_SQL_URL = mock.url;
 
 const mods = {};
-for (const n of ['enter', 'me', 'places', 'logout', 'health', 'friends', 'messages']) mods[n] = (await import(`../../api/${n}.js`)).default;
+for (const n of ['enter', 'me', 'places', 'logout', 'health', 'friends', 'messages', 'push']) mods[n] = (await import(`../../api/${n}.js`)).default;
 
 let failed = 0, passed = 0;
 const ok = (cond, name, extra) => { if (cond) passed++; else { failed++; console.log('✗', name, extra === undefined ? '' : JSON.stringify(extra)); } };
@@ -436,6 +436,62 @@ ok(r.status === 200 && r.data.created === true && r.data.places.length === 0, '�
 
   await call('me', 'DELETE', { password: 'secret-Лена' }, { cookie: lena });
   ok(mock.db.prepare('select count(*) c from messages where from_id = ? or to_id = ?').get(by['Лена'], by['Лена']).c === 0, 'с аккаунтом стирается переписка');
+}
+
+// ---------- уведомления ----------
+{
+  const c = await import('node:crypto'), { createServer } = await import('node:http'), { encrypt, goodEndpoint } = await import('../../api/_lib/push.js');
+  const u = s => Buffer.from(s, 'base64url');
+  // пример из RFC 8291, приложение A
+  const sample = encrypt('When I grow up, I want to be a watermelon', 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', 'BTBZMqHH6r4Tts7J_aSIgg', { salt: u('DGv6ra1nlYgDCS1FRnbzlw'), secret: u('yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw') });
+  ok(sample.toString('base64url') === 'DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN', 'шифрование совпадает с примером из стандарта', sample.toString('base64url'));
+
+  for (const [e, want] of [['https://web.push.apple.com/abc', true], ['https://fcm.googleapis.com/fcm/send/x', true], ['https://updates.push.services.mozilla.com/wpush/v2/x', true], ['http://web.push.apple.com/a', false], ['https://evil.example/', false], ['https://push.apple.com.evil.example/', false], ['https://169.254.169.254/', false], ['https://fcm.googleapis.com:8443/', false], ['https://a@fcm.googleapis.com/', false], [5, false]]) ok(goodEndpoint(e) === want, 'адрес службы: ' + e);
+
+  const got = []; let answer = 201;
+  const srv = createServer((q, s) => { const b = []; q.on('data', x => b.push(x)); q.on('end', () => { got.push({ url: q.url, headers: q.headers, body: Buffer.concat(b) }); s.writeHead(answer).end(); }); });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}/`;
+  process.env.GLOBUS_PUSH_TEST = base;
+  const device = name => { const e = c.createECDH('prime256v1'); e.generateKeys(); const auth = c.randomBytes(16); return { e, auth, sub: { endpoint: base + name, keys: { p256dh: e.getPublicKey('base64url'), auth: auth.toString('base64url') } } }; };
+  const open = (d, b) => {   // как это делает браузер
+    const salt = b.subarray(0, 16), pub = b.subarray(21, 86), data = b.subarray(86), h = (i, s, n, l) => Buffer.from(c.hkdfSync('sha256', i, s, n, l));
+    const ikm = h(d.e.computeSecret(pub), d.auth, Buffer.concat([Buffer.from('WebPush: info\0'), d.e.getPublicKey(), pub]), 32);
+    const x = c.createDecipheriv('aes-128-gcm', h(ikm, salt, Buffer.from('Content-Encoding: aes128gcm\0'), 16), h(ikm, salt, Buffer.from('Content-Encoding: nonce\0'), 12));
+    x.setAuthTag(data.subarray(-16)); const p = Buffer.concat([x.update(data.subarray(0, -16)), x.final()]); return JSON.parse(p.subarray(0, -1).toString());
+  };
+  const enter = (nick, ip) => call('enter', 'POST', { nick, password: 'secret-' + nick, create: true }, { ip }).then(x => x.cookie);
+  const ira = await enter('Ира', '10.8.0.1'), yan = await enter('Ян Пуш', '10.8.0.2');
+  await call('friends', 'POST', { nick: 'Ян Пуш' }, { cookie: ira }); await call('friends', 'POST', { nick: 'Ира' }, { cookie: yan });
+  r = await call('push', 'GET'); ok(r.status === 401, 'ключ уведомлений без входа не нужен', r.status);
+  r = await call('push', 'GET', undefined, { cookie: yan }); const key = r.data.key;
+  ok(u(key).length === 65, 'ключ сервера создан', r.data);
+  const phone = device('phone');
+  r = await call('push', 'POST', { endpoint: 'https://evil.example/', keys: phone.sub.keys }, { cookie: yan }); ok(r.status === 400, 'чужой адрес не принимается', r);
+  r = await call('push', 'POST', { ...phone.sub, keys: { p256dh: 'x', auth: 'y' } }, { cookie: yan }); ok(r.status === 400, 'плохие ключи не принимаются', r);
+  r = await call('push', 'POST', phone.sub, { cookie: yan }); ok(r.status === 200, 'телефон Яна подписан', r);
+  await call('push', 'POST', phone.sub, { cookie: yan }); ok(mock.db.prepare('select count(*) c from push_subs').get().c === 1, 'повторная подписка не двоится');
+  await call('messages', 'POST', { with: 'Ян Пуш', text: 'Привет!\nТы где? 🙂' }, { cookie: ira });
+  ok(got.length === 1 && got[0].url === '/phone', 'уведомление ушло на телефон Яна', got.length);
+  const msg = open(phone, got[0].body);
+  ok(msg.from === 'Ира' && msg.text === 'Привет! Ты где? 🙂' && msg.unread === 1, 'телефон расшифровал: от кого и что', msg);
+  ok(!got[0].body.includes('Привет'), 'по дороге текст зашифрован');
+  const m = /^vapid t=([^.]+)\.([^.]+)\.([^,]+), k=(.+)$/.exec(got[0].headers.authorization), claims = JSON.parse(u(m[2]));
+  const pub = c.createPublicKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', x: u(key).subarray(1, 33).toString('base64url'), y: u(key).subarray(33).toString('base64url') } });
+  ok(m[4] === key && c.verify('sha256', Buffer.from(m[1] + '.' + m[2]), { key: pub, dsaEncoding: 'ieee-p1363' }, u(m[3])) && claims.aud === base.slice(0, -1) && claims.exp * 1000 - Date.now() < 864e5 && claims.sub.startsWith('https://'), 'подпись сервера верна', claims);
+  await call('messages', 'POST', { with: 'Ира', text: 'тут' }, { cookie: yan }); ok(got.length === 1, 'себе и тому, кто не включал, ничего не шлём');
+  await call('messages', 'POST', { with: 'Ян Пуш', text: 'я'.repeat(1000) }, { cookie: ira });
+  ok(got[1].body.length < 4096 && [...open(phone, got[1].body).text].length === 160, 'длинное сообщение укорочено');
+  // на этом же телефоне вошёл другой человек
+  await call('push', 'POST', phone.sub, { cookie: ira }); await call('messages', 'POST', { with: 'Ян Пуш', text: 'x' }, { cookie: ira });
+  ok(got.length === 2, 'после смены аккаунта на телефоне прежнему владельцу сюда не приходит');
+  await call('push', 'POST', phone.sub, { cookie: yan }); answer = 410; await call('messages', 'POST', { with: 'Ян Пуш', text: 'x' }, { cookie: ira });
+  ok(got.length === 3 && mock.db.prepare('select count(*) c from push_subs').get().c === 0, 'мёртвая подписка стирается');
+  answer = 500; await call('push', 'POST', phone.sub, { cookie: yan }); r = await call('messages', 'POST', { with: 'Ян Пуш', text: 'x' }, { cookie: ira });
+  ok(r.status === 200, 'сбой службы уведомлений не мешает сообщению');
+  await call('push', 'DELETE', { endpoint: phone.sub.endpoint }, { cookie: ira }); ok(mock.db.prepare('select count(*) c from push_subs').get().c === 1, 'чужую подписку не выключить');
+  await call('logout', 'POST', {}, { cookie: yan }); ok(mock.db.prepare('select count(*) c from push_subs').get().c === 0, 'после выхода уведомления на это устройство не идут');
+  srv.close(); delete process.env.GLOBUS_PUSH_TEST;
 }
 
 // ---------- ошибки базы ----------

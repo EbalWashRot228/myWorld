@@ -7,6 +7,7 @@ import { route, json, readJson, HttpError } from './_lib/http.js';
 import { sql } from './_lib/db.js';
 import { currentUser, clearCookie, hit, tooMany } from './_lib/auth.js';
 import { peerOf } from './_lib/friends.js';
+import { notify } from './_lib/push.js';
 
 const PAGE = 50, MAX_TEXT = 1000;
 const idOf = v => (/^\d{1,15}$/.test(v || '') ? v : null);
@@ -36,6 +37,8 @@ export default route(['GET', 'POST'], async request => {
     const peer = await openPeer(user, body.with);
     if (await hit('msg:' + user.id, 60) > 30) throw tooMany();
     const { rows } = await sql('insert into messages (from_id, to_id, body, at) values ($1, $2, $3, $4) returning id, from_id, body, at', [user.id, peer.id, text, Date.now()]);
+    const line = [...text.replace(/\s+/g, ' ')];
+    await notify(peer.id, { from: user.nick, text: line.length > 160 ? line.slice(0, 159).join('') + '…' : line.join('') });
     return json({ ok: true, message: shape(rows[0], user) });
   }
 

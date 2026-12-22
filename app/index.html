@@ -215,6 +215,7 @@ body.gated #top,body.gated #sheet{visibility:hidden}
 
 <style>
 #acct,#inst,#fr{position:fixed;inset:0;z-index:6;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#inst{z-index:8}
 #acct .card,#inst .card,#fr .card{width:min(360px,100%);padding:20px 16px 12px;border-radius:26px;display:flex;flex-direction:column;gap:10px;background:rgba(36,39,48,.92)}
 #acct h2,#inst h2,#fr h2{font:700 21px/1.2 var(--display);letter-spacing:-.015em;padding:0 4px;overflow-wrap:anywhere}
 #acct .say,#inst .say,#fr .say{color:var(--text2);font-size:14px;padding:0 4px}
@@ -227,6 +228,10 @@ body.gated #top,body.gated #sheet{visibility:hidden}
 .seg button{flex:1;min-height:34px;border-radius:10px;font-size:14px;font-weight:600;color:var(--text2)}
 .seg button[aria-selected=true],.seg button[aria-pressed=true]{background:rgba(255,255,255,.16);color:var(--text)}
 #frbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
+.bell{flex:none;display:flex;align-items:center;gap:10px;padding:8px 6px 8px 12px;border-radius:16px;border:.5px solid var(--line);font-size:14px;line-height:1.3;color:var(--text2)}
+.bell span{flex:1;min-width:0}
+.bell button{flex:none;min-height:40px;padding:0 10px;color:#4ca7ff;font-size:15px;font-weight:600}
+#chatbell{margin:10px 12px 0}
 #frpeople{list-style:none;display:flex;flex-direction:column;gap:8px}
 #frpeople li{display:flex;align-items:center;gap:8px;min-height:60px;padding:4px 6px;border-radius:16px;background:var(--fill)}
 #frpeople .open{flex:1;min-width:0;min-height:52px;padding:0 6px;text-align:left}
@@ -311,6 +316,7 @@ body.gated #top,body.gated #sheet{visibility:hidden}
       <section id="frmine" aria-labelledby="frtablist">
         <ul id="frpeople"></ul>
         <p id="frnobody" class="say">Загружаю…</p>
+        <div class="bell" id="frbell" hidden><span></span><button type="button"></button></div>
       </section>
       <section id="frtop" aria-labelledby="frtabtop" hidden>
         <div class="seg" id="frby"><button type="button" data-by="countries" aria-pressed="true">По странам</button><button type="button" data-by="cities" aria-pressed="false">По городам</button></div>
@@ -352,6 +358,7 @@ body.gated #top,body.gated #sheet{visibility:hidden}
 <div id="chat" hidden role="dialog" aria-modal="true" aria-labelledby="chath">
   <div class="in">
     <div class="head"><button id="chatback" type="button" aria-label="Назад к друзьям">‹ Назад</button><h2 id="chath"></h2><button id="chatglobe" type="button">Глобус</button></div>
+    <div class="bell" id="chatbell" hidden><span></span><button type="button"></button></div>
     <div id="chatlog" aria-live="polite"></div>
     <p id="chatseen"></p>
     <p id="chatnote" role="status" hidden></p>
@@ -2972,7 +2979,7 @@ function enter(who, list, rev, base, dirty) {
   remember(who.name); writeCache();
   $('who').hidden = false; $('who').querySelector('span').textContent = me.name; $('friendsbtn').hidden = $('friendstab').hidden = false; fr.badge = 0;
   $('who').setAttribute('aria-label', 'Аккаунт ' + me.name + ': выйти или удалить');
-  showGate(false); refresh(); arrive(); kick(); checkBadge();
+  showGate(false); refresh(); arrive(); kick(); checkBadge(); pushSync(); chatFromLink();
 }
 // the server's list, merged with changes this device has not sent yet
 function open(nick, list, rev) {
@@ -2999,6 +3006,7 @@ async function signOut() {
   if (sync.ver !== sync.saved) await Promise.race([push(), new Promise(r => setTimeout(r, 3000))]);
   const unsaved = sync.ver !== sync.saved;
   await Promise.race([api('POST', '/api/logout'), new Promise(r => setTimeout(r, 1500))]);
+  if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
   try { localStorage.removeItem(LAST); if (!unsaved) localStorage.removeItem(CACHE + lowNick(nick)); } catch {}
   clearGlobe(); me = null; refresh(); showGate(true);
 }
@@ -3937,7 +3945,7 @@ function showFriends() {
   if (!me) return;
   hideAccount();
   Object.assign(fr, { data: null, found: [], q: '', sure: '', searching: false });
-  $('frq').value = ''; frTab('list'); renderTop(); renderPeople(); renderFind();
+  renderBell(); $('frq').value = ''; frTab('list'); renderTop(); renderPeople(); renderFind();
   $('fr').hidden = false; $('frclose').focus();
   loadFriends();
 }
@@ -4032,7 +4040,7 @@ function showChat(nick) {
   $('chatlog').textContent = ''; $('chatlog').append(el('span', 'none', 'Загружаю…'));
   $('chatglobe').hidden = !!visiting && visiting.nick === nick;
   $('chat').hidden = false; fitChat(); growText(); $('chatback').focus();
-  loadChat('first');
+  loadChat('first'); renderBell(); clearNotes(nick);
 }
 function hideChat() { $('chat').hidden = true; chat.seq++; clearTimeout(chat.timer); if (document.activeElement === $('chattext')) $('chattext').blur(); }
 async function sendMessage() {
@@ -4047,12 +4055,87 @@ async function sendMessage() {
   else chatNote(r.status === 429 ? 'Слишком часто. Подожди минуту.' : r.data && r.data.error === 'closed' ? 'Переписка закрыта: вы больше не в друзьях.' : 'Не отправилось. Попробуй ещё раз.');
   growText();
 }
+/* notifications on this device: the server sends them, the service worker shows them even when the app is closed */
+const PUSHOFF = 'globe.push.off';
+const canPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.top === window;
+let pushOn = false, pushBusy = false;
+function renderBell() {
+  let text = '', label = '', run = null, off = true;
+  if (!me || mode !== 'guest') {}
+  else if (!canPush()) { if (isIOS && !isStandalone() && window.top === window) { text = 'Чтобы сообщения приходили уведомлениями, добавь глобус на экран «Домой».'; label = 'Как?'; run = installApp; } }
+  else if (Notification.permission === 'denied') text = 'Уведомления запрещены. Разреши их для «Мой глобус» в настройках телефона или браузера.';
+  else if (pushOn) { off = false; text = 'Сообщения приходят уведомлениями на это устройство.'; label = 'Выключить'; run = pushDisable; }
+  else { text = 'Получать сообщения уведомлениями, даже когда глобус закрыт?'; label = 'Включить'; run = pushEnable; }
+  for (const [id, show] of [['frbell', !!text], ['chatbell', !!run && off]]) {
+    const n = $(id), b = n.querySelector('button'); n.hidden = !show;
+    n.querySelector('span').textContent = text; b.hidden = !run; b.textContent = label; b.onclick = run; b.disabled = pushBusy;
+  }
+}
+const bellNote = t => $('chat').hidden ? ($('fr').hidden ? toast(t) : frNote(t)) : chatNote(t);
+async function subscribe() {
+  const r = await api('GET', '/api/push'); if (!r.ok) throw new Error('key');
+  const key = Uint8Array.from(atob(r.data.key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('worker')), 10000))]);
+  let s = await reg.pushManager.getSubscription();
+  const old = s && s.options && s.options.applicationServerKey;
+  if (old && String(new Uint8Array(old)) !== String(key)) { await s.unsubscribe(); s = null; }
+  s = s || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  const { endpoint, keys } = s.toJSON();
+  if (!(await api('POST', '/api/push', { endpoint, keys })).ok) throw new Error('save');
+}
+async function pushEnable() {
+  if (pushBusy) return;
+  pushBusy = true;
+  try {
+    const p = await Notification.requestPermission();   // must come first: the phone only asks right after a tap
+    if (p !== 'granted') return;
+    await subscribe(); pushOn = true;
+    try { localStorage.removeItem(PUSHOFF); } catch {}
+  } catch (err) { console.warn(err); bellNote('Не получилось включить уведомления. Попробуй ещё раз.'); }
+  finally { pushBusy = false; renderBell(); }
+}
+async function pushDisable() {
+  try { localStorage.setItem(PUSHOFF, '1'); } catch {}
+  pushOn = false; renderBell();
+  try {
+    const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (s) { await api('DELETE', '/api/push', { endpoint: s.endpoint }); await s.unsubscribe(); }
+  } catch (err) { console.warn(err); }
+}
+// after every sign-in: this device keeps its notifications and hands them to whoever is signed in now
+async function pushSync() {
+  pushOn = false; renderBell();
+  let off = false; try { off = !!localStorage.getItem(PUSHOFF); } catch {}
+  if (!canPush() || Notification.permission !== 'granted' || off) return;
+  const who = session;
+  try { await subscribe(); if (who === session) pushOn = true; } catch (err) { console.warn(err); }
+  renderBell();
+}
+async function clearNotes(nick) { try { const reg = await navigator.serviceWorker.getRegistration(); for (const n of await reg.getNotifications({ tag: 'chat:' + nick })) n.close(); } catch {} }
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const m = e.data || {};
+  if (!me || !m.from) return;
+  if (m.type === 'open-chat') showChat(m.from);
+  if (m.type === 'push') {
+    if (!$('chat').hidden && chat.nick === m.from && document.visibilityState === 'visible') { clearNotes(m.from); loadChat(chat.list.length ? 'after' : 'first'); }
+    else checkBadge();
+  }
+});
+// the app was opened by tapping a notification
+function chatFromLink() {
+  const nick = new URLSearchParams(location.search).get('chat');
+  if (!nick) return;
+  history.replaceState(null, '', location.pathname);
+  showChat(nick.slice(0, 40));
+}
+
 async function checkBadge() {
   if (!me || mode !== 'guest') return;
   const who = session, r = await api('GET', '/api/messages');
   if (who !== session || !r.ok || !r.data) return;
   const n = r.data.unread + r.data.requests;
   for (const b of [$('friendstab'), $('friendsbtn')]) { const i = b.querySelector('.badge'); i.hidden = !n; i.textContent = n > 99 ? '99+' : String(n); }
+  if (navigator.setAppBadge) (r.data.unread ? navigator.setAppBadge(r.data.unread) : navigator.clearAppBadge()).catch(() => {});
   if (n > fr.badge && !$('fr').hidden) loadFriends();
   fr.badge = n;
 }

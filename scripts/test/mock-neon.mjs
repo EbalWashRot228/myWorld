@@ -20,6 +20,10 @@ create table friendships (
 create table messages (
   id integer primary key autoincrement, from_id integer not null references users(id) on delete cascade, to_id integer not null references users(id) on delete cascade,
   body text not null, at integer not null, seen integer not null default 0);
+create table app_keys (name text primary key, value text not null);
+create table push_subs (
+  id integer primary key autoincrement, user_id integer not null references users(id) on delete cascade, session_id integer not null references sessions(id) on delete cascade,
+  endpoint text not null unique, p256dh text not null, auth text not null);
 `;
 
 export function startMock({ port = 0, log = false } = {}) {

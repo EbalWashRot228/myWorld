@@ -123,3 +123,28 @@ self.addEventListener('message', event => {
   if (type === 'warm-app') event.waitUntil(warm());
   if (type === 'skip-waiting') self.skipWaiting();
 });
+
+/* ---------- уведомления о сообщениях ---------- */
+// сервер присылает { from, text, unread }; показать уведомление обязательно, иначе iPhone отключит их для приложения
+self.addEventListener('push', event => {
+  let m = {}; try { m = event.data.json() || {}; } catch {}
+  const from = typeof m.from === 'string' ? m.from : '';
+  event.waitUntil((async () => {
+    await self.registration.showNotification(from || 'Мой глобус', {
+      body: typeof m.text === 'string' ? m.text : 'Новое сообщение', lang: 'ru',
+      icon: '/icon-192.png', badge: '/icon-192.png',
+      tag: 'chat:' + from, renotify: true, data: { from },
+    });
+    if (self.navigator.setAppBadge && m.unread > 0) await self.navigator.setAppBadge(m.unread).catch(() => {});
+    for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage({ type: 'push', from });
+  })());
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const from = (event.notification.data && event.notification.data.from) || '';
+  event.waitUntil((async () => {
+    const open = (await self.clients.matchAll({ type: 'window' })).find(c => new URL(c.url).pathname === APP);
+    if (open) { await open.focus().catch(() => {}); open.postMessage({ type: 'open-chat', from }); return; }
+    await self.clients.openWindow(APP + (from ? '?chat=' + encodeURIComponent(from) : ''));
+  })());
+});

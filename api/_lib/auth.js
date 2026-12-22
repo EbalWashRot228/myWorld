@@ -87,7 +87,7 @@ export async function currentUser(request, { touch = false, light = false } = {}
     await sql('update sessions set expires_at = $2 where id = $1 and expires_at < $3', [row.sid, iso(now + DAYS * DAY), iso(now + (DAYS - 1) * DAY)]);
     await sql('update users set last_seen = $2 where id = $1 and last_seen < $3', [row.uid, iso(now), iso(now - DAY)]);
   }
-  return { id: row.uid, nick: row.nick, places: row.places, rev: +row.rev };
+  return { id: row.uid, sid: row.sid, nick: row.nick, places: row.places, rev: +row.rev };
 }
 
 /* ---------- лимиты попыток: счётчики в базе, у каждого своё окно в секундах ---------- */
