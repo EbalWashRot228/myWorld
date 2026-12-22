@@ -27,7 +27,22 @@ ${ver}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(APP_TITLE)}"><meta name="twitter:description" content="${esc(APP_DESCRIPTION)}"><meta name="twitter:image" content="${esc(img)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Глобус">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Мой глобус"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>
+(function () {
+  // «Установить»: браузер присылает событие один раз, поэтому сохраняем его для кнопки внутри глобуса
+  window.__bip = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; window.dispatchEvent(new Event('pwa')); });
+  window.addEventListener('appinstalled', function () { window.__bip = null; window.dispatchEvent(new Event('pwa')); });
+  if (!('serviceWorker' in navigator) || window.top !== window) return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+      var c = navigator.connection;
+      if (reg.active && !(c && c.saveData)) reg.active.postMessage({ type: 'warm-app' });
+    }).catch(function () {});
+  });
+})();
+</script>
 <script type="application/ld+json">${ldJson({ '@context': 'https://schema.org', '@graph': graph })}</script>`;
   const noscript = `<noscript><div style="position:fixed;inset:0;overflow:auto;background:#04060c;color:#f5f5f7;padding:28px;font:16px/1.6 system-ui,sans-serif;z-index:99"><h1 style="margin:0 0 12px">${SITE_NAME}: интерактивный 3D-глобус</h1><p>Глобус работает на JavaScript, а в вашем браузере он выключен. Включите его или посмотрите справочник: <a style="color:#8fb8ff" href="/karta-mira/">карта мира со странами</a>, <a style="color:#8fb8ff" href="/strany/">все страны</a>, <a style="color:#8fb8ff" href="/stolicy-stran-mira/">столицы стран мира</a>, <a style="color:#8fb8ff" href="/skolko-stran-v-mire/">сколько стран в мире</a>, <a style="color:#8fb8ff" href="/">главная страница</a>.</p></div></noscript>`;
   let out = html.replace(/<meta name="claude:search"[^>]*>\s*/i, '').replace(/<title>[^<]*<\/title>/i, head);

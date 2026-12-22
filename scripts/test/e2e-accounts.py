@@ -51,7 +51,7 @@ def me(pg):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    ctx1 = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    ctx1 = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers='block')
     pg = new_page(ctx1)
     pg.goto(BASE + '/app/', wait_until='load')
     pg.wait_for_selector('#gate', state='visible', timeout=8000)
@@ -89,7 +89,7 @@ with sync_playwright() as p:
     ok(not gate_visible(pg) and pg.locator('#list li').count() == 1, 'после перезагрузки вход сохранился, город на месте')
 
     # --- другое устройство
-    ctx2 = b.new_context(viewport={'width': 1000, 'height': 800})
+    ctx2 = b.new_context(viewport={'width': 1000, 'height': 800}, service_workers='block')
     pg2 = new_page(ctx2)
     pg2.goto(BASE + '/app/', wait_until='load')
     pg2.wait_for_selector('#gate', state='visible', timeout=8000)
@@ -143,7 +143,7 @@ with sync_playwright() as p:
     ok(pg.input_value('#nick') == 'Тест Один', 'подсказка подставляет ник')
 
     # --- перенос глобуса, созданного в браузере до серверных аккаунтов
-    ctx3 = b.new_context(viewport={'width': 390, 'height': 844})
+    ctx3 = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
     pg3 = new_page(ctx3)
     pg3.goto(BASE + '/app/', wait_until='load')
     pg3.wait_for_selector('#gate', state='visible', timeout=8000)

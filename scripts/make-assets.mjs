@@ -89,7 +89,7 @@ ${bg ? `<rect width="512" height="512" fill="#06080e"/>` : ''}
 <circle cx="338" cy="196" r="64" fill="url(#h)"/><circle cx="338" cy="196" r="24" fill="#ffcf6a"/><circle cx="338" cy="196" r="24" fill="none" stroke="#fff3cf" stroke-opacity=".8" stroke-width="4"/>
 </svg>`;
 writeFileSync(join(pub, 'favicon.svg'), iconSvg(14, false).replace('width="512" height="512"', 'width="64" height="64"'));
-for (const [name, size, pad, bg] of [['icon-192.png', 192, 14, false], ['icon-512.png', 512, 14, false], ['apple-touch-icon.png', 180, 8, true], ['icon-maskable-512.png', 512, 70, true]]) {
+for (const [name, size, pad, bg] of [['icon-192.png', 192, 14, false], ['icon-512.png', 512, 14, false], ['apple-touch-icon.png', 180, 36, true], ['icon-maskable-512.png', 512, 70, true]]) {
   await sharp(Buffer.from(iconSvg(pad, bg))).resize(size, size).png({ compressionLevel: 9 }).toFile(join(pub, name));
 }
 await browser.close();

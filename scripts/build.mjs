@@ -38,6 +38,7 @@ for (const p of ctx.pages) out(dist, (p.path === '/' ? '' : p.path.slice(1)) + (
 const seoFile = join(root, 'scripts/pages/seo-files.mjs');
 if (existsSync(seoFile) && !only) await (await import(seoFile)).default(ctx);
 if (!only && existsSync(join(root, 'scripts/lib/assemble.mjs'))) await (await import(join(root, 'scripts/lib/assemble.mjs'))).default(ctx);
+if (!only && existsSync(join(root, 'scripts/lib/pwa.mjs'))) ctx.sw = (await import(join(root, 'scripts/lib/pwa.mjs'))).default(ctx);
 
 const s = stats();
 console.log(`built ${ctx.pages.length} pages, ${s.files} files, ${(s.bytes / 1e6).toFixed(1)} MB of text in ${((Date.now() - t0) / 1000).toFixed(1)} s → ${dist}`);

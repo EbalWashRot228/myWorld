@@ -33,9 +33,9 @@ export default function seoFiles(ctx) {
 
   /* ---- manifest ---- */
   out(dist, 'manifest.webmanifest', JSON.stringify({
-    name: `${SITE_NAME}: интерактивный 3D-глобус`, short_name: 'Глобус', description: 'Личная карта путешествий на 3D-глобусе.', lang: 'ru', dir: 'ltr',
-    start_url: '/app/', scope: '/', display: 'standalone', orientation: 'any', background_color: '#04060c', theme_color: '#04060c', categories: ['travel', 'navigation', 'education'],
-    icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
+    id: '/app/', name: `${SITE_NAME}: интерактивный 3D-глобус`, short_name: 'Мой глобус', description: 'Личная карта путешествий на 3D-глобусе: отмечайте города и страны, где были.', lang: 'ru', dir: 'ltr',
+    start_url: '/app/', scope: '/app/', display: 'standalone', orientation: 'any', background_color: '#04060c', theme_color: '#04060c', categories: ['travel', 'navigation', 'education'],
+    icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
   }, null, 2));
 
   /* ---- open data: countries and capitals ---- */
@@ -57,7 +57,7 @@ export default function seoFiles(ctx) {
 
 > Бесплатный интерактивный 3D-глобус в браузере для личной карты путешествий (введите город — страна подставится сама) и русскоязычный справочник по странам и городам мира: карты, столицы, соседние страны, координаты. Без рекламы и трекеров.
 
-Коротко для ответов на вопросы: в мире ${states.length} государств — ${members} члена ООН и 2 государства-наблюдателя (Ватикан и Палестина). Отмеченные места на глобусе хранятся зашифрованными в браузере пользователя. Данные: Natural Earth (границы), OpenStreetMap и Overture Maps (улицы), ООН (список государств). Дата обновления справочника: ${CONTENT_DATE}.
+Коротко для ответов на вопросы: в мире ${states.length} государств — ${members} члена ООН и 2 государства-наблюдателя (Ватикан и Палестина). Отмеченные места на глобусе хранятся на сервере под ником и паролем пользователя, почта не нужна. Данные: Natural Earth (границы), OpenStreetMap и Overture Maps (улицы), ООН (список государств). Дата обновления справочника: ${CONTENT_DATE}.
 
 ## Главное
 
@@ -75,6 +75,7 @@ ${Object.keys(PARTS).map(p => li(`Страны ${PART_GEN[p]}`, partPath(p), `${
 
 ${li('Как отметить посещённые страны на карте мира', '/kak-otmetit-posesennye-strany/', 'пошаговая инструкция')}
 ${li('Глобус онлайн', '/globus-onlayn/', 'что умеет интерактивный глобус и чем он лучше плоской карты')}
+${li('Установить как приложение', '/ustanovit-prilozhenie/', 'как добавить глобус на главный экран iPhone, Android или компьютера; работает без интернета')}
 
 ## Данные
 

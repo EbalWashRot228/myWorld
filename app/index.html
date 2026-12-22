@@ -71,6 +71,9 @@ header h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em}
       <p class="sub"><button id="who" type="button" hidden><span></span>▾</button><span id="stats">Впиши первый город</span></p>
     </div>
     <div class="tools">
+      <button id="install" class="round glass" type="button" aria-label="Установить как приложение" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 19.500h14"/></svg>
+      </button>
       <button id="reset" class="round glass" type="button" aria-label="Показать весь глобус">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z"/></svg>
       </button>
@@ -145,6 +148,7 @@ body.gated #top,body.gated #sheet{visibility:hidden}
   </form>
   <div id="known" hidden></div>
   <p class="fine" id="fine">Глобус хранится на сервере под твоим ником и паролем и открывается на любом устройстве. Пароль не восстановить: почты у нас нет. Не используй пароль от почты или банка.</p>
+  <button id="gateinstall" type="button" hidden>Установить как приложение</button>
 </div>
 
 <style>
@@ -181,12 +185,16 @@ body.gated #top,body.gated #sheet{visibility:hidden}
 <div id="toast" class="glass" role="status" hidden><span></span><button class="link" type="button" hidden></button></div>
 
 <style>
-#acct{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#acct .card{width:min(360px,100%);padding:20px 16px 12px;border-radius:26px;display:flex;flex-direction:column;gap:10px;background:rgba(36,39,48,.92)}
-#acct h2{font:700 21px/1.2 var(--display);letter-spacing:-.015em;padding:0 4px;overflow-wrap:anywhere}
-#acct .say{color:var(--text2);font-size:14px;padding:0 4px}
-#acct .act{min-height:48px;border-radius:14px;background:var(--fill);font-size:17px;font-weight:600}
-#acct .act:active{filter:brightness(.85)}
+#acct,#inst{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#acct .card,#inst .card{width:min(360px,100%);padding:20px 16px 12px;border-radius:26px;display:flex;flex-direction:column;gap:10px;background:rgba(36,39,48,.92)}
+#acct h2,#inst h2{font:700 21px/1.2 var(--display);letter-spacing:-.015em;padding:0 4px;overflow-wrap:anywhere}
+#acct .say,#inst .say{color:var(--text2);font-size:14px;padding:0 4px}
+#acct .act,#inst .act{min-height:48px;border-radius:14px;background:var(--fill);font-size:17px;font-weight:600}
+#acct .act:active,#inst .act:active{filter:brightness(.85)}
+#inst ol{margin:0;padding:0 6px 0 28px;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.35}
+#inst li::marker{color:var(--text2);font-weight:600}
+#inst .ico{display:inline-block;vertical-align:-4px;margin:0 1px;color:#4ca7ff}
+#gateinstall{align-self:flex-start;color:#4ca7ff;font-size:15px;font-weight:600;padding:8px 4px;text-shadow:0 1px 8px rgba(0,0,0,.9)}
 #acct .danger{color:#ff453a}
 #acct .sure{background:#ff453a;color:#fff}
 #acct form{display:flex;flex-direction:column;gap:10px}
@@ -206,6 +214,18 @@ body.gated #top,body.gated #sheet{visibility:hidden}
     </form>
     <p id="acctnote" role="status" hidden></p>
     <button id="acctclose" class="act" type="button">Закрыть</button>
+  </div>
+</div>
+<div id="inst" hidden role="dialog" aria-modal="true" aria-labelledby="insth">
+  <div class="card glass">
+    <h2 id="insth">Установить на экран «Домой»</h2>
+    <ol>
+      <li>Нажми «Поделиться» <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.500 12 3l4 3.500M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg> в нижней панели Safari.</li>
+      <li>Пролистай список вниз и выбери «На экран „Домой“».</li>
+      <li>Нажми «Добавить»: значок «Мой глобус» появится на главном экране.</li>
+    </ol>
+    <p class="say">Если кнопки «Поделиться» не видно, открой эту страницу в Safari. Войти в приложении придётся один раз: оно хранит вход отдельно от Safari.</p>
+    <button id="instclose" class="act" type="button">Понятно</button>
   </div>
 </div>
 
@@ -2686,6 +2706,7 @@ const sync = { rev: 0, base: new Set(), ver: 0, saved: 0, job: null, timer: 0, t
 const lowNick = n => String(n).normalize('NFKC').toLowerCase().replace(/ё/g, 'е');
 async function api(method, path, body) {
   let res;
+  path = path.replace(/^([^?]*[^/?])(\?|$)/, '$1/$2');   // this site's addresses end in a slash; without it the server answers with a redirect first
   try {
     res = await fetch(path, { method, credentials: 'same-origin', cache: 'no-store', headers: body ? { 'X-Globe': '1', 'Content-Type': 'application/json' } : { 'X-Globe': '1' }, body: body ? JSON.stringify(body) : undefined });
   } catch { return { ok: false, status: 0, data: null, away: true }; }
@@ -3578,11 +3599,42 @@ $('enter').addEventListener('submit', e => {
 });
 for (const id of ['nick', 'pass']) $(id).addEventListener('input', () => { if (!$('gatenote').hidden) gateNote(); });
 $('nick').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('pass').value) { e.preventDefault(); $('pass').focus(); } });
+// install as an app: Chrome/Edge/Android give an install prompt, iPhone and iPad only have the Share menu
+const standaloneMq = matchMedia('(display-mode: standalone)');
+const isStandalone = () => standaloneMq.matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function syncInstall() {
+  const can = window.top === window && !isStandalone() && !!(window.__bip || isIOS);
+  $('install').hidden = !can; $('gateinstall').hidden = !can;
+}
+async function installApp() {
+  const bip = window.__bip;
+  if (bip) {
+    window.__bip = null; syncInstall();   // the prompt can be used once
+    try {
+      bip.prompt();
+      const choice = await bip.userChoice;
+      if (choice && choice.outcome === 'dismissed') toast('Установить можно позже через меню браузера');
+    } catch {}
+    return;
+  }
+  if (isIOS) { $('inst').hidden = false; $('instclose').focus(); }
+}
+function hideInst() { $('inst').hidden = true; }
+$('install').onclick = installApp;
+$('gateinstall').onclick = installApp;
+$('instclose').onclick = hideInst;
+$('inst').addEventListener('click', e => { if (e.target === $('inst')) hideInst(); });
+addEventListener('pwa', syncInstall);
+addEventListener('appinstalled', () => toast('Готово: «Мой глобус» теперь среди приложений'));
+try { standaloneMq.addEventListener('change', syncInstall); } catch {}
+syncInstall();
+
 $('who').onclick = showAccount;
 $('acctout').onclick = signOut;
 $('acctclose').onclick = hideAccount;
 $('acct').addEventListener('click', e => { if (e.target === $('acct')) hideAccount(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('acct').hidden) hideAccount(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('acct').hidden) hideAccount(); if (!$('inst').hidden) hideInst(); });
 $('acctdel').onclick = () => {
   const open = $('acctform').hidden;
   $('acctform').hidden = !open; $('acctdel').setAttribute('aria-expanded', String(open)); acctNote();

@@ -3,11 +3,13 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 import { siteUrl } from './lib/config.mjs';
 
 const dist = join(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const site = siteUrl();
 const errors = [], warns = [];
+const NOINDEX = new Set(['/404.html', '/offline/']);   // pages that are meant to stay out of search results and the sitemap
 const err = (page, msg) => errors.push(`${page}: ${msg}`), warn = (page, msg) => warns.push(`${page}: ${msg}`);
 
 const files = [];
@@ -48,7 +50,8 @@ for (const f of htmlFiles) {
   if (!isApp && h1 !== 1) err(url, `H1 найдено ${h1}`);
   if (!isApp) { const lv = [...html.matchAll(/<h([1-6])[\s>]/g)].map(m => +m[1]); for (let i = 1; i < lv.length; i++) if (lv[i] > lv[i - 1] + 1) { err(url, `пропуск уровня заголовков: h${lv[i - 1]} → h${lv[i]}`); break; } }
   const robots = (html.match(/<meta name="robots" content="([^"]*)"/) || [])[1] || '';
-  if (url !== '/404.html' && /noindex/.test(robots)) err(url, 'страница закрыта от индекса');
+  if (!NOINDEX.has(url) && /noindex/.test(robots)) err(url, 'страница закрыта от индекса');
+  if (NOINDEX.has(url) && !/noindex/.test(robots)) err(url, 'служебная страница должна быть закрыта от индекса');
   if (html.length > 260000) { big++; warn(url, `тяжёлая страница: ${(html.length / 1024) | 0} КБ`); }
   const vis = text(html);
   for (const bad of ['undefined', 'NaN', '[object', '${', 'null км', ' ,', ' .', '..', '( ', ' )']) if (vis.includes(bad) && !(bad === '..' && /\.\.\./.test(vis) && !/[^.]\.\.[^.]/.test(vis))) err(url, `подозрительный текст «${bad}»: …${vis.slice(Math.max(0, vis.indexOf(bad) - 30), vis.indexOf(bad) + 30)}…`);
@@ -95,7 +98,7 @@ const sm = f => existsSync(join(dist, f)) ? [...readFileSync(join(dist, f), 'utf
 const mapUrls = [...sm('sitemap-pages.xml'), ...sm('sitemap-countries.xml'), ...sm('sitemap-cities.xml')];
 for (const u of mapUrls) { if (!u.startsWith(site + '/')) err('sitemap', `чужой адрес ${u}`); else if (!exists(u.slice(site.length))) err('sitemap', `страницы нет: ${u}`); }
 const inMap = new Set(mapUrls.map(u => u.slice(site.length)));
-for (const f of htmlFiles) { const u = urlOf(f); if (u && !inMap.has(u)) err(u, 'страницы нет в sitemap'); }
+for (const f of htmlFiles) { const u = urlOf(f); if (u && !NOINDEX.has(u) && !inMap.has(u)) err(u, 'страницы нет в sitemap'); if (u && NOINDEX.has(u) && inMap.has(u)) err(u, 'служебная страница попала в sitemap'); }
 if (new Set(mapUrls).size !== mapUrls.length) err('sitemap', 'повторяющиеся адреса');
 const robots = existsSync(join(dist, 'robots.txt')) ? readFileSync(join(dist, 'robots.txt'), 'utf8') : '';
 if (!/Sitemap: /.test(robots) && process.env.VERCEL_ENV !== 'preview') err('robots.txt', 'нет строки Sitemap');
@@ -107,6 +110,40 @@ for (const f of ['llms.txt', 'llms-full.txt']) {
 }
 for (const f of ['manifest.webmanifest', 'favicon.svg', 'og-image.png', 'hero.webp', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'data/countries.json', 'data/capitals.csv', 'app/world.json', 'app/cities.json', 'app/index.html', '404.html']) if (!exists('/' + f)) err(f, 'нет файла в dist');
 try { JSON.parse(readFileSync(join(dist, 'data/countries.json'), 'utf8')); JSON.parse(readFileSync(join(dist, 'manifest.webmanifest'), 'utf8')); } catch (e) { err('json', e.message); }
+
+// installable app: manifest, icons, service worker
+{
+  const png = f => { const b = readFileSync(join(dist, f)); return b.toString('latin1', 1, 4) === 'PNG' ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
+  const man = JSON.parse(readFileSync(join(dist, 'manifest.webmanifest'), 'utf8'));
+  for (const k of ['id', 'name', 'short_name', 'start_url', 'scope', 'display', 'icons', 'theme_color', 'background_color']) if (!man[k]) err('manifest', `нет поля ${k}`);
+  if (man.short_name && [...man.short_name].length > 12) warn('manifest', `short_name длиннее 12 знаков: ${man.short_name}`);
+  if (!man.start_url.startsWith(man.scope)) err('manifest', 'start_url вне scope');
+  if (!exists(man.start_url)) err('manifest', `нет страницы start_url ${man.start_url}`);
+  const sizes = new Set();
+  for (const i of man.icons || []) {
+    if (!exists(i.src)) { err('manifest', `нет значка ${i.src}`); continue; }
+    const dim = png(i.src.slice(1)), want = i.sizes.split('x').map(Number);
+    if (!dim || dim[0] !== want[0] || dim[1] !== want[1]) err('manifest', `значок ${i.src}: размер ${dim} вместо ${i.sizes}`);
+    sizes.add(`${i.sizes}/${i.purpose || 'any'}`);
+  }
+  for (const need of ['192x192/any', '512x512/any', '512x512/maskable']) if (!sizes.has(need)) err('manifest', `нет значка ${need}`);
+  const touch = png('apple-touch-icon.png');
+  if (!touch || touch[0] !== 180 || touch[1] !== 180) err('apple-touch-icon.png', `размер ${touch} вместо 180x180`);
+  const sw = existsSync(join(dist, 'app/sw.js')) ? readFileSync(join(dist, 'app/sw.js'), 'utf8') : '';
+  if (!sw) err('app/sw.js', 'нет файла');
+  else {
+    let cfg; try { cfg = JSON.parse(sw.split('\n', 1)[0].replace(/^self\.SW_CONFIG = /, '').replace(/;$/, '')); } catch { err('app/sw.js', 'не разобрался конфиг в первой строке'); }
+    try { new vm.Script(sw, { filename: 'sw.js' }); } catch (e) { err('app/sw.js', 'синтаксис: ' + e.message); }
+    if (cfg) {
+      for (const f of [...cfg.precache, ...cfg.warm, '/offline/']) if (!exists(f)) err('app/sw.js', `в списке нет файла ${f}`);
+      if (!cfg.libs.length || cfg.libs.some(u => !u.startsWith('https://cdn.jsdelivr.net/'))) err('app/sw.js', 'список сторонних скриптов пуст или неверен');
+      if (!/^[0-9a-f]{10}$/.test(cfg.version) || !/^[0-9a-f]{10}$/.test(cfg.data)) err('app/sw.js', 'версии не посчитаны');
+    }
+  }
+  const app = readFileSync(join(dist, 'app/index.html'), 'utf8');
+  for (const [re, what] of [[/<link rel="manifest" href="\/manifest\.webmanifest">/, 'ссылка на manifest'], [/register\('\/app\/sw\.js'/, 'регистрация воркера'], [/rel="apple-touch-icon"/, 'apple-touch-icon'], [/name="apple-mobile-web-app-capable"/, 'apple-mobile-web-app-capable'], [/name="apple-mobile-web-app-status-bar-style" content="black"/, 'статус-бар iPhone'], [/name="theme-color"/, 'theme-color'], [/beforeinstallprompt/, 'кнопка «Установить»']]) if (!re.test(app)) err('/app/', `в странице нет: ${what}`);
+  if (!/viewport-fit|width=device-width/.test(app)) err('/app/', 'нет viewport');
+}
 
 console.log(`страниц: ${htmlFiles.length}, внутренних ссылок проверено: ${linkCount}, блоков JSON-LD: ${jsonld}, в sitemap: ${mapUrls.length}, тяжёлых страниц: ${big}`);
 const show = (name, list) => { if (list.length) { console.log(`\n${name} (${list.length}):`); list.slice(0, 25).forEach(l => console.log('  ' + l)); if (list.length > 25) console.log(`  … и ещё ${list.length - 25}`); } };
