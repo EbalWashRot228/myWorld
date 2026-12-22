@@ -1,0 +1,3378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Мой глобус</title>
+<meta name="claude:search" content="A personal travel globe. Type a city and a country and it is pinned on a 3D Earth you can spin and zoom, over the poles too, down to city streets. Each visited country has its own colour of dashed hatching and border, and there is a list of your places. A switch shows only cities, only countries or both. Friends who open a shared link sign in with a nickname and password and get their own globe, encrypted and saved in their browser. Dark Apple-style design. Also known as a travel map, visited places map or scratch map.">
+<style>
+/* Layout: full-bleed space and globe; frosted form on top, places sheet below; sidebar on wide screens */
+:root{color-scheme:dark;--space:#04060c;--glass:rgba(36,39,48,.66);--line:rgba(255,255,255,.11);--fill:rgba(118,118,128,.26);--text:#f5f5f7;--text2:rgba(235,235,245,.62);--blue:#0a84ff;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--space);color:var(--text);font:16px/1.35 var(--font);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit;background:none;border:0;outline:0}
+input{-webkit-user-select:text;user-select:text}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:.5px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="gated">
+
+<style>
+.layer{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
+#pins{z-index:1;touch-action:none;cursor:grab}
+#pins:active{cursor:grabbing}
+</style>
+<canvas id="stars" class="layer" aria-hidden="true"></canvas>
+<canvas id="globe" class="layer" aria-hidden="true"></canvas>
+<canvas id="vectors" class="layer" aria-hidden="true"></canvas>
+<canvas id="pins" class="layer" role="img" aria-label="Глобус с отмеченными городами. Тяните, чтобы вращать в любую сторону. Двумя пальцами меняйте масштаб и поворачивайте. Вблизи видны улицы"></canvas>
+
+<style>
+#top{position:fixed;left:0;right:0;top:0;z-index:3;padding:12px 14px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#top>form,#top>ul,.round{pointer-events:auto}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:6px 8px 6px 12px}
+header h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em}
+.sub{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;color:var(--text2);font-size:13px;font-variant-numeric:tabular-nums}
+#who{display:inline-flex;gap:4px;align-items:center;pointer-events:auto;color:#4ca7ff;font-weight:600;font-size:13px;padding:8px 0;margin:-8px 0}
+#who span{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tools{display:flex;gap:8px}
+.round{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+#form{border-radius:22px;padding:4px 8px 8px}
+.row{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px}
+.row+.row{border-top:.5px solid var(--line)}
+.row span{width:64px;flex:none;color:var(--text2);font-size:15px}
+.row input{flex:1;min-width:0;height:44px;font-size:17px}
+.row input::placeholder{color:rgba(235,235,245,.28)}
+.row input:focus-visible{outline:none}
+.row:focus-within span{color:#4ca7ff}
+#add{width:100%;height:46px;margin-top:4px;border-radius:14px;background:var(--blue);color:#fff;font-weight:600;font-size:17px}
+#add:active{filter:brightness(.85)}
+#add:disabled{opacity:.6}
+#note{font-size:14px;color:var(--text2);padding:10px 8px 2px}
+.link{color:#4ca7ff;font-weight:600}
+#note .link{padding:6px 0 2px}
+#suggest{border-radius:18px;overflow:hidden;list-style:none;background:rgba(36,39,48,.92)}
+#suggest li+li{border-top:.5px solid var(--line)}
+#suggest button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 16px;text-align:left}
+#suggest small{margin-left:auto;color:var(--text2);font-size:13px;text-align:right}
+#suggest .on{background:var(--fill)}
+@media (max-height:700px){header h1{font-size:23px}.row{min-height:40px}.row input{height:40px}#add{height:40px}}
+</style>
+<div id="top">
+  <header>
+    <div>
+      <h1>Мой глобус</h1>
+      <p class="sub"><button id="who" type="button" hidden><span></span>▾</button><span id="stats">Впиши первый город</span></p>
+    </div>
+    <div class="tools">
+      <button id="reset" class="round glass" type="button" aria-label="Показать весь глобус">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z"/></svg>
+      </button>
+      <claude-share hidden><button class="round glass" type="button" aria-label="Поделиться">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.500L12 3l4 3.500M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>
+      </button></claude-share>
+    </div>
+  </header>
+  <form id="form" class="glass" autocomplete="off" novalidate>
+    <label class="row"><span>Город</span><input id="city" placeholder="Лиссабон" enterkeyhint="go" autocapitalize="words" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false"></label>
+    <label class="row"><span>Страна</span><input id="country" placeholder="Португалия" enterkeyhint="go" autocapitalize="words" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false"></label>
+    <button id="add" type="submit">Отметить на глобусе</button>
+    <p id="note" role="status" hidden></p>
+  </form>
+  <ul id="suggest" class="glass" role="listbox" aria-label="Подсказки" hidden></ul>
+</div>
+
+<style>
+#nav{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:10px}
+#nav .round{width:44px;height:44px}
+#info{position:fixed;z-index:2;transform:translateX(-50%);min-height:34px;padding:0 14px;border-radius:17px;font-size:14px;font-weight:600;white-space:nowrap}
+#info:disabled{cursor:default;font-size:13px;font-weight:400;min-height:28px;color:#fff}
+header{transition:background .25s;border-radius:18px}
+body.near{--glass:rgba(20,23,31,.86);--text2:rgba(235,235,245,.76)}
+body.near header{background:var(--glass)}
+#form{transition:opacity .25s,visibility .25s}
+@media (max-width:759px){body.streets #form{opacity:0;visibility:hidden}} /* on a phone the streets need the room */
+#layers{position:fixed;z-index:2;transform:translateX(-50%);display:flex;padding:3px;border-radius:22px}
+#layers button{min-height:38px;padding:0 15px;border-radius:19px;font-size:15px;font-weight:600;color:var(--text2)}
+#layers [aria-pressed=true]{background:#f5f5f7;color:#14171f}
+body.gated #layers,body.gated #nav,body.gated #info{visibility:hidden}
+</style>
+<div id="nav">
+  <button id="north" class="round glass" type="button" aria-label="Повернуть севером вверх" hidden>
+    <svg id="needle" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l4.500 10h-9z" fill="#ff453a"/><path d="M12 22l4.500-10h-9z" fill="#f5f5f7"/></svg>
+  </button>
+  <button id="closer" class="round glass" type="button" aria-label="Приблизить"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
+  <button id="farther" class="round glass" type="button" aria-label="Отдалить"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+</div>
+<div id="layers" class="glass" role="group" aria-label="Что показывать на глобусе">
+  <button type="button" data-show="cities" aria-pressed="false">Города</button>
+  <button type="button" data-show="countries" aria-pressed="false">Страны</button>
+  <button type="button" data-show="all" aria-pressed="true">Всё</button>
+</div>
+<button id="info" class="glass" type="button" disabled hidden></button>
+
+<style>
+#gate{position:fixed;left:0;right:0;top:0;z-index:5;padding:18px 14px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#gate>*{pointer-events:auto}
+#gate h1,#gate .say,#gate .fine,#known small{text-shadow:0 1px 8px rgba(0,0,0,.9)}
+#gate h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em;padding:0 4px}
+#gate .say{color:var(--text2);font-size:15px;padding:0 4px}
+#gate .fine{color:var(--text2);font-size:13px;padding:0 4px}
+#enter{border-radius:22px;padding:4px 8px 8px}
+#go{width:100%;height:46px;margin-top:4px;border-radius:14px;background:var(--blue);color:#fff;font-weight:600;font-size:17px}
+#go:active{filter:brightness(.85)}
+#gatenote{font-size:14px;color:#ff9f0a;padding:10px 8px 2px}
+#known{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 4px}
+#known small{width:100%;color:var(--text2);font-size:13px}
+#known button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:36px;padding:0 16px;border-radius:18px;background:rgba(72,76,90,.9);font-size:15px}
+body.gated #top,body.gated #sheet{visibility:hidden}
+@media (min-width:760px){#gate{right:auto;width:400px;padding:24px 0 0 20px}}
+</style>
+<div id="gate" hidden>
+  <h1>Мой глобус</h1>
+  <p class="say">Отмечай свои страны и города. Войди под своим ником или придумай новый.</p>
+  <form id="enter" class="glass" autocomplete="off" novalidate>
+    <label class="row"><span>Ник</span><input id="nick" maxlength="20" placeholder="придумай никнейм" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label class="row"><span>Пароль</span><input id="pass" type="password" maxlength="100" placeholder="от 6 символов" enterkeyhint="go" autocomplete="current-password"></label>
+    <button id="go" type="submit">Войти или создать глобус</button>
+    <p id="gatenote" role="status" hidden></p>
+  </form>
+  <div id="known" hidden></div>
+  <p class="fine" id="fine">Глобус хранится зашифрованным только в этом браузере, на другом устройстве он будет пустым. Забытый пароль восстановить нельзя. Не используй пароль от почты или банка.</p>
+</div>
+
+<style>
+#sheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:2;border-radius:26px;display:flex;flex-direction:column;max-height:62%}
+#grab{flex:none;width:100%;padding:7px 18px 4px;text-align:left;touch-action:none}
+#grab i{display:block;width:36px;height:5px;border-radius:3px;margin:0 auto 6px;background:rgba(235,235,245,.28)}
+#grab .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 18px var(--display)}
+#toggle{font:400 15px var(--font);color:#4ca7ff}
+#list{list-style:none;min-height:0;max-height:58px;overflow-y:auto;overscroll-behavior:contain;padding:0 6px 6px;transition:max-height .35s cubic-bezier(.2,.8,.2,1)}
+#sheet.open #list{max-height:440px}
+#list li{display:flex;align-items:center;border-radius:16px}
+#list li.sel{background:var(--fill)}
+#list .go{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 10px;text-align:left}
+#list .flag{flex:none;width:42px;height:42px;display:grid;place-items:center;font-size:23px;border:3px dashed transparent;border-radius:50%;background:rgba(255,255,255,.1)}
+#list .name{display:block;font-size:17px;overflow-wrap:anywhere}
+#list .sub{display:block;font-size:13px;color:var(--text2)}
+#list .del{flex:none;width:44px;height:44px;color:var(--text2);font-size:15px}
+#empty{padding:2px 18px 16px;color:var(--text2);font-size:15px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 24px);padding:11px 18px;border-radius:22px;font-size:15px;background:rgba(44,47,58,.9)}
+#toast button{flex:none}
+@media (min-width:760px){
+  #top{right:auto;width:400px;padding:20px 0 0 20px}
+  #sheet{left:20px;right:auto;width:380px;bottom:20px;max-height:none}
+  #sheet #list{flex:1;max-height:none}
+  #grab i,#toggle{display:none}
+  #grab{padding-top:14px}
+}
+</style>
+<section id="sheet" class="glass" aria-label="Мои места">
+  <button id="grab" type="button" aria-expanded="false"><i></i><span class="h">Мои места <span id="toggle" hidden>Показать все</span></span></button>
+  <p id="empty">Загружаю твои места…</p>
+  <ul id="list"></ul>
+</section>
+<div id="toast" class="glass" role="status" hidden><span></span><button class="link" type="button" hidden></button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wrap = lon => ((lon + 540) % 360) - 180;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function norm(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/([a-z])[̀-ͯ]+/g, '$1')
+    .normalize('NFC').replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]/gu, '');
+}
+// a looser spelling for matching what is typed: ь and ъ dropped, й and ы read as и, doubled letters as one
+function fold(s) { return norm(s).replace(/[ьъ]/g, '').replace(/[йы]/g, 'и').replace(/(.)\1+/g, '$1'); }
+// which letters a name has, one bit each (Latin and Cyrillic share bits, which only makes the filter more careless, never wrong)
+function letterBits(s) { let m = 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); m |= 1 << ((c >= 1072 ? c - 1072 : c) & 31); } return m; }
+// every name under its folded spelling; a later word of a name ("Йорк" in "Нью-Йорк") ranks a little lower
+function keysOf(names) {
+  const fk = [], seen = new Set();
+  for (const n of names) {
+    const whole = fold(n);
+    if (whole && !seen.has('0' + whole)) { seen.add('0' + whole); fk.push([whole, false, letterBits(whole)]); }
+    for (const w of String(n).split(/[^\p{L}\p{N}]+/u).slice(1)) {
+      const k = fold(w);
+      if (k.length > 2 && !seen.has('1' + k)) { seen.add('1' + k); fk.push([k, true, letterBits(k)]); }
+    }
+  }
+  return fk;
+}
+
+/* ---------- cities for instant suggestions: ru|en|country|lat|lon|other spellings ---------- */
+const CITIES = `
+Москва|Moscow|RU|55.75|37.62
+Санкт-Петербург|Saint Petersburg|RU|59.94|30.31|Питер,СПб,St Petersburg
+Новосибирск|Novosibirsk|RU|55.03|82.92
+Екатеринбург|Yekaterinburg|RU|56.84|60.61
+Казань|Kazan|RU|55.79|49.11
+Нижний Новгород|Nizhny Novgorod|RU|56.33|44.00
+Сочи|Sochi|RU|43.60|39.73
+Калининград|Kaliningrad|RU|54.71|20.51
+Краснодар|Krasnodar|RU|45.04|38.98
+Самара|Samara|RU|53.20|50.15
+Ростов-на-Дону|Rostov-on-Don|RU|47.24|39.71
+Уфа|Ufa|RU|54.73|55.97
+Омск|Omsk|RU|54.99|73.37
+Челябинск|Chelyabinsk|RU|55.16|61.40
+Красноярск|Krasnoyarsk|RU|56.01|92.87
+Воронеж|Voronezh|RU|51.66|39.20
+Пермь|Perm|RU|58.01|56.25
+Волгоград|Volgograd|RU|48.71|44.51
+Владивосток|Vladivostok|RU|43.12|131.89
+Иркутск|Irkutsk|RU|52.29|104.30
+Мурманск|Murmansk|RU|68.97|33.07
+Тюмень|Tyumen|RU|57.15|65.53
+Ярославль|Yaroslavl|RU|57.63|39.87
+Хабаровск|Khabarovsk|RU|48.48|135.08
+Киев|Kyiv|UA|50.45|30.52|Київ,Kiev
+Львов|Lviv|UA|49.84|24.03|Львів
+Одесса|Odesa|UA|46.48|30.73|Одеса,Odessa
+Харьков|Kharkiv|UA|49.99|36.23|Харків
+Днепр|Dnipro|UA|48.46|35.05|Дніпро
+Минск|Minsk|BY|53.90|27.57
+Брест|Brest|BY|52.10|23.69
+Гродно|Grodno|BY|53.68|23.83
+Гомель|Gomel|BY|52.43|30.98
+Алматы|Almaty|KZ|43.24|76.89|Алма-Ата
+Астана|Astana|KZ|51.17|71.45|Нур-Султан,Nur-Sultan,Нурсултан
+Ташкент|Tashkent|UZ|41.31|69.28
+Самарканд|Samarkand|UZ|39.65|66.96
+Бухара|Bukhara|UZ|39.77|64.42
+Бишкек|Bishkek|KG|42.87|74.59
+Душанбе|Dushanbe|TJ|38.56|68.79
+Ашхабад|Ashgabat|TM|37.96|58.33
+Тбилиси|Tbilisi|GE|41.72|44.79
+Батуми|Batumi|GE|41.65|41.64
+Ереван|Yerevan|AM|40.18|44.51
+Баку|Baku|AZ|40.41|49.87
+Кишинёв|Chisinau|MD|47.01|28.86
+Рига|Riga|LV|56.95|24.11
+Таллин|Tallinn|EE|59.44|24.75|Таллинн
+Вильнюс|Vilnius|LT|54.69|25.28
+Берлин|Berlin|DE|52.52|13.41
+Мюнхен|Munich|DE|48.14|11.58|München
+Гамбург|Hamburg|DE|53.55|9.99
+Кёльн|Cologne|DE|50.94|6.96|Köln
+Франкфурт-на-Майне|Frankfurt|DE|50.11|8.68|Франкфурт,Frankfurt am Main
+Штутгарт|Stuttgart|DE|48.78|9.18
+Дюссельдорф|Düsseldorf|DE|51.23|6.77
+Дрезден|Dresden|DE|51.05|13.74
+Лейпциг|Leipzig|DE|51.34|12.37
+Нюрнберг|Nuremberg|DE|49.45|11.08|Nürnberg
+Ганновер|Hannover|DE|52.37|9.73
+Бремен|Bremen|DE|53.08|8.80
+Гейдельберг|Heidelberg|DE|49.40|8.69|Хайдельберг
+Вена|Vienna|AT|48.21|16.37|Wien
+Зальцбург|Salzburg|AT|47.81|13.04
+Инсбрук|Innsbruck|AT|47.27|11.39
+Цюрих|Zurich|CH|47.38|8.54
+Женева|Geneva|CH|46.20|6.14|Genf
+Берн|Bern|CH|46.95|7.45
+Париж|Paris|FR|48.86|2.35
+Ницца|Nice|FR|43.70|7.27
+Лион|Lyon|FR|45.76|4.84
+Марсель|Marseille|FR|43.30|5.37
+Страсбург|Strasbourg|FR|48.57|7.75
+Бордо|Bordeaux|FR|44.84|-0.58
+Лондон|London|GB|51.51|-0.13
+Эдинбург|Edinburgh|GB|55.95|-3.19
+Манчестер|Manchester|GB|53.48|-2.24
+Ливерпуль|Liverpool|GB|53.41|-2.98
+Дублин|Dublin|IE|53.35|-6.26
+Амстердам|Amsterdam|NL|52.37|4.90
+Роттердам|Rotterdam|NL|51.92|4.48
+Брюссель|Brussels|BE|50.85|4.35|Bruxelles
+Брюгге|Bruges|BE|51.21|3.22
+Антверпен|Antwerp|BE|51.22|4.40
+Люксембург|Luxembourg|LU|49.61|6.13
+Мадрид|Madrid|ES|40.42|-3.70
+Барселона|Barcelona|ES|41.39|2.17
+Валенсия|Valencia|ES|39.47|-0.38
+Севилья|Seville|ES|37.39|-5.98
+Малага|Málaga|ES|36.72|-4.42
+Пальма-де-Майорка|Palma de Mallorca|ES|39.57|2.65|Пальма,Palma,Мальорка,Майорка,Mallorca,Majorca
+Тенерифе|Tenerife|ES|28.47|-16.25|Канары,Канарские острова,Canary Islands
+Лиссабон|Lisbon|PT|38.72|-9.14|Lissabon
+Порту|Porto|PT|41.15|-8.61
+Рим|Rome|IT|41.90|12.50|Rom,Roma
+Милан|Milan|IT|45.46|9.19
+Венеция|Venice|IT|45.44|12.32
+Флоренция|Florence|IT|43.77|11.26
+Неаполь|Naples|IT|40.85|14.27
+Турин|Turin|IT|45.07|7.69
+Болонья|Bologna|IT|44.49|11.34
+Верона|Verona|IT|45.44|10.99
+Палермо|Palermo|IT|38.12|13.36
+Осло|Oslo|NO|59.91|10.75
+Берген|Bergen|NO|60.39|5.32
+Стокгольм|Stockholm|SE|59.33|18.07
+Гётеборг|Gothenburg|SE|57.71|11.97
+Копенгаген|Copenhagen|DK|55.68|12.57
+Хельсинки|Helsinki|FI|60.17|24.94
+Рейкьявик|Reykjavik|IS|64.15|-21.94
+Прага|Prague|CZ|50.08|14.44|Praha,Prag
+Брно|Brno|CZ|49.20|16.61
+Карловы Вары|Karlovy Vary|CZ|50.23|12.87
+Варшава|Warsaw|PL|52.23|21.01|Warszawa,Warschau
+Краков|Kraków|PL|50.06|19.94
+Гданьск|Gdańsk|PL|54.35|18.65
+Вроцлав|Wrocław|PL|51.11|17.04
+Будапешт|Budapest|HU|47.50|19.04
+Братислава|Bratislava|SK|48.15|17.11
+Любляна|Ljubljana|SI|46.06|14.51
+Загреб|Zagreb|HR|45.81|15.98
+Дубровник|Dubrovnik|HR|42.65|18.09
+Сплит|Split|HR|43.51|16.44
+Белград|Belgrade|RS|44.79|20.45
+Сараево|Sarajevo|BA|43.86|18.41
+Будва|Budva|ME|42.29|18.84
+Подгорица|Podgorica|ME|42.44|19.26
+Тирана|Tirana|AL|41.33|19.82
+Скопье|Skopje|MK|42.00|21.43
+София|Sofia|BG|42.70|23.32
+Варна|Varna|BG|43.21|27.91
+Бухарест|Bucharest|RO|44.43|26.10
+Афины|Athens|GR|37.98|23.73
+Салоники|Thessaloniki|GR|40.64|22.94
+Санторини|Santorini|GR|36.42|25.43
+Ираклион|Heraklion|GR|35.34|25.13
+Родос|Rhodes|GR|36.44|28.22
+Лимасол|Limassol|CY|34.68|33.04
+Ларнака|Larnaca|CY|34.92|33.63
+Пафос|Paphos|CY|34.78|32.42
+Валлетта|Valletta|MT|35.90|14.51
+Стамбул|Istanbul|TR|41.01|28.98
+Анкара|Ankara|TR|39.93|32.86
+Анталья|Antalya|TR|36.89|30.71|Анталия
+Аланья|Alanya|TR|36.54|32.00
+Измир|Izmir|TR|38.42|27.14
+Бодрум|Bodrum|TR|37.03|27.43
+Дубай|Dubai|AE|25.20|55.27
+Абу-Даби|Abu Dhabi|AE|24.47|54.37
+Доха|Doha|QA|25.29|51.53
+Эр-Рияд|Riyadh|SA|24.71|46.68
+Тель-Авив|Tel Aviv|IL|32.09|34.78
+Эйлат|Eilat|IL|29.56|34.95
+Амман|Amman|JO|31.95|35.93
+Бейрут|Beirut|LB|33.89|35.50
+Тегеран|Tehran|IR|35.69|51.39
+Маскат|Muscat|OM|23.59|58.41
+Каир|Cairo|EG|30.04|31.24
+Хургада|Hurghada|EG|27.26|33.81
+Шарм-эш-Шейх|Sharm El Sheikh|EG|27.92|34.33|Шарм-эль-Шейх
+Луксор|Luxor|EG|25.69|32.64
+Марракеш|Marrakesh|MA|31.63|-7.99|Marrakech
+Касабланка|Casablanca|MA|33.57|-7.59
+Тунис|Tunis|TN|36.81|10.18
+Алжир|Algiers|DZ|36.75|3.06
+Кейптаун|Cape Town|ZA|-33.92|18.42
+Йоханнесбург|Johannesburg|ZA|-26.20|28.05
+Найроби|Nairobi|KE|-1.29|36.82
+Занзибар|Zanzibar|TZ|-6.17|39.20
+Аддис-Абеба|Addis Ababa|ET|9.03|38.74
+Дакар|Dakar|SN|14.72|-17.47
+Порт-Луи|Port Louis|MU|-20.16|57.50
+Бангкок|Bangkok|TH|13.76|100.50
+Пхукет|Phuket|TH|7.88|98.39
+Паттайя|Pattaya|TH|12.93|100.88
+Чиангмай|Chiang Mai|TH|18.79|98.98
+Самуи|Koh Samui|TH|9.51|100.06
+Бали|Bali|ID|-8.65|115.22|Денпасар,Denpasar
+Джакарта|Jakarta|ID|-6.21|106.85
+Сингапур|Singapore|SG|1.35|103.82
+Куала-Лумпур|Kuala Lumpur|MY|3.14|101.69
+Ханой|Hanoi|VN|21.03|105.85
+Хошимин|Ho Chi Minh City|VN|10.82|106.63|Сайгон,Saigon
+Нячанг|Nha Trang|VN|12.24|109.19
+Дананг|Da Nang|VN|16.05|108.20
+Пномпень|Phnom Penh|KH|11.56|104.92
+Сиемреап|Siem Reap|KH|13.36|103.86
+Манила|Manila|PH|14.60|120.98
+Гонконг|Hong Kong|HK|22.32|114.17
+Пекин|Beijing|CN|39.90|116.41
+Шанхай|Shanghai|CN|31.23|121.47
+Гуанчжоу|Guangzhou|CN|23.13|113.26
+Шэньчжэнь|Shenzhen|CN|22.54|114.06
+Санья|Sanya|CN|18.25|109.51
+Токио|Tokyo|JP|35.68|139.69
+Киото|Kyoto|JP|35.01|135.77
+Осака|Osaka|JP|34.69|135.50
+Сеул|Seoul|KR|37.57|126.98
+Пусан|Busan|KR|35.18|129.08
+Тайбэй|Taipei|TW|25.03|121.57
+Улан-Батор|Ulaanbaatar|MN|47.89|106.91
+Дели|Delhi|IN|28.61|77.21|Нью-Дели,New Delhi
+Мумбаи|Mumbai|IN|19.08|72.88
+Гоа|Goa|IN|15.50|73.83
+Агра|Agra|IN|27.18|78.01
+Катманду|Kathmandu|NP|27.72|85.32
+Коломбо|Colombo|LK|6.93|79.86
+Мале|Malé|MV|4.18|73.51
+Нью-Йорк|New York|US|40.71|-74.01
+Лос-Анджелес|Los Angeles|US|34.05|-118.24
+Сан-Франциско|San Francisco|US|37.77|-122.42
+Чикаго|Chicago|US|41.88|-87.63
+Майами|Miami|US|25.76|-80.19
+Лас-Вегас|Las Vegas|US|36.17|-115.14
+Вашингтон|Washington|US|38.91|-77.04
+Бостон|Boston|US|42.36|-71.06
+Сиэтл|Seattle|US|47.61|-122.33
+Орландо|Orlando|US|28.54|-81.38
+Гонолулу|Honolulu|US|21.31|-157.86
+Торонто|Toronto|CA|43.65|-79.38
+Монреаль|Montreal|CA|45.50|-73.57
+Ванкувер|Vancouver|CA|49.28|-123.12
+Мехико|Mexico City|MX|19.43|-99.13
+Канкун|Cancún|MX|21.16|-86.85
+Гавана|Havana|CU|23.11|-82.37
+Варадеро|Varadero|CU|23.15|-81.25
+Пунта-Кана|Punta Cana|DO|18.58|-68.41
+Богота|Bogotá|CO|4.71|-74.07
+Лима|Lima|PE|-12.05|-77.04
+Куско|Cusco|PE|-13.53|-71.97
+Рио-де-Жанейро|Rio de Janeiro|BR|-22.91|-43.17|Рио
+Сан-Паулу|São Paulo|BR|-23.55|-46.63
+Буэнос-Айрес|Buenos Aires|AR|-34.60|-58.38
+Сантьяго|Santiago|CL|-33.45|-70.67
+Сидней|Sydney|AU|-33.87|151.21
+Мельбурн|Melbourne|AU|-37.81|144.96
+Окленд|Auckland|NZ|-36.85|174.76
+# Россия
+Тула|Tula|RU|54.19|37.62
+Рязань|Ryazan|RU|54.63|39.74
+Калуга|Kaluga|RU|54.51|36.26
+Владимир|Vladimir|RU|56.13|40.41
+Суздаль|Suzdal|RU|56.42|40.45
+Иваново|Ivanovo|RU|57.00|40.97
+Кострома|Kostroma|RU|57.77|40.93
+Тверь|Tver|RU|56.86|35.90
+Смоленск|Smolensk|RU|54.78|32.05
+Брянск|Bryansk|RU|53.24|34.36
+Курск|Kursk|RU|51.73|36.19
+Орёл|Oryol|RU|52.97|36.06|Орел,Orel
+Липецк|Lipetsk|RU|52.61|39.60
+Белгород|Belgorod|RU|50.60|36.59
+Тамбов|Tambov|RU|52.72|41.45
+Пенза|Penza|RU|53.20|45.00
+Саратов|Saratov|RU|51.53|46.03
+Ульяновск|Ulyanovsk|RU|54.31|48.40
+Саранск|Saransk|RU|54.19|45.18
+Чебоксары|Cheboksary|RU|56.14|47.25
+Йошкар-Ола|Yoshkar-Ola|RU|56.63|47.89
+Ижевск|Izhevsk|RU|56.85|53.20
+Киров|Kirov|RU|58.60|49.66
+Вологда|Vologda|RU|59.22|39.89
+Архангельск|Arkhangelsk|RU|64.54|40.54
+Великий Новгород|Veliky Novgorod|RU|58.52|31.28|Новгород,Novgorod
+Псков|Pskov|RU|57.82|28.33
+Петрозаводск|Petrozavodsk|RU|61.79|34.35|Карелия,Karelia
+Сыктывкар|Syktyvkar|RU|61.67|50.81
+Череповец|Cherepovets|RU|59.13|37.91
+Великий Устюг|Veliky Ustyug|RU|60.76|46.31
+Ростов Великий|Rostov Veliky|RU|57.19|39.42
+Сергиев Посад|Sergiev Posad|RU|56.31|38.13
+Переславль-Залесский|Pereslavl-Zalessky|RU|56.74|38.85
+Плёс|Plyos|RU|57.46|41.51|Плес,Ples
+Мышкин|Myshkin|RU|57.79|38.45
+Углич|Uglich|RU|57.53|38.33
+Рыбинск|Rybinsk|RU|58.05|38.84
+Коломна|Kolomna|RU|55.08|38.78
+Звенигород|Zvenigorod|RU|55.73|36.86
+Подольск|Podolsk|RU|55.43|37.55
+Химки|Khimki|RU|55.90|37.43
+Балашиха|Balashikha|RU|55.80|37.96
+Мытищи|Mytishchi|RU|55.91|37.73
+Королёв|Korolyov|RU|55.92|37.82|Королев
+Люберцы|Lyubertsy|RU|55.68|37.89
+Красногорск|Krasnogorsk|RU|55.82|37.33
+Одинцово|Odintsovo|RU|55.68|37.28
+Зеленоград|Zelenograd|RU|55.99|37.21
+Дубна|Dubna|RU|56.73|37.17
+Обнинск|Obninsk|RU|55.10|36.61
+Серпухов|Serpukhov|RU|54.92|37.41
+Орехово-Зуево|Orekhovo-Zuyevo|RU|55.81|38.98
+Муром|Murom|RU|55.58|42.05
+Гусь-Хрустальный|Gus-Khrustalny|RU|55.62|40.65
+Валдай|Valday|RU|57.98|33.25
+Выборг|Vyborg|RU|60.71|28.75
+Сортавала|Sortavala|RU|61.70|30.70
+Кижи|Kizhi|RU|62.07|35.24
+Светлогорск|Svetlogorsk|RU|54.94|20.15
+Зеленоградск|Zelenogradsk|RU|54.96|20.48
+Новороссийск|Novorossiysk|RU|44.72|37.77
+Анапа|Anapa|RU|44.89|37.32
+Геленджик|Gelendzhik|RU|44.56|38.08
+Ейск|Yeysk|RU|46.71|38.27|Eysk
+Туапсе|Tuapse|RU|44.10|39.07
+Адлер|Adler|RU|43.43|39.92
+Красная Поляна|Krasnaya Polyana|RU|43.68|40.21
+Роза Хутор|Rosa Khutor|RU|43.64|40.31
+Ставрополь|Stavropol|RU|45.04|41.97
+Пятигорск|Pyatigorsk|RU|44.04|43.06
+Кисловодск|Kislovodsk|RU|43.91|42.72
+Ессентуки|Yessentuki|RU|44.04|42.86
+Минеральные Воды|Mineralnye Vody|RU|44.21|43.14
+Нальчик|Nalchik|RU|43.49|43.61
+Домбай|Dombay|RU|43.29|41.62
+Эльбрус|Elbrus|RU|43.26|42.50|Терскол,Terskol
+Владикавказ|Vladikavkaz|RU|43.02|44.68
+Грозный|Grozny|RU|43.32|45.69
+Махачкала|Makhachkala|RU|42.98|47.50|Дагестан,Dagestan
+Дербент|Derbent|RU|42.06|48.29
+Элиста|Elista|RU|46.31|44.27
+Астрахань|Astrakhan|RU|46.35|48.04
+Таганрог|Taganrog|RU|47.21|38.94
+Новочеркасск|Novocherkassk|RU|47.42|40.09
+Шахты|Shakhty|RU|47.71|40.21
+Старый Оскол|Stary Oskol|RU|51.30|37.84
+Сургут|Surgut|RU|61.25|73.40
+Нижневартовск|Nizhnevartovsk|RU|60.94|76.56
+Ханты-Мансийск|Khanty-Mansiysk|RU|61.00|69.00
+Салехард|Salekhard|RU|66.53|66.60
+Новый Уренгой|Novy Urengoy|RU|66.08|76.63
+Норильск|Norilsk|RU|69.35|88.20
+Якутск|Yakutsk|RU|62.03|129.73
+Магадан|Magadan|RU|59.56|150.80
+Петропавловск-Камчатский|Petropavlovsk-Kamchatsky|RU|53.04|158.65|Камчатка
+Южно-Сахалинск|Yuzhno-Sakhalinsk|RU|46.96|142.74|Сахалин
+Благовещенск|Blagoveshchensk|RU|50.28|127.53
+Чита|Chita|RU|52.03|113.50
+Улан-Удэ|Ulan-Ude|RU|51.83|107.60
+Барнаул|Barnaul|RU|53.35|83.76
+Бийск|Biysk|RU|52.54|85.21
+Горно-Алтайск|Gorno-Altaysk|RU|51.96|85.96|Алтай,Altai
+Кемерово|Kemerovo|RU|55.35|86.09
+Новокузнецк|Novokuznetsk|RU|53.76|87.12
+Томск|Tomsk|RU|56.50|84.97
+Абакан|Abakan|RU|53.72|91.43
+Кызыл|Kyzyl|RU|51.72|94.44
+Братск|Bratsk|RU|56.15|101.63
+Листвянка|Listvyanka|RU|51.87|104.83|Байкал,Baikal
+Ольхон|Olkhon|RU|53.15|107.35|Байкал,Baikal
+Оренбург|Orenburg|RU|51.77|55.10
+Курган|Kurgan|RU|55.44|65.34
+Магнитогорск|Magnitogorsk|RU|53.41|58.98
+Нижний Тагил|Nizhny Tagil|RU|57.91|59.97
+Тобольск|Tobolsk|RU|58.20|68.25
+Златоуст|Zlatoust|RU|55.17|59.67
+Стерлитамак|Sterlitamak|RU|53.63|55.95
+Набережные Челны|Naberezhnye Chelny|RU|55.74|52.41
+Нижнекамск|Nizhnekamsk|RU|55.64|51.82
+Тольятти|Tolyatti|RU|53.52|49.42|Togliatti
+Сызрань|Syzran|RU|53.16|48.47
+Балаково|Balakovo|RU|52.03|47.80
+Энгельс|Engels|RU|51.48|46.12
+Волжский|Volzhsky|RU|48.79|44.78
+Свияжск|Sviyazhsk|RU|55.77|48.66
+Елабуга|Yelabuga|RU|55.76|52.06
+Шерегеш|Sheregesh|RU|52.95|87.96
+# Украина
+Запорожье|Zaporizhzhia|UA|47.84|35.14|Запоріжжя,Zaporozhye
+Николаев|Mykolaiv|UA|46.97|32.00|Миколаїв,Nikolaev
+Херсон|Kherson|UA|46.64|32.62
+Мариуполь|Mariupol|UA|47.10|37.54|Маріуполь
+Донецк|Donetsk|UA|48.00|37.80|Донецьк
+Луганск|Luhansk|UA|48.57|39.31|Луганськ,Lugansk
+Винница|Vinnytsia|UA|49.23|28.47|Вінниця,Vinnitsa
+Чернигов|Chernihiv|UA|51.50|31.29|Чернігів,Chernigov
+Сумы|Sumy|UA|50.91|34.80|Суми
+Полтава|Poltava|UA|49.59|34.55
+Черкассы|Cherkasy|UA|49.44|32.06|Черкаси
+Житомир|Zhytomyr|UA|50.25|28.66|Zhitomir
+Ровно|Rivne|UA|50.62|26.25|Рівне,Rovno
+Луцк|Lutsk|UA|50.75|25.32|Луцьк
+Тернополь|Ternopil|UA|49.55|25.59|Тернопіль
+Ивано-Франковск|Ivano-Frankivsk|UA|48.92|24.71|Івано-Франківськ
+Ужгород|Uzhhorod|UA|48.62|22.30|Uzhgorod
+Черновцы|Chernivtsi|UA|48.29|25.94|Чернівці
+Хмельницкий|Khmelnytskyi|UA|49.42|26.99|Хмельницький
+Кропивницкий|Kropyvnytskyi|UA|48.51|32.26|Кировоград,Кропивницький
+Кременчуг|Kremenchuk|UA|49.07|33.42|Кременчук
+Белая Церковь|Bila Tserkva|UA|49.80|30.12|Біла Церква
+Мелитополь|Melitopol|UA|46.84|35.37
+Бердянск|Berdiansk|UA|46.76|36.80
+Каменец-Подольский|Kamianets-Podilskyi|UA|48.68|26.58
+Мукачево|Mukachevo|UA|48.44|22.72
+Буковель|Bukovel|UA|48.36|24.41
+Севастополь|Sevastopol|UA|44.62|33.52
+Симферополь|Simferopol|UA|44.95|34.10
+Ялта|Yalta|UA|44.50|34.17
+Керчь|Kerch|UA|45.36|36.47
+Феодосия|Feodosia|UA|45.03|35.38
+Евпатория|Yevpatoria|UA|45.20|33.36|Eupatoria
+Алушта|Alushta|UA|44.68|34.41
+Судак|Sudak|UA|44.85|34.97
+# Беларусь
+Витебск|Vitebsk|BY|55.19|30.20
+Могилёв|Mogilev|BY|53.90|30.33|Могилев,Mahilyow
+Бобруйск|Bobruisk|BY|53.14|29.22
+Барановичи|Baranovichi|BY|53.13|26.02
+Пинск|Pinsk|BY|52.11|26.10
+Орша|Orsha|BY|54.51|30.42
+Мозырь|Mozyr|BY|52.05|29.27
+Полоцк|Polotsk|BY|55.49|28.77
+Лида|Lida|BY|53.89|25.30
+Мир|Mir|BY|53.45|26.47
+Несвиж|Nesvizh|BY|53.22|26.69
+Борисов|Borisov|BY|54.23|28.51
+Молодечно|Molodechno|BY|54.31|26.85
+Солигорск|Soligorsk|BY|52.79|27.54
+# Казахстан
+Шымкент|Shymkent|KZ|42.32|69.59|Чимкент
+Караганда|Karaganda|KZ|49.80|73.10|Qaraghandy
+Актобе|Aktobe|KZ|50.28|57.21
+Тараз|Taraz|KZ|42.90|71.37
+Павлодар|Pavlodar|KZ|52.28|76.97
+Усть-Каменогорск|Ust-Kamenogorsk|KZ|49.95|82.61|Оскемен
+Семей|Semey|KZ|50.43|80.26|Семипалатинск
+Атырау|Atyrau|KZ|47.11|51.92
+Костанай|Kostanay|KZ|53.21|63.63
+Кызылорда|Kyzylorda|KZ|44.85|65.51
+Актау|Aktau|KZ|43.65|51.15
+Петропавловск|Petropavl|KZ|54.87|69.15
+Уральск|Oral|KZ|51.23|51.37|Uralsk
+Туркестан|Turkistan|KZ|43.30|68.25
+Кокшетау|Kokshetau|KZ|53.28|69.38
+Талдыкорган|Taldykorgan|KZ|45.02|78.37
+Байконур|Baikonur|KZ|45.96|63.31
+Боровое|Borovoe|KZ|53.08|70.30
+# Центральная Азия
+Хива|Khiva|UZ|41.38|60.36
+Наманган|Namangan|UZ|41.00|71.67
+Андижан|Andijan|UZ|40.78|72.34
+Фергана|Fergana|UZ|40.38|71.78
+Нукус|Nukus|UZ|42.46|59.60
+Термез|Termez|UZ|37.22|67.28
+Коканд|Kokand|UZ|40.53|70.94
+Карши|Karshi|UZ|38.86|65.79
+Навои|Navoi|UZ|40.10|65.37
+Ош|Osh|KG|40.53|72.80
+Каракол|Karakol|KG|42.49|78.39
+Чолпон-Ата|Cholpon-Ata|KG|42.65|77.08
+Джалал-Абад|Jalal-Abad|KG|40.93|72.98
+Нарын|Naryn|KG|41.43|75.99
+Худжанд|Khujand|TJ|40.28|69.62
+Мары|Mary|TM|37.60|61.83
+Туркменабад|Turkmenabat|TM|39.07|63.58
+Туркменбаши|Turkmenbashi|TM|40.02|52.97
+# Кавказ и Молдова
+Кутаиси|Kutaisi|GE|42.25|42.70
+Гори|Gori|GE|41.98|44.11
+Телави|Telavi|GE|41.92|45.47
+Мцхета|Mtskheta|GE|41.84|44.72
+Зугдиди|Zugdidi|GE|42.51|41.87
+Боржоми|Borjomi|GE|41.84|43.40
+Сигнахи|Sighnaghi|GE|41.62|45.92
+Казбеги|Kazbegi|GE|42.66|44.64|Степанцминда,Stepantsminda
+Гудаури|Gudauri|GE|42.48|44.48
+Местиа|Mestia|GE|43.05|42.73
+Сухум|Sukhumi|GE|43.00|41.02|Сухуми
+Поти|Poti|GE|42.15|41.67
+Рустави|Rustavi|GE|41.55|45.02
+Гюмри|Gyumri|AM|40.79|43.85
+Ванадзор|Vanadzor|AM|40.81|44.49
+Джермук|Jermuk|AM|39.84|45.67
+Севан|Sevan|AM|40.55|44.95
+Дилижан|Dilijan|AM|40.74|44.86
+Эчмиадзин|Vagharshapat|AM|40.17|44.30|Echmiadzin
+Гянджа|Ganja|AZ|40.68|46.36
+Шеки|Sheki|AZ|41.19|47.17
+Габала|Gabala|AZ|40.98|47.85
+Сумгаит|Sumqayit|AZ|40.59|49.67|Sumgait
+Нахичевань|Nakhchivan|AZ|39.21|45.41
+Бельцы|Balti|MD|47.76|27.93
+Тирасполь|Tiraspol|MD|46.84|29.63
+Бендеры|Bender|MD|46.83|29.48
+Комрат|Comrat|MD|46.30|28.66
+# Балтия
+Юрмала|Jurmala|LV|56.97|23.77
+Даугавпилс|Daugavpils|LV|55.87|26.52
+Лиепая|Liepaja|LV|56.51|21.01
+Елгава|Jelgava|LV|56.65|23.72
+Сигулда|Sigulda|LV|57.15|24.86
+Цесис|Cesis|LV|57.31|25.28
+Тарту|Tartu|EE|58.38|26.72
+Нарва|Narva|EE|59.38|28.19
+Пярну|Parnu|EE|58.38|24.50
+Кохтла-Ярве|Kohtla-Jarve|EE|59.40|27.28
+Каунас|Kaunas|LT|54.90|23.89
+Клайпеда|Klaipeda|LT|55.71|21.14
+Шяуляй|Siauliai|LT|55.93|23.31
+Паланга|Palanga|LT|55.92|21.07
+Тракай|Trakai|LT|54.65|24.93
+Друскининкай|Druskininkai|LT|54.02|23.97
+# Германия
+Дортмунд|Dortmund|DE|51.51|7.47
+Эссен|Essen|DE|51.46|7.01
+Дуйсбург|Duisburg|DE|51.43|6.76
+Бохум|Bochum|DE|51.48|7.22
+Вупперталь|Wuppertal|DE|51.26|7.15
+Билефельд|Bielefeld|DE|52.02|8.53
+Бонн|Bonn|DE|50.73|7.10
+Мюнстер|Munster|DE|51.96|7.63|Münster
+Карлсруэ|Karlsruhe|DE|49.01|8.40
+Мангейм|Mannheim|DE|49.49|8.47
+Аугсбург|Augsburg|DE|48.37|10.90
+Висбаден|Wiesbaden|DE|50.08|8.24
+Гельзенкирхен|Gelsenkirchen|DE|51.52|7.09
+Мёнхенгладбах|Monchengladbach|DE|51.18|6.44|Менхенгладбах
+Брауншвейг|Braunschweig|DE|52.27|10.52
+Киль|Kiel|DE|54.32|10.14
+Хемниц|Chemnitz|DE|50.83|12.92
+Ахен|Aachen|DE|50.78|6.08|Аахен
+Галле|Halle|DE|51.48|11.97|Halle (Saale)
+Магдебург|Magdeburg|DE|52.12|11.63
+Фрайбург|Freiburg|DE|47.99|7.85
+Крефельд|Krefeld|DE|51.34|6.59
+Любек|Lubeck|DE|53.87|10.69|Lübeck
+Майнц|Mainz|DE|50.00|8.27
+Эрфурт|Erfurt|DE|50.98|11.03
+Росток|Rostock|DE|54.09|12.13
+Кассель|Kassel|DE|51.31|9.48
+Хаген|Hagen|DE|51.36|7.47
+Потсдам|Potsdam|DE|52.40|13.07
+Саарбрюккен|Saarbrucken|DE|49.24|6.99|Saarbrücken
+Ольденбург|Oldenburg|DE|53.14|8.21
+Оснабрюк|Osnabruck|DE|52.28|8.04|Osnabrück
+Регенсбург|Regensburg|DE|49.01|12.10
+Вюрцбург|Wurzburg|DE|49.79|9.95|Würzburg
+Ульм|Ulm|DE|48.40|9.99
+Гёттинген|Gottingen|DE|51.53|9.93|Göttingen,Геттинген
+Констанц|Konstanz|DE|47.66|9.18
+Трир|Trier|DE|49.76|6.64
+Веймар|Weimar|DE|50.98|11.33
+Йена|Jena|DE|50.93|11.59
+Бамберг|Bamberg|DE|49.89|10.89
+Пассау|Passau|DE|48.57|13.43
+Ингольштадт|Ingolstadt|DE|48.76|11.42
+Дармштадт|Darmstadt|DE|49.87|8.65
+Кобленц|Koblenz|DE|50.36|7.59
+Золинген|Solingen|DE|51.17|7.08
+Леверкузен|Leverkusen|DE|51.03|6.98
+Оберхаузен|Oberhausen|DE|51.47|6.85
+Падерборн|Paderborn|DE|51.72|8.75
+Гера|Gera|DE|50.88|12.08
+Котбус|Cottbus|DE|51.76|14.33
+Шверин|Schwerin|DE|53.63|11.40
+Фленсбург|Flensburg|DE|54.78|9.44
+Баден-Баден|Baden-Baden|DE|48.76|8.24
+Гармиш-Партенкирхен|Garmisch-Partenkirchen|DE|47.49|11.10
+Берхтесгаден|Berchtesgaden|DE|47.63|13.00
+Фюссен|Fussen|DE|47.57|10.70|Füssen
+Нойшванштайн|Neuschwanstein|DE|47.56|10.75
+Ротенбург-на-Таубере|Rothenburg ob der Tauber|DE|49.38|10.19|Ротенбург
+Хайльбронн|Heilbronn|DE|49.14|9.22
+Пфорцхайм|Pforzheim|DE|48.89|8.70
+Ройтлинген|Reutlingen|DE|48.49|9.21
+Вольфсбург|Wolfsburg|DE|52.42|10.79
+Хильдесхайм|Hildesheim|DE|52.15|9.95
+Эрланген|Erlangen|DE|49.60|11.00
+Фюрт|Furth|DE|49.48|10.99|Fürth
+Тюбинген|Tubingen|DE|48.52|9.06|Tübingen
+Бремерхафен|Bremerhaven|DE|53.55|8.58
+Гамельн|Hameln|DE|52.10|9.36
+Кайзерслаутерн|Kaiserslautern|DE|49.44|7.77
+Людвигсбург|Ludwigsburg|DE|48.90|9.19
+Гиссен|Giessen|DE|50.58|8.68|Gießen
+Марбург|Marburg|DE|50.81|8.77
+Зиген|Siegen|DE|50.87|8.02
+Рюген|Rugen|DE|54.42|13.40|Rügen
+Зильт|Sylt|DE|54.91|8.31
+# Австрия, Швейцария, Лихтенштейн
+Грац|Graz|AT|47.07|15.44
+Линц|Linz|AT|48.31|14.29
+Клагенфурт|Klagenfurt|AT|46.62|14.31
+Филлах|Villach|AT|46.61|13.85
+Санкт-Пёльтен|St. Polten|AT|48.20|15.63|St Pölten
+Бад-Гастайн|Bad Gastein|AT|47.11|13.13
+Китцбюэль|Kitzbuhel|AT|47.45|12.39|Kitzbühel,Кицбюэль
+Майрхофен|Mayrhofen|AT|47.15|11.86
+Целль-ам-Зее|Zell am See|AT|47.33|12.79
+Ишгль|Ischgl|AT|47.01|10.29
+Хальштатт|Hallstatt|AT|47.56|13.65
+Зёльден|Solden|AT|46.97|11.01|Sölden
+Бад-Ишль|Bad Ischl|AT|47.71|13.62
+Брегенц|Bregenz|AT|47.50|9.75
+Вельс|Wels|AT|48.17|14.03
+Базель|Basel|CH|47.56|7.59
+Лозанна|Lausanne|CH|46.52|6.63
+Люцерн|Lucerne|CH|47.05|8.31|Luzern
+Лугано|Lugano|CH|46.00|8.95
+Санкт-Галлен|St. Gallen|CH|47.42|9.37
+Давос|Davos|CH|46.80|9.84
+Церматт|Zermatt|CH|46.02|7.75
+Интерлакен|Interlaken|CH|46.69|7.86
+Санкт-Мориц|St. Moritz|CH|46.49|9.84
+Монтрё|Montreux|CH|46.43|6.91
+Винтертур|Winterthur|CH|47.50|8.72
+Гриндельвальд|Grindelwald|CH|46.62|8.04
+Цуг|Zug|CH|47.17|8.52
+Шаффхаузен|Schaffhausen|CH|47.70|8.63
+Вадуц|Vaduz|LI|47.14|9.52
+# Польша
+Лодзь|Lodz|PL|51.76|19.46|Łódź
+Познань|Poznan|PL|52.41|16.93|Poznań
+Щецин|Szczecin|PL|53.43|14.55
+Люблин|Lublin|PL|51.25|22.57
+Катовице|Katowice|PL|50.26|19.02
+Белосток|Bialystok|PL|53.13|23.16|Białystok
+Гдыня|Gdynia|PL|54.52|18.53
+Сопот|Sopot|PL|54.44|18.57
+Быдгощ|Bydgoszcz|PL|53.12|18.01
+Торунь|Torun|PL|53.01|18.60|Toruń
+Ченстохова|Czestochowa|PL|50.80|19.12|Częstochowa
+Кельце|Kielce|PL|50.87|20.63
+Жешув|Rzeszow|PL|50.04|21.99|Rzeszów
+Ольштын|Olsztyn|PL|53.78|20.49
+Освенцим|Auschwitz|PL|50.03|19.18|Oswiecim,Ошвенцим
+Закопане|Zakopane|PL|49.30|19.95
+Зелёна-Гура|Zielona Gora|PL|51.94|15.51
+Ополе|Opole|PL|50.67|17.93
+Плоцк|Plock|PL|52.55|19.71
+Свиноуйсьце|Swinoujscie|PL|53.91|14.25
+# Чехия, Словакия, Венгрия
+Острава|Ostrava|CZ|49.83|18.29
+Пльзень|Plzen|CZ|49.75|13.38|Plzeň
+Оломоуц|Olomouc|CZ|49.59|17.25
+Либерец|Liberec|CZ|50.77|15.06
+Ческе-Будейовице|Ceske Budejovice|CZ|48.98|14.47
+Чески-Крумлов|Cesky Krumlov|CZ|48.81|14.32
+Градец-Кралове|Hradec Kralove|CZ|50.21|15.83
+Пардубице|Pardubice|CZ|50.04|15.78
+Марианске-Лазне|Marianske Lazne|CZ|49.96|12.70|Мариенбад,Marienbad
+Теплице|Teplice|CZ|50.64|13.82
+Зноймо|Znojmo|CZ|48.86|16.05
+Кошице|Kosice|SK|48.72|21.26|Košice
+Банска-Бистрица|Banska Bystrica|SK|48.74|19.15
+Жилина|Zilina|SK|49.22|18.74
+Нитра|Nitra|SK|48.31|18.09
+Прешов|Presov|SK|49.00|21.24
+Тренчин|Trencin|SK|48.89|18.04
+Дебрецен|Debrecen|HU|47.53|21.63
+Сегед|Szeged|HU|46.25|20.15
+Мишкольц|Miskolc|HU|48.10|20.78
+Печ|Pecs|HU|46.07|18.23|Pécs
+Дьёр|Gyor|HU|47.68|17.63|Győr
+Хевиз|Heviz|HU|46.79|17.19
+Эгер|Eger|HU|47.90|20.38
+Секешфехервар|Szekesfehervar|HU|47.19|18.41
+Балатон|Balaton|HU|46.83|17.74|Сиофок,Siofok
+# Балканы
+Нови-Сад|Novi Sad|RS|45.27|19.83
+Ниш|Nis|RS|43.32|21.90|Niš
+Крагуевац|Kragujevac|RS|44.01|20.91
+Баня-Лука|Banja Luka|BA|44.77|17.19
+Мостар|Mostar|BA|43.34|17.81
+Тузла|Tuzla|BA|44.54|18.67
+Приштина|Pristina|XK|42.66|21.17
+Охрид|Ohrid|MK|41.12|20.80
+Битола|Bitola|MK|41.03|21.34
+Котор|Kotor|ME|42.42|18.77
+Херцег-Нови|Herceg Novi|ME|42.45|18.54
+Бар|Bar|ME|42.09|19.10
+Улцинь|Ulcinj|ME|41.93|19.21|Ульцинь
+Тиват|Tivat|ME|42.43|18.70
+Цетинье|Cetinje|ME|42.39|18.92
+Свети-Стефан|Sveti Stefan|ME|42.25|18.89
+Игало|Igalo|ME|42.46|18.52
+Петровац|Petrovac|ME|42.21|18.94
+Жабляк|Zabljak|ME|43.15|19.12
+Колашин|Kolasin|ME|42.83|19.52
+Дуррес|Durres|AL|41.32|19.45|Дуррес
+Влёра|Vlore|AL|40.47|19.49
+Саранда|Sarande|AL|39.88|20.01
+Шкодер|Shkoder|AL|42.07|19.51
+Пула|Pula|HR|44.87|13.85
+Риека|Rijeka|HR|45.33|14.44
+Задар|Zadar|HR|44.12|15.23
+Шибеник|Sibenik|HR|43.73|15.89
+Трогир|Trogir|HR|43.52|16.25
+Хвар|Hvar|HR|43.17|16.44
+Макарска|Makarska|HR|43.30|17.02
+Осиек|Osijek|HR|45.55|18.69
+Ровинь|Rovinj|HR|45.08|13.64
+Опатия|Opatija|HR|45.34|14.31
+Плитвицкие озёра|Plitvice Lakes|HR|44.88|15.62|Плитвице,Plitvice
+Марибор|Maribor|SI|46.55|15.65
+Блед|Bled|SI|46.37|14.11
+Порторож|Portoroz|SI|45.51|13.59
+Копер|Koper|SI|45.55|13.73
+Бургас|Burgas|BG|42.50|27.47
+Пловдив|Plovdiv|BG|42.14|24.75
+Банско|Bansko|BG|41.84|23.49
+Несебр|Nessebar|BG|42.66|27.73
+Солнечный берег|Sunny Beach|BG|42.69|27.71
+Золотые пески|Golden Sands|BG|43.28|28.04
+Созополь|Sozopol|BG|42.42|27.70
+Велико-Тырново|Veliko Tarnovo|BG|43.08|25.63
+Русе|Ruse|BG|43.85|25.97
+Стара-Загора|Stara Zagora|BG|42.43|25.64
+Албена|Albena|BG|43.37|28.08
+Констанца|Constanta|RO|44.18|28.65
+Брашов|Brasov|RO|45.65|25.61
+Клуж-Напока|Cluj-Napoca|RO|46.77|23.60
+Тимишоара|Timisoara|RO|45.75|21.23
+Сибиу|Sibiu|RO|45.80|24.15
+Яссы|Iasi|RO|47.16|27.59
+Синая|Sinaia|RO|45.35|25.55
+Мамая|Mamaia|RO|44.25|28.62
+# Греция, Кипр, Мальта
+Патры|Patras|GR|38.25|21.73
+Волос|Volos|GR|39.36|22.94
+Лариса|Larissa|GR|39.64|22.42
+Ханья|Chania|GR|35.51|24.02
+Ретимно|Rethymno|GR|35.37|24.47
+Агиос-Николаос|Agios Nikolaos|GR|35.19|25.72
+Корфу|Corfu|GR|39.62|19.92|Керкира,Kerkyra
+Закинф|Zakynthos|GR|37.79|20.90|Закинтос,Zante
+Кефалония|Kefalonia|GR|38.18|20.49|Аргостолион
+Миконос|Mykonos|GR|37.45|25.33
+Парос|Paros|GR|37.08|25.15
+Наксос|Naxos|GR|37.10|25.38
+Метеоры|Meteora|GR|39.71|21.63|Каламбака,Kalabaka
+Кавала|Kavala|GR|40.94|24.41
+Ситония|Sithonia|GR|40.22|23.68|Никити
+Халкидики|Halkidiki|GR|40.30|23.50|Chalkidiki,Касандра
+Лефкада|Lefkada|GR|38.83|20.71
+Янина|Ioannina|GR|39.67|20.85
+Олимпия|Olympia|GR|37.64|21.63
+Дельфы|Delphi|GR|38.48|22.50
+Нафплион|Nafplio|GR|37.57|22.80
+Кос|Kos|GR|36.89|27.29
+Лесбос|Lesbos|GR|39.11|26.55|Митилини
+Самос|Samos|GR|37.75|26.98
+Крит|Crete|GR|35.24|24.81
+Никосия|Nicosia|CY|35.19|33.38
+Айя-Напа|Ayia Napa|CY|34.99|34.00
+Протарас|Protaras|CY|35.01|34.06
+Фамагуста|Famagusta|CY|35.12|33.94
+Слима|Sliema|MT|35.91|14.50
+Сент-Джулианс|St. Julians|MT|35.92|14.49
+Мдина|Mdina|MT|35.89|14.40
+Гозо|Gozo|MT|36.04|14.24|Виктория
+# Франция, Монако, Андорра
+Тулуза|Toulouse|FR|43.60|1.44
+Нант|Nantes|FR|47.22|-1.55
+Монпелье|Montpellier|FR|43.61|3.88
+Лилль|Lille|FR|50.63|3.06
+Ренн|Rennes|FR|48.11|-1.68
+Реймс|Reims|FR|49.26|4.03
+Гренобль|Grenoble|FR|45.19|5.72
+Дижон|Dijon|FR|47.32|5.04
+Канны|Cannes|FR|43.55|7.02
+Антиб|Antibes|FR|43.58|7.12
+Авиньон|Avignon|FR|43.95|4.81
+Экс-ан-Прованс|Aix-en-Provence|FR|43.53|5.45
+Ним|Nimes|FR|43.84|4.36|Nîmes
+Тулон|Toulon|FR|43.12|5.93
+Сен-Тропе|Saint-Tropez|FR|43.27|6.64
+Ментона|Menton|FR|43.78|7.50
+Руан|Rouen|FR|49.44|1.10
+Орлеан|Orleans|FR|47.90|1.91|Orléans
+Тур|Tours|FR|47.39|0.69
+Анже|Angers|FR|47.47|-0.55
+Ла-Рошель|La Rochelle|FR|46.16|-1.15
+Биарриц|Biarritz|FR|43.48|-1.56
+Лурд|Lourdes|FR|43.10|-0.05
+Шамони|Chamonix|FR|45.92|6.87
+Анси|Annecy|FR|45.90|6.13
+Кольмар|Colmar|FR|48.08|7.36
+Мюлуз|Mulhouse|FR|47.75|7.34
+Перпиньян|Perpignan|FR|42.70|2.90
+Аяччо|Ajaccio|FR|41.92|8.74
+Бастия|Bastia|FR|42.70|9.45
+Довиль|Deauville|FR|49.36|0.07
+Сен-Мало|Saint-Malo|FR|48.65|-2.03
+Мон-Сен-Мишель|Mont-Saint-Michel|FR|48.64|-1.51
+Версаль|Versailles|FR|48.80|2.13
+Фонтенбло|Fontainebleau|FR|48.40|2.70
+Каркассон|Carcassonne|FR|43.21|2.35
+Клермон-Ферран|Clermont-Ferrand|FR|45.78|3.08
+Монако|Monaco|MC|43.74|7.42|Монте-Карло,Monte Carlo
+Андорра-ла-Велья|Andorra la Vella|AD|42.51|1.52|Андорра
+Сан-Марино|San Marino|SM|43.94|12.45
+Ватикан|Vatican City|VA|41.90|12.45|Vatican
+# Италия
+Генуя|Genoa|IT|44.41|8.93|Genova
+Пиза|Pisa|IT|43.72|10.40
+Падуя|Padua|IT|45.41|11.88|Padova
+Бари|Bari|IT|41.12|16.87
+Катания|Catania|IT|37.51|15.08
+Сиракузы|Syracuse|IT|37.08|15.29|Siracusa
+Таормина|Taormina|IT|37.85|15.29
+Кальяри|Cagliari|IT|39.22|9.12
+Римини|Rimini|IT|44.06|12.57
+Сорренто|Sorrento|IT|40.63|14.38
+Амальфи|Amalfi|IT|40.63|14.60
+Позитано|Positano|IT|40.63|14.48
+Капри|Capri|IT|40.55|14.24
+Помпеи|Pompeii|IT|40.75|14.49
+Комо|Como|IT|45.81|9.09
+Бергамо|Bergamo|IT|45.70|9.67
+Бреша|Brescia|IT|45.54|10.22
+Триест|Trieste|IT|45.65|13.78
+Парма|Parma|IT|44.80|10.33
+Модена|Modena|IT|44.65|10.93
+Равенна|Ravenna|IT|44.42|12.20
+Анкона|Ancona|IT|43.62|13.52
+Перуджа|Perugia|IT|43.11|12.39
+Ассизи|Assisi|IT|43.07|12.62
+Сиена|Siena|IT|43.32|11.33
+Лукка|Lucca|IT|43.84|10.50
+Больцано|Bolzano|IT|46.50|11.35
+Тренто|Trento|IT|46.07|11.12
+Кортина-д'Ампеццо|Cortina d'Ampezzo|IT|46.54|12.14|Кортина
+Аоста|Aosta|IT|45.74|7.32
+Лечче|Lecce|IT|40.35|18.17
+Матера|Matera|IT|40.67|16.60
+Чинкве-Терре|Cinque Terre|IT|44.13|9.71
+Сирмионе|Sirmione|IT|45.49|10.61
+Лидо-ди-Езоло|Lido di Jesolo|IT|45.50|12.64|Езоло,Jesolo
+Бибионе|Bibione|IT|45.64|13.03
+Салерно|Salerno|IT|40.68|14.77
+Реджо-ди-Калабрия|Reggio Calabria|IT|38.11|15.65
+Трапани|Trapani|IT|38.02|12.51
+Мессина|Messina|IT|38.19|15.55
+Ольбия|Olbia|IT|40.92|9.50
+Сардиния|Sardinia|IT|40.12|9.01|Sardegna
+Сицилия|Sicily|IT|37.60|14.02|Sicilia
+# Испания
+Бильбао|Bilbao|ES|43.26|-2.93
+Сарагоса|Zaragoza|ES|41.65|-0.88
+Гранада|Granada|ES|37.18|-3.60
+Кордова|Cordoba|ES|37.89|-4.78|Córdoba
+Толедо|Toledo|ES|39.86|-4.02
+Сан-Себастьян|San Sebastian|ES|43.32|-1.98|Donostia
+Аликанте|Alicante|ES|38.35|-0.48
+Торремолинос|Torremolinos|ES|36.62|-4.50
+Марбелья|Marbella|ES|36.51|-4.88
+Бенидорм|Benidorm|ES|38.54|-0.13
+Салоу|Salou|ES|41.08|1.14
+Льорет-де-Мар|Lloret de Mar|ES|41.70|2.84
+Ибица|Ibiza|ES|38.91|1.43
+Менорка|Menorca|ES|39.89|4.26|Маон
+Лас-Пальмас|Las Palmas|ES|28.12|-15.43|Гран-Канария,Gran Canaria,Канары,Канарские острова,Canary Islands
+Фуэртевентура|Fuerteventura|ES|28.50|-13.86
+Лансароте|Lanzarote|ES|28.96|-13.55
+Сантьяго-де-Компостела|Santiago de Compostela|ES|42.88|-8.54
+Вальядолид|Valladolid|ES|41.65|-4.72
+Мурсия|Murcia|ES|37.99|-1.13
+Кадис|Cadiz|ES|36.53|-6.29|Cádiz
+Херес-де-ла-Фронтера|Jerez de la Frontera|ES|36.69|-6.14
+Ронда|Ronda|ES|36.74|-5.17
+Нерха|Nerja|ES|36.75|-3.88
+Таррагона|Tarragona|ES|41.12|1.25
+Жирона|Girona|ES|41.98|2.82
+Сантандер|Santander|ES|43.46|-3.81
+Памплона|Pamplona|ES|42.82|-1.64
+Ла-Корунья|A Coruna|ES|43.37|-8.40|La Coruña
+Виго|Vigo|ES|42.24|-8.72
+Тосса-де-Мар|Tossa de Mar|ES|41.72|2.93
+Кальпе|Calpe|ES|38.64|0.04
+Торревьеха|Torrevieja|ES|37.98|-0.68
+Тенерифе-Лос-Кристианос|Los Cristianos|ES|28.05|-16.72
+# Португалия
+Фару|Faro|PT|37.02|-7.93
+Коимбра|Coimbra|PT|40.21|-8.43
+Брага|Braga|PT|41.55|-8.42
+Албуфейра|Albufeira|PT|37.09|-8.25
+Лагуш|Lagos|PT|37.10|-8.67
+Синтра|Sintra|PT|38.80|-9.38
+Кашкайш|Cascais|PT|38.70|-9.42
+Фуншал|Funchal|PT|32.65|-16.91|Мадейра,Madeira
+Понта-Делгада|Ponta Delgada|PT|37.74|-25.67|Азорские острова,Azores
+Эвора|Evora|PT|38.57|-7.91|Évora
+Назаре|Nazare|PT|39.60|-9.07
+Гимарайнш|Guimaraes|PT|41.44|-8.30
+Обидуш|Obidos|PT|39.36|-9.16
+Сетубал|Setubal|PT|38.52|-8.89
+Портимау|Portimao|PT|37.14|-8.54
+# Великобритания и Ирландия
+Бирмингем|Birmingham|GB|52.49|-1.89
+Глазго|Glasgow|GB|55.86|-4.25
+Кардифф|Cardiff|GB|51.48|-3.18
+Белфаст|Belfast|GB|54.60|-5.93
+Лидс|Leeds|GB|53.80|-1.55
+Шеффилд|Sheffield|GB|53.38|-1.47
+Бристоль|Bristol|GB|51.45|-2.59
+Ньюкасл|Newcastle|GB|54.98|-1.62|Ньюкасл-апон-Тайн
+Ноттингем|Nottingham|GB|52.95|-1.15
+Лестер|Leicester|GB|52.64|-1.13
+Брайтон|Brighton|GB|50.82|-0.14
+Оксфорд|Oxford|GB|51.75|-1.26
+Кембридж|Cambridge|GB|52.21|0.12
+Бат|Bath|GB|51.38|-2.36
+Йорк|York|GB|53.96|-1.08
+Ковентри|Coventry|GB|52.41|-1.51
+Саутгемптон|Southampton|GB|50.90|-1.40
+Плимут|Plymouth|GB|50.37|-4.14
+Эксетер|Exeter|GB|50.72|-3.53
+Абердин|Aberdeen|GB|57.15|-2.09
+Инвернесс|Inverness|GB|57.48|-4.22
+Кентербери|Canterbury|GB|51.28|1.08
+Стратфорд-на-Эйвоне|Stratford-upon-Avon|GB|52.19|-1.71
+Портсмут|Portsmouth|GB|50.82|-1.09
+Борнмут|Bournemouth|GB|50.72|-1.88
+Данди|Dundee|GB|56.46|-2.97
+Суонси|Swansea|GB|51.62|-3.94
+Корк|Cork|IE|51.90|-8.47
+Голуэй|Galway|IE|53.27|-9.05
+Лимерик|Limerick|IE|52.67|-8.63
+Килларни|Killarney|IE|52.06|-9.50
+# Нидерланды, Бельгия
+Гаага|The Hague|NL|52.08|4.31|Den Haag
+Утрехт|Utrecht|NL|52.09|5.12
+Эйндховен|Eindhoven|NL|51.44|5.48
+Гронинген|Groningen|NL|53.22|6.57
+Маастрихт|Maastricht|NL|50.85|5.69
+Харлем|Haarlem|NL|52.38|4.64
+Лейден|Leiden|NL|52.16|4.49
+Делфт|Delft|NL|52.01|4.36
+Тилбург|Tilburg|NL|51.56|5.09
+Неймеген|Nijmegen|NL|51.84|5.85
+Гент|Ghent|BE|51.05|3.72|Gent
+Льеж|Liege|BE|50.63|5.57|Liège
+Шарлеруа|Charleroi|BE|50.41|4.44
+Намюр|Namur|BE|50.47|4.87
+Лёвен|Leuven|BE|50.88|4.70
+Мехелен|Mechelen|BE|51.03|4.48
+Остенде|Ostend|BE|51.23|2.91|Oostende
+Спа|Spa|BE|50.49|5.87
+# Скандинавия, Финляндия, Исландия
+Тромсё|Tromso|NO|69.65|18.96|Tromsø
+Ставангер|Stavanger|NO|58.97|5.73
+Тронхейм|Trondheim|NO|63.43|10.40
+Киркенес|Kirkenes|NO|69.73|30.04
+Ольборг|Aalborg|DK|57.05|9.92
+Орхус|Aarhus|DK|56.16|10.20
+Оденсе|Odense|DK|55.40|10.39
+Мальмё|Malmo|SE|55.60|13.00|Malmö
+Уппсала|Uppsala|SE|59.86|17.64
+Лулео|Lulea|SE|65.58|22.15|Luleå
+Кируна|Kiruna|SE|67.86|20.23
+Умео|Umea|SE|63.83|20.26|Umeå
+Линчёпинг|Linkoping|SE|58.41|15.62
+Тампере|Tampere|FI|61.50|23.76
+Турку|Turku|FI|60.45|22.27
+Оулу|Oulu|FI|65.01|25.47
+Рованиеми|Rovaniemi|FI|66.50|25.73
+Эспоо|Espoo|FI|60.21|24.66
+Акюрейри|Akureyri|IS|65.69|-18.09
+Торсхавн|Torshavn|FO|62.01|-6.77|Tórshavn
+Нуук|Nuuk|GL|64.18|-51.72
+# Турция
+Кемер|Kemer|TR|36.60|30.56
+Белек|Belek|TR|36.86|31.06
+Сиде|Side|TR|36.77|31.39
+Фетхие|Fethiye|TR|36.65|29.12
+Мармарис|Marmaris|TR|36.85|28.27
+Дидим|Didim|TR|37.38|27.27
+Кушадасы|Kusadasi|TR|37.86|27.26|Kuşadası
+Чешме|Cesme|TR|38.32|26.30|Çeşme
+Бурса|Bursa|TR|40.19|29.06
+Трабзон|Trabzon|TR|41.00|39.72
+Каппадокия|Cappadocia|TR|38.64|34.83|Гёреме,Goreme
+Конья|Konya|TR|37.87|32.48
+Газиантеп|Gaziantep|TR|37.07|37.38
+Адана|Adana|TR|37.00|35.32
+Мерсин|Mersin|TR|36.80|34.64
+Диярбакыр|Diyarbakir|TR|37.91|40.24
+Эрзурум|Erzurum|TR|39.90|41.27
+Самсун|Samsun|TR|41.29|36.33
+Эскишехир|Eskisehir|TR|39.77|30.52
+Памуккале|Pamukkale|TR|37.92|29.12
+Кайсери|Kayseri|TR|38.72|35.49
+Эдирне|Edirne|TR|41.68|26.56
+Чанаккале|Canakkale|TR|40.15|26.41|Çanakkale
+Гёчек|Gocek|TR|36.75|28.94
+Каш|Kas|TR|36.20|29.64|Kaş
+Манавгат|Manavgat|TR|36.79|31.44
+# Египет
+Дахаб|Dahab|EG|28.50|34.51
+Марса-Алам|Marsa Alam|EG|25.07|34.89
+Александрия|Alexandria|EG|31.20|29.92
+Асуан|Aswan|EG|24.09|32.90
+Эль-Гуна|El Gouna|EG|27.40|33.68
+Сафага|Safaga|EG|26.75|33.94
+Нувейба|Nuweiba|EG|29.03|34.66
+Таба|Taba|EG|29.49|34.89
+Эль-Аламейн|El Alamein|EG|30.83|28.95
+Порт-Саид|Port Said|EG|31.27|32.30
+Гиза|Giza|EG|30.01|31.21
+# Ближний Восток
+Шарджа|Sharjah|AE|25.35|55.40
+Рас-эль-Хайма|Ras Al Khaimah|AE|25.79|55.94
+Фуджейра|Fujairah|AE|25.12|56.34
+Аджман|Ajman|AE|25.41|55.44
+Эль-Айн|Al Ain|AE|24.21|55.76
+Манама|Manama|BH|26.23|50.59
+Кувейт|Kuwait City|KW|29.38|47.99
+Джидда|Jeddah|SA|21.54|39.17
+Мекка|Mecca|SA|21.39|39.86
+Медина|Medina|SA|24.47|39.61
+Салала|Salalah|OM|17.02|54.09
+Иерусалим|Jerusalem|IL|31.77|35.22
+Хайфа|Haifa|IL|32.79|34.99
+Беэр-Шева|Beersheba|IL|31.25|34.79|Beer Sheva
+Нетания|Netanya|IL|32.33|34.86
+Ашдод|Ashdod|IL|31.80|34.65
+Ашкелон|Ashkelon|IL|31.67|34.57
+Тверия|Tiberias|IL|32.79|35.53
+Назарет|Nazareth|IL|32.70|35.30
+Ришон-ле-Цион|Rishon LeZion|IL|31.97|34.80
+Петах-Тиква|Petah Tikva|IL|32.09|34.89
+Герцлия|Herzliya|IL|32.17|34.84
+Акко|Acre|IL|32.93|35.08|Akko
+Кейсария|Caesarea|IL|32.50|34.89
+Хадера|Hadera|IL|32.43|34.92
+Холон|Holon|IL|32.02|34.77
+Рамат-Ган|Ramat Gan|IL|32.07|34.82
+Мёртвое море|Dead Sea|IL|31.50|35.47|Мертвое море
+Вифлеем|Bethlehem|PS|31.70|35.20
+Акаба|Aqaba|JO|29.53|35.01
+Петра|Petra|JO|30.33|35.48
+Мадаба|Madaba|JO|31.72|35.79
+Джераш|Jerash|JO|32.28|35.89
+Вади-Рам|Wadi Rum|JO|29.57|35.42
+Триполи|Tripoli|LB|34.44|35.83
+Баальбек|Baalbek|LB|34.01|36.21
+Багдад|Baghdad|IQ|33.31|44.37
+Эрбиль|Erbil|IQ|36.19|44.01
+Дамаск|Damascus|SY|33.51|36.29
+Исфахан|Isfahan|IR|32.65|51.67
+Шираз|Shiraz|IR|29.59|52.58
+Тебриз|Tabriz|IR|38.08|46.29
+Мешхед|Mashhad|IR|36.30|59.60
+# Африка
+Хаммамет|Hammamet|TN|36.40|10.62
+Сус|Sousse|TN|35.83|10.64
+Джерба|Djerba|TN|33.88|10.86
+Агадир|Agadir|MA|30.43|-9.60
+Фес|Fes|MA|34.03|-5.00|Fez
+Рабат|Rabat|MA|34.02|-6.84
+Танжер|Tangier|MA|35.77|-5.80
+Эс-Сувейра|Essaouira|MA|31.51|-9.77
+Шефшауэн|Chefchaouen|MA|35.17|-5.27
+Уарзазат|Ouarzazate|MA|30.92|-6.89
+Оран|Oran|DZ|35.70|-0.64
+Триполи|Tripoli|LY|32.89|13.19
+Хартум|Khartoum|SD|15.50|32.56
+Момбаса|Mombasa|KE|-4.04|39.67
+Малинди|Malindi|KE|-3.22|40.12
+Масаи-Мара|Maasai Mara|KE|-1.50|35.14
+Дар-эс-Салам|Dar es Salaam|TZ|-6.79|39.21
+Аруша|Arusha|TZ|-3.37|36.68
+Моши|Moshi|TZ|-3.35|37.34|Килиманджаро,Kilimanjaro
+Серенгети|Serengeti|TZ|-2.33|34.83
+Кампала|Kampala|UG|0.35|32.58
+Кигали|Kigali|RW|-1.95|30.06
+Дурбан|Durban|ZA|-29.86|31.02
+Претория|Pretoria|ZA|-25.75|28.19
+Порт-Элизабет|Port Elizabeth|ZA|-33.96|25.60|Gqeberha
+Виндхук|Windhoek|NA|-22.56|17.08
+Габороне|Gaborone|BW|-24.63|25.91
+Хараре|Harare|ZW|-17.83|31.05
+Виктория-Фолс|Victoria Falls|ZW|-17.93|25.84
+Ливингстон|Livingstone|ZM|-17.84|25.86
+Лусака|Lusaka|ZM|-15.39|28.32
+Мапуту|Maputo|MZ|-25.97|32.57
+Антананариву|Antananarivo|MG|-18.88|47.51
+Виктория|Victoria|SC|-4.62|55.45|Сейшелы,Seychelles,Маэ
+Аккра|Accra|GH|5.60|-0.19
+Лагос|Lagos|NG|6.52|3.38
+Абуджа|Abuja|NG|9.08|7.40
+Абиджан|Abidjan|CI|5.36|-4.01
+Прая|Praia|CV|14.93|-23.51
+Санта-Мария|Santa Maria|CV|16.60|-22.91|Сал,Sal
+Яунде|Yaounde|CM|3.85|11.50
+Луанда|Luanda|AO|-8.84|13.23
+Киншаса|Kinshasa|CD|-4.44|15.27
+# Южная и Юго-Восточная Азия
+Бангалор|Bangalore|IN|12.97|77.59|Бенгалуру,Bengaluru
+Ченнаи|Chennai|IN|13.08|80.27|Мадрас
+Калькутта|Kolkata|IN|22.57|88.36|Колката,Calcutta
+Хайдарабад|Hyderabad|IN|17.39|78.49
+Джайпур|Jaipur|IN|26.91|75.79
+Удайпур|Udaipur|IN|24.59|73.71
+Джодхпур|Jodhpur|IN|26.24|73.02
+Варанаси|Varanasi|IN|25.32|83.00|Бенарес
+Амритсар|Amritsar|IN|31.63|74.87
+Ришикеш|Rishikesh|IN|30.09|78.27
+Харидвар|Haridwar|IN|29.95|78.16
+Дарджилинг|Darjeeling|IN|27.04|88.26
+Кочи|Kochi|IN|9.93|76.27|Кочин,Cochin
+Тривандрам|Thiruvananthapuram|IN|8.52|76.94|Trivandrum
+Пуне|Pune|IN|18.52|73.86
+Ахмедабад|Ahmedabad|IN|23.02|72.57
+Пушкар|Pushkar|IN|26.49|74.55
+Манали|Manali|IN|32.24|77.19
+Шимла|Shimla|IN|31.10|77.17
+Дхарамсала|Dharamsala|IN|32.22|76.32
+Лех|Leh|IN|34.16|77.58
+Пондичерри|Pondicherry|IN|11.94|79.81
+Гокарна|Gokarna|IN|14.55|74.32
+Арамболь|Arambol|IN|15.69|73.70
+Палолем|Palolem|IN|15.01|74.02
+Калангут|Calangute|IN|15.54|73.76
+Анджуна|Anjuna|IN|15.58|73.74
+Мадурай|Madurai|IN|9.93|78.12
+Майсур|Mysore|IN|12.30|76.64
+Хампи|Hampi|IN|15.34|76.46
+Лакхнау|Lucknow|IN|26.85|80.95
+Чандигарх|Chandigarh|IN|30.73|76.78
+Ковалам|Kovalam|IN|8.40|76.98
+Варкала|Varkala|IN|8.73|76.72
+Канди|Kandy|LK|7.29|80.63
+Галле|Galle|LK|6.03|80.22
+Унаватуна|Unawatuna|LK|6.01|80.25
+Хиккадува|Hikkaduwa|LK|6.14|80.10
+Элла|Ella|LK|6.87|81.05
+Негомбо|Negombo|LK|7.21|79.84
+Мирисса|Mirissa|LK|5.95|80.45
+Нувара-Элия|Nuwara Eliya|LK|6.97|80.77
+Покхара|Pokhara|NP|28.21|83.99
+Дакка|Dhaka|BD|23.81|90.41
+Исламабад|Islamabad|PK|33.68|73.05
+Лахор|Lahore|PK|31.55|74.34
+Карачи|Karachi|PK|24.86|67.00
+Кабул|Kabul|AF|34.53|69.17
+# Юго-Восточная и Восточная Азия
+Краби|Krabi|TH|8.09|98.91
+Хуахин|Hua Hin|TH|12.57|99.96
+Ко-Чанг|Koh Chang|TH|12.05|102.35
+Ко-Пханган|Koh Phangan|TH|9.74|100.04|Пханган
+Ко-Тао|Koh Tao|TH|10.10|99.84
+Пхи-Пхи|Phi Phi|TH|7.74|98.77|Ко-Пхи-Пхи
+Аюттхая|Ayutthaya|TH|14.35|100.57
+Чианграй|Chiang Rai|TH|19.91|99.83
+Пай|Pai|TH|19.36|98.44
+Канчанабури|Kanchanaburi|TH|14.02|99.53
+Районг|Rayong|TH|12.68|101.28
+Ко-Липе|Koh Lipe|TH|6.49|99.30
+Ко-Ланта|Koh Lanta|TH|7.62|99.04
+Хатъяй|Hat Yai|TH|7.01|100.47
+Фукуок|Phu Quoc|VN|10.29|103.98
+Хойан|Hoi An|VN|15.88|108.34
+Хюэ|Hue|VN|16.46|107.60
+Далат|Da Lat|VN|11.94|108.44
+Муйне|Mui Ne|VN|10.93|108.29
+Вунгтау|Vung Tau|VN|10.35|107.08
+Хайфон|Hai Phong|VN|20.84|106.69
+Халонг|Ha Long|VN|20.95|107.08
+Сапа|Sa Pa|VN|22.34|103.84
+Кантхо|Can Tho|VN|10.04|105.78
+Камрань|Cam Ranh|VN|11.92|109.14
+Куинён|Quy Nhon|VN|13.78|109.22
+Ниньбинь|Ninh Binh|VN|20.25|105.97
+Сиануквиль|Sihanoukville|KH|10.63|103.50
+Баттамбанг|Battambang|KH|13.10|103.20
+Кампот|Kampot|KH|10.61|104.18
+Вьентьян|Vientiane|LA|17.97|102.60
+Луангпхабанг|Luang Prabang|LA|19.89|102.13
+Ванвьенг|Vang Vieng|LA|18.92|102.45
+Янгон|Yangon|MM|16.87|96.20|Рангун
+Мандалай|Mandalay|MM|21.97|96.08
+Баган|Bagan|MM|21.17|94.86
+Нейпьидо|Naypyidaw|MM|19.76|96.08
+Джорджтаун|George Town|MY|5.41|100.33|Пенанг,Penang
+Малакка|Malacca|MY|2.19|102.25|Melaka
+Джохор-Бару|Johor Bahru|MY|1.49|103.74
+Лангкави|Langkawi|MY|6.35|99.80
+Кота-Кинабалу|Kota Kinabalu|MY|5.98|116.07
+Кучинг|Kuching|MY|1.55|110.35
+Ипох|Ipoh|MY|4.60|101.08
+Путраджайя|Putrajaya|MY|2.93|101.69
+Бруней|Bandar Seri Begawan|BN|4.89|114.94
+Убуд|Ubud|ID|-8.51|115.26
+Чангу|Canggu|ID|-8.65|115.14
+Куту|Kuta|ID|-8.72|115.17
+Семиньяк|Seminyak|ID|-8.69|115.17
+Нуса-Дуа|Nusa Dua|ID|-8.80|115.23
+Улувату|Uluwatu|ID|-8.83|115.09
+Санур|Sanur|ID|-8.69|115.26
+Нуса-Пенида|Nusa Penida|ID|-8.73|115.54
+Джокьякарта|Yogyakarta|ID|-7.80|110.36
+Сурабая|Surabaya|ID|-7.25|112.75
+Бандунг|Bandung|ID|-6.92|107.61
+Ломбок|Lombok|ID|-8.58|116.12|Матарам
+Гили-Траванган|Gili Trawangan|ID|-8.35|116.04|Гили
+Медан|Medan|ID|3.60|98.67
+Макассар|Makassar|ID|-5.15|119.43
+Лабуан-Баджо|Labuan Bajo|ID|-8.50|119.89
+Себу|Cebu|PH|10.32|123.89
+Боракай|Boracay|PH|11.97|121.92
+Давао|Davao|PH|7.07|125.61
+Пуэрто-Принсеса|Puerto Princesa|PH|9.74|118.74
+Эль-Нидо|El Nido|PH|11.18|119.39
+Сиаргао|Siargao|PH|9.79|126.16
+Багио|Baguio|PH|16.40|120.59
+Макати|Makati|PH|14.55|121.02
+Чэнду|Chengdu|CN|30.57|104.07
+Сиань|Xi'an|CN|34.34|108.94|Xian
+Ханчжоу|Hangzhou|CN|30.27|120.16
+Нанкин|Nanjing|CN|32.06|118.80
+Ухань|Wuhan|CN|30.59|114.31
+Чунцин|Chongqing|CN|29.56|106.55
+Тяньцзинь|Tianjin|CN|39.34|117.36
+Циндао|Qingdao|CN|36.07|120.38
+Сямэнь|Xiamen|CN|24.48|118.09
+Харбин|Harbin|CN|45.80|126.53
+Далянь|Dalian|CN|38.91|121.61
+Шэньян|Shenyang|CN|41.81|123.43
+Куньмин|Kunming|CN|25.04|102.71
+Гуйлинь|Guilin|CN|25.27|110.29
+Лхаса|Lhasa|CN|29.65|91.14
+Урумчи|Urumqi|CN|43.83|87.62
+Макао|Macau|MO|22.20|113.55|Аомынь
+Суйфэньхэ|Suifenhe|CN|44.40|131.15
+Хэйхэ|Heihe|CN|50.25|127.49
+Маньчжурия|Manzhouli|CN|49.60|117.38
+Чанша|Changsha|CN|28.23|112.94
+Чжэнчжоу|Zhengzhou|CN|34.75|113.63
+Хайкоу|Haikou|CN|20.04|110.20
+Лицзян|Lijiang|CN|26.87|100.23
+Чжанцзяцзе|Zhangjiajie|CN|29.12|110.48
+Сучжоу|Suzhou|CN|31.30|120.59
+Цзинань|Jinan|CN|36.65|117.00
+Хэфэй|Hefei|CN|31.82|117.23
+Нагоя|Nagoya|JP|35.18|136.91
+Саппоро|Sapporo|JP|43.06|141.35
+Фукуока|Fukuoka|JP|33.59|130.40
+Хиросима|Hiroshima|JP|34.39|132.45
+Нара|Nara|JP|34.69|135.80
+Кобе|Kobe|JP|34.69|135.20
+Йокогама|Yokohama|JP|35.44|139.64
+Нагасаки|Nagasaki|JP|32.75|129.88
+Окинава|Okinawa|JP|26.21|127.68|Наха,Naha
+Никко|Nikko|JP|36.75|139.60
+Хаконе|Hakone|JP|35.23|139.02
+Камакура|Kamakura|JP|35.32|139.55
+Канадзава|Kanazawa|JP|36.56|136.66
+Сэндай|Sendai|JP|38.27|140.87
+Такаяма|Takayama|JP|36.14|137.25
+Хакодатэ|Hakodate|JP|41.77|140.73
+Кумамото|Kumamoto|JP|32.80|130.71
+Кагосима|Kagoshima|JP|31.60|130.56
+Фудзикавагутико|Kawaguchiko|JP|35.50|138.77|Фудзи,Fuji
+Инчхон|Incheon|KR|37.46|126.71
+Тэгу|Daegu|KR|35.87|128.60
+Тэджон|Daejeon|KR|36.35|127.38
+Кванджу|Gwangju|KR|35.16|126.85
+Чеджу|Jeju|KR|33.50|126.53
+Кёнджу|Gyeongju|KR|35.86|129.22
+Каннын|Gangneung|KR|37.75|128.88
+Пхёнчхан|Pyeongchang|KR|37.37|128.39
+Пхеньян|Pyongyang|KP|39.04|125.76
+Гаосюн|Kaohsiung|TW|22.63|120.30
+Тайчжун|Taichung|TW|24.15|120.67
+Тайнань|Tainan|TW|22.99|120.21
+# США
+Хьюстон|Houston|US|29.76|-95.37
+Даллас|Dallas|US|32.78|-96.80
+Остин|Austin|US|30.27|-97.74
+Сан-Антонио|San Antonio|US|29.42|-98.49
+Финикс|Phoenix|US|33.45|-112.07
+Сан-Диего|San Diego|US|32.72|-117.16
+Сан-Хосе|San Jose|US|37.34|-121.89
+Сакраменто|Sacramento|US|38.58|-121.49
+Портленд|Portland|US|45.52|-122.68
+Денвер|Denver|US|39.74|-104.99
+Солт-Лейк-Сити|Salt Lake City|US|40.76|-111.89
+Канзас-Сити|Kansas City|US|39.10|-94.58
+Сент-Луис|St. Louis|US|38.63|-90.20
+Миннеаполис|Minneapolis|US|44.98|-93.27
+Детройт|Detroit|US|42.33|-83.05
+Кливленд|Cleveland|US|41.50|-81.69
+Питтсбург|Pittsburgh|US|40.44|-80.00
+Филадельфия|Philadelphia|US|39.95|-75.17
+Балтимор|Baltimore|US|39.29|-76.61
+Шарлотт|Charlotte|US|35.23|-80.84
+Атланта|Atlanta|US|33.75|-84.39
+Нэшвилл|Nashville|US|36.16|-86.78
+Новый Орлеан|New Orleans|US|29.95|-90.07
+Мемфис|Memphis|US|35.15|-90.05
+Тампа|Tampa|US|27.95|-82.46
+Джексонвилл|Jacksonville|US|30.33|-81.66
+Ки-Уэст|Key West|US|24.56|-81.78
+Бруклин|Brooklyn|US|40.68|-73.94
+Анкоридж|Anchorage|US|61.22|-149.90
+Провиденс|Providence|US|41.82|-71.41
+Буффало|Buffalo|US|42.89|-78.88
+Ниагара-Фолс|Niagara Falls|US|43.09|-79.08
+Гранд-Каньон|Grand Canyon|US|36.06|-112.14
+Санта-Моника|Santa Monica|US|34.02|-118.50
+Беверли-Хиллз|Beverly Hills|US|34.07|-118.40
+Милуоки|Milwaukee|US|43.04|-87.91
+Индианаполис|Indianapolis|US|39.77|-86.16
+Колумбус|Columbus|US|39.96|-83.00
+Цинциннати|Cincinnati|US|39.10|-84.51
+Ричмонд|Richmond|US|37.54|-77.44
+Роли|Raleigh|US|35.78|-78.64
+Чарлстон|Charleston|US|32.78|-79.93
+Саванна|Savannah|US|32.08|-81.09
+Тусон|Tucson|US|32.22|-110.97
+Альбукерке|Albuquerque|US|35.08|-106.65
+Санта-Фе|Santa Fe|US|35.69|-105.94
+Мауи|Maui|US|20.89|-156.47|Кахулуи
+# Канада
+Оттава|Ottawa|CA|45.42|-75.70
+Калгари|Calgary|CA|51.05|-114.07
+Эдмонтон|Edmonton|CA|53.55|-113.49
+Квебек|Quebec City|CA|46.81|-71.21
+Виннипег|Winnipeg|CA|49.90|-97.14
+Галифакс|Halifax|CA|44.65|-63.57
+Виктория|Victoria|CA|48.43|-123.37
+Банф|Banff|CA|51.18|-115.57
+Уистлер|Whistler|CA|50.12|-122.95
+Саскатун|Saskatoon|CA|52.13|-106.67
+Сент-Джонс|St. John's|CA|47.56|-52.71
+Миссиссога|Mississauga|CA|43.59|-79.64
+# Мексика, Центральная Америка, Карибы
+Гвадалахара|Guadalajara|MX|20.66|-103.35
+Монтеррей|Monterrey|MX|25.69|-100.32
+Тулум|Tulum|MX|20.21|-87.47
+Плая-дель-Кармен|Playa del Carmen|MX|20.63|-87.08
+Мерида|Merida|MX|20.97|-89.62
+Оахака|Oaxaca|MX|17.06|-96.73
+Пуэрто-Вальярта|Puerto Vallarta|MX|20.65|-105.23
+Кабо-Сан-Лукас|Cabo San Lucas|MX|22.89|-109.91
+Акапулько|Acapulco|MX|16.85|-99.92
+Пуэбла|Puebla|MX|19.04|-98.21
+Косумель|Cozumel|MX|20.42|-86.92
+Тихуана|Tijuana|MX|32.51|-117.04
+Гуанахуато|Guanajuato|MX|21.02|-101.26
+Чичен-Ица|Chichen Itza|MX|20.68|-88.57
+Сан-Хосе|San Jose|CR|9.93|-84.08
+Панама|Panama City|PA|8.98|-79.52|Панама-Сити
+Гватемала|Guatemala City|GT|14.63|-90.51
+Антигуа-Гватемала|Antigua Guatemala|GT|14.56|-90.73
+Белмопан|Belmopan|BZ|17.25|-88.77
+Белиз|Belize City|BZ|17.50|-88.20
+Сан-Сальвадор|San Salvador|SV|13.69|-89.19
+Тегусигальпа|Tegucigalpa|HN|14.07|-87.19
+Манагуа|Managua|NI|12.14|-86.25
+Кингстон|Kingston|JM|17.97|-76.79
+Монтего-Бей|Montego Bay|JM|18.47|-77.92
+Негрил|Negril|JM|18.27|-78.35
+Санто-Доминго|Santo Domingo|DO|18.49|-69.93
+Пуэрто-Плата|Puerto Plata|DO|19.79|-70.69
+Самана|Samana|DO|19.21|-69.34
+Ла-Романа|La Romana|DO|18.43|-68.97
+Баваро|Bavaro|DO|18.55|-68.39
+Тринидад|Trinidad|CU|21.80|-79.98
+Сантьяго-де-Куба|Santiago de Cuba|CU|20.02|-75.83
+Кайо-Коко|Cayo Coco|CU|22.51|-78.41
+Кайо-Санта-Мария|Cayo Santa Maria|CU|22.65|-79.01
+Нассау|Nassau|BS|25.05|-77.35
+Бриджтаун|Bridgetown|BB|13.10|-59.61
+Порт-оф-Спейн|Port of Spain|TT|10.66|-61.51
+Сан-Хуан|San Juan|PR|18.47|-66.12
+Ораньестад|Oranjestad|AW|12.52|-70.03|Аруба,Aruba
+Виллемстад|Willemstad|CW|12.12|-68.93|Кюрасао,Curacao
+# Южная Америка
+Каракас|Caracas|VE|10.48|-66.90
+Кито|Quito|EC|-0.18|-78.47
+Гуаякиль|Guayaquil|EC|-2.17|-79.92
+Галапагосы|Galapagos|EC|-0.74|-90.31|Пуэрто-Айора
+Монтевидео|Montevideo|UY|-34.90|-56.16
+Пунта-дель-Эсте|Punta del Este|UY|-34.97|-54.95
+Асунсьон|Asuncion|PY|-25.26|-57.58
+Ла-Пас|La Paz|BO|-16.49|-68.12
+Санта-Крус-де-ла-Сьерра|Santa Cruz de la Sierra|BO|-17.78|-63.18
+Сукре|Sucre|BO|-19.03|-65.26
+Уюни|Uyuni|BO|-20.46|-66.82
+Медельин|Medellin|CO|6.24|-75.58
+Картахена|Cartagena|CO|10.39|-75.51
+Кали|Cali|CO|3.45|-76.53
+Барранкилья|Barranquilla|CO|10.96|-74.80
+Санта-Марта|Santa Marta|CO|11.24|-74.20
+Арекипа|Arequipa|PE|-16.41|-71.54
+Мачу-Пикчу|Machu Picchu|PE|-13.16|-72.55
+Мендоса|Mendoza|AR|-32.89|-68.84
+Кордова|Cordoba|AR|-31.42|-64.18
+Барилоче|Bariloche|AR|-41.13|-71.31
+Ушуайя|Ushuaia|AR|-54.80|-68.30
+Сальта|Salta|AR|-24.78|-65.41
+Росарио|Rosario|AR|-32.95|-60.64
+Фос-ду-Игуасу|Foz do Iguacu|BR|-25.52|-54.59|Игуасу,Iguazu
+Бразилиа|Brasilia|BR|-15.79|-47.88
+Салвадор|Salvador|BR|-12.97|-38.51
+Форталеза|Fortaleza|BR|-3.73|-38.53
+Ресифи|Recife|BR|-8.05|-34.88
+Куритиба|Curitiba|BR|-25.43|-49.27
+Флорианополис|Florianopolis|BR|-27.60|-48.55
+Порту-Алегри|Porto Alegre|BR|-30.03|-51.23
+Белу-Оризонти|Belo Horizonte|BR|-19.92|-43.94
+Манаус|Manaus|BR|-3.12|-60.02
+Натал|Natal|BR|-5.79|-35.21
+Вальпараисо|Valparaiso|CL|-33.05|-71.62
+Пунта-Аренас|Punta Arenas|CL|-53.16|-70.91
+Сан-Педро-де-Атакама|San Pedro de Atacama|CL|-22.91|-68.20
+Ла-Серена|La Serena|CL|-29.90|-71.25
+Парамарибо|Paramaribo|SR|5.85|-55.20
+Джорджтаун|Georgetown|GY|6.80|-58.16
+# Океания
+Брисбен|Brisbane|AU|-27.47|153.03
+Перт|Perth|AU|-31.95|115.86
+Аделаида|Adelaide|AU|-34.93|138.60
+Канберра|Canberra|AU|-35.28|149.13
+Голд-Кост|Gold Coast|AU|-28.02|153.40
+Кэрнс|Cairns|AU|-16.92|145.77
+Дарвин|Darwin|AU|-12.46|130.84
+Хобарт|Hobart|AU|-42.88|147.33
+Веллингтон|Wellington|NZ|-41.29|174.78
+Крайстчерч|Christchurch|NZ|-43.53|172.64
+Куинстаун|Queenstown|NZ|-45.03|168.66
+Роторуа|Rotorua|NZ|-38.14|176.25
+Нади|Nadi|FJ|-17.80|177.42|Фиджи,Fiji
+Сува|Suva|FJ|-18.14|178.44
+Папеэте|Papeete|PF|-17.54|-149.57|Таити,Tahiti
+Бора-Бора|Bora Bora|PF|-16.50|-151.74
+Нумеа|Noumea|NC|-22.28|166.46
+Апиа|Apia|WS|-13.83|-171.76
+Порт-Виле|Port Vila|VU|-17.73|168.32
+Порт-Морсби|Port Moresby|PG|-9.44|147.18
+
+# Острова, курорты и места, которые часто отмечают как поездки
+Чемал|Chemal|RU|51.41|86.00|Алтай
+Рускеала|Ruskeala|RU|61.95|30.57|Карелия
+Архыз|Arkhyz|RU|43.56|41.28
+Териберка|Teriberka|RU|69.20|35.13
+Валаам|Valaam|RU|61.38|30.95
+Соловки|Solovki|RU|65.03|35.70|Соловецкие острова
+Абрау-Дюрсо|Abrau-Dyurso|RU|44.70|37.59
+Эсто-Садок|Esto-Sadok|RU|43.67|40.31|Эстосадок
+Лазаревское|Lazarevskoye|RU|43.91|39.33
+Сириус|Sirius|RU|43.41|39.95
+Черкесск|Cherkessk|RU|44.22|42.06
+Майкоп|Maykop|RU|44.61|40.10
+Коктебель|Koktebel|UA|44.96|35.24
+Бахчисарай|Bakhchysarai|UA|44.75|33.86
+Орвието|Orvieto|IT|42.72|12.11
+Полиньяно-а-Маре|Polignano a Mare|IT|40.99|17.22|Полиньяно
+Мерано|Merano|IT|46.67|11.16
+Ливиньо|Livigno|IT|46.54|10.14
+Бормио|Bormio|IT|46.47|10.37
+Нанси|Nancy|FR|48.69|6.18
+Гавр|Le Havre|FR|49.49|0.11
+Кале|Calais|FR|50.95|1.86
+Саламанка|Salamanca|ES|40.97|-5.66
+Хихон|Gijon|ES|43.53|-5.66
+Овьедо|Oviedo|ES|43.36|-5.85
+Тарифа|Tarifa|ES|36.01|-5.60
+Аль-Айн|Al Ain|AE|24.21|55.76
+Бакуриани|Bakuriani|GE|41.75|43.53
+Борджоми|Borjomi|GE|41.84|43.38
+Ушгули|Ushguli|GE|42.92|43.02
+Сванетия|Svaneti|GE|43.05|42.73
+Цахкадзор|Tsaghkadzor|AM|40.53|44.72
+Бурабай|Burabay|KZ|53.08|70.31|Боровое
+Чарын|Charyn|KZ|43.35|79.08|Чарынский каньон
+Виндзор|Windsor|GB|51.48|-0.61
+Дувр|Dover|GB|51.13|1.31
+Честер|Chester|GB|53.19|-2.89
+Гальштат|Hallstatt|AT|47.56|13.65
+`.trim().split('\n').filter(l => l && l[0] !== '#').map((line, i) => {
+  const [ru, en, cc, lat, lon, more] = line.split('|');
+  return { i, ru, cc, lat: +lat, lon: +lon, fk: keysOf([ru, en, ...(more ? more.split(',') : [])]), mk: 0 };
+});
+
+/* ---------- countries ---------- */
+const NUM = {};
+"AF004AL008DZ012AD020AO024AG028AZ031AR032AU036AT040BS044BH048BD050AM051BB052BE056BM060BT064BO068BA070BW072BR076BZ084SB090BN096BG100MM104BI108BY112KH116CM120CA124CV132CF140LK144TD148CL152CN156TW158CO170KM174CG178CD180CK184CR188HR191CU192CY196CZ203BJ204DK208DM212DO214EC218SV222GQ226ET231ER232EE233FO234FK238FJ242FI246FR250PF258DJ262GA266GE268GM270PS275DE276GH288KI296GR300GL304GD308GU316GT320GN324GY328HT332VA336HN340HK344HU348IS352IN356ID360IR364IQ368IE372IL376IT380CI384JM388JP392KZ398JO400KE404KP408KR410KW414KG417LA418LB422LS426LV428LR430LY434LI438LT440LU442MO446MG450MW454MY458MV462ML466MT470MR478MU480MX484MC492MN496MD498ME499MA504MZ508OM512NA516NR520NP524NL528CW531AW533NC540VU548NZ554NI558NE562NG566NU570NO578FM583MH584PW585PK586PA591PG598PY600PE604PH608PL616PT620GW624TL626PR630QA634RO642RU643RW646KN659LC662VC670SM674ST678SA682SN686RS688SC690SL694SG702SK703VN704SI705SO706ZA710ZW716ES724SS728SD729EH732SR740SZ748SE752CH756SY760TJ762TH764TG768TO776TT780AE784TN788TR792TM795TV798UG800UA804MK807EG818GB826TZ834US840BF854UY858UZ860VE862WS882YE887ZM894"
+  .match(/[A-Z]{2}\d{3}/g).forEach(s => NUM[s.slice(0, 2)] = s.slice(2));
+
+function displayNames(lang) { try { return new Intl.DisplayNames([lang], { type: 'region', fallback: 'none' }); } catch { return null; } }
+const RU = displayNames('ru');
+function countryName(cc) { if (!/^[A-Z]{2}$/.test(cc || '')) return ''; return ((RU && RU.of(cc)) || cc).replace(/\s*\(САР\)/, ''); }
+const flag = cc => /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(127397 + cc.charCodeAt(0), 127397 + cc.charCodeAt(1)) : '📍';
+
+const byName = new Map();
+(() => {
+  const old = new Set('AC AN BU CP CS DD DG EA EU EZ FX IC NT QO SU TA TP UK UN XA XB YD YU ZR ZZ'.split(' '));
+  const langs = ['ru', 'en', 'de', 'uk'].map(displayNames).filter(Boolean);
+  for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++) {
+    const cc = String.fromCharCode(a, b);
+    if (old.has(cc)) continue;
+    for (const d of langs) {
+      const n = d.of(cc);
+      if (!n) continue;
+      for (const k of [norm(n), norm(n.replace(/\s*\(.*\)/, ''))]) if (k && !byName.has(k)) byName.set(k, cc);
+    }
+  }
+  'сша:US,америка:US,соединенные штаты:US,usa:US,us:US,англия:GB,шотландия:GB,уэльс:GB,британия:GB,uk:GB,england:GB,оаэ:AE,эмираты:AE,голландия:NL,holland:NL,корея:KR,южная корея:KR,кндр:KP,белоруссия:BY,молдова:MD,молдавия:MD,киргизия:KG,кыргызстан:KG,туркмения:TM,бирма:MM,мьянма:MM,юар:ZA,рф:RU,фрг:DE,босния:BA,македония:MK,гонконг:HK,макао:MO,тайланд:TH,доминикана:DO,палестина:PS'
+    .split(',').forEach(p => { const [n, cc] = p.split(':'); byName.set(norm(n), cc); });
+})();
+const resolveCountry = s => byName.get(norm(s)) || null;
+
+/* ---------- a colour for every visited country ---------- */
+// First visited, first served: a new country takes the colour least like those of its visited neighbours.
+const PALETTE = ['#d3173a', '#1746d1', '#e65f00', '#7b1fd6', '#00796b', '#c2008f', '#6b3a12'];
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const apart = (a, b) => { const p = rgb(a), q = rgb(b); return Math.hypot(p[0] - q[0], 1.3 * (p[1] - q[1]), p[2] - q[2]); };
+let tint = {};
+function pickColours() {
+  tint = {};
+  const at = {};
+  for (const p of [...places].sort((a, b) => (a.at || 0) - (b.at || 0))) {
+    if (!p.cc || tint[p.cc]) continue;
+    at[p.cc] = p;
+    let best = PALETTE[0], top = -1;
+    for (const c of PALETTE) {
+      let s = 1e9;
+      for (const o in tint) s = Math.min(s, apart(c, tint[o]) * (km(p, at[o]) < 1500 ? 1 : 2.5) + (km(p, at[o]) < 1500 ? 0 : 140));
+      if (s > top) { top = s; best = c; }
+    }
+    tint[p.cc] = best;
+  }
+}
+// what the switch shows: 'cities', 'countries' or 'all'
+let layers = 'all';
+try { const v = localStorage.getItem('globe.layers'); if (v === 'cities' || v === 'countries') layers = v; } catch {}
+const showCities = () => layers !== 'countries', showCountries = () => layers !== 'cities';
+function setLayers(v) {
+  layers = v;
+  try { localStorage.setItem('globe.layers', v); } catch {}
+  for (const b of $('layers').children) b.setAttribute('aria-pressed', String(b.dataset.show === v));
+  if (!showCities() && sel) select(null);
+  repaint(); kick();
+}
+const colourOf = cc => tint[cc] || '#ffb52e';
+
+/* ---------- globe: far away it is one shader with a flat world map, close up it is drawn as vectors ---------- */
+const glc = $('globe'), vc = $('vectors'), pc = $('pins'), stars = $('stars');
+const px = pc.getContext('2d'), vx = vc.getContext('2d');
+const gl = glc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+const TW = gl && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096 && !(navigator.deviceMemory < 4) ? 4096 : 2048;
+const TH = TW / 2;
+const tc = el('canvas'); tc.width = TW; tc.height = TH;
+const tx = tc.getContext('2d');
+const MW = TW / 2, MH = TH / 2;  // the mask of visited countries is half the size of the map
+const mc = el('canvas'); mc.width = MW; mc.height = MH;
+const mx = mc.getContext('2d');
+let world = null, uni = {}, tex = null, mtex = null, paintedFor = null;
+
+const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+// Visited countries get dashed hatching in their own colour. The lines live in mercator space, so they keep their
+// angle at every latitude, and their count is a whole number around the globe, so nothing jumps at the date line.
+// The spacing follows the zoom in octaves: the lines halfway between fade in as the globe grows.
+// drawHatch() below draws the same lines when the vector map takes over.
+const fragment = hatching => `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+${hatching ? '#define HATCH' : ''}
+uniform sampler2D t; uniform sampler2D m; uniform vec2 c; uniform vec3 hs, X, Y, Z; uniform float r;
+const float PI = 3.14159265359;
+#if defined(HATCH) && defined(GL_FRAGMENT_PRECISION_HIGH)
+float hatch(float lat, float lon, float z) {
+  float M = hs.x, f = hs.y, dp = hs.z;
+  float la = clamp(lat, -1.4, 1.4);
+  float ym = log(tan(.7853982 + .5*la));
+  float sp = 4.44288 / M * r * cos(la);
+  float u = (lon - ym) * M * .15915494;
+  float w = (lon + ym) * M * .0530516;
+  float odd = mod(floor(u + .5), 2.);
+  float hw = .8 * dp;
+  float lc = clamp(hw - abs(fract(u + .5) - .5) * sp + .5, 0., 1.);
+  float lf = clamp(hw - abs(fract(u) - .5) * sp + .5, 0., 1.) * f;
+  float dc = clamp((.3 - abs(fract(w + .5 * odd + .5) - .5)) * 3. * sp + .5, 0., 1.);
+  float df = clamp((.3 - abs(fract(2.*w + .5) - .5)) * 1.5 * sp + .5, 0., 1.);
+  float dg = clamp((.3 - abs(fract(2.*w) - .5)) * 1.5 * sp + .5, 0., 1.);
+  float cov = clamp(lc * mix(dc, df, f) + lf * dg, 0., 1.);
+  float gap = sp * (1. - .5*f);
+  float avg = min(1., 2.*hw/gap) * .6;
+  return mix(avg, cov, smoothstep(2.2*dp, 4.4*dp, gap*max(z, .15)));
+}
+#endif
+void main(){
+  vec2 p = (gl_FragCoord.xy - c) / r;
+  float d = length(p);
+  vec3 sky = vec3(.34,.62,1.);
+  float e = max(d - 1., 0.);
+  float ha = exp(-e*24.)*.55 + exp(-e*7.)*.17;
+  vec4 halo = vec4(sky*ha, ha);
+  if (d >= 1. + 1./r) { gl_FragColor = halo; return; }
+  vec2 q = d > 1. ? p/d : p;
+  float z = sqrt(max(0., 1. - dot(q,q)));
+  vec3 s = X*q.x + Y*q.y + Z*z;
+  float lat = asin(clamp(s.y, -1., 1.));
+  float lon = atan(s.x, s.z);
+  vec2 uv = vec2(lon/(2.*PI) + .5, .5 - lat/PI);
+  vec3 col = texture2D(t, uv).rgb;
+  vec4 mk = texture2D(m, uv);
+  if (mk.a > .004) {
+#if defined(HATCH) && defined(GL_FRAGMENT_PRECISION_HIGH)
+    float h = .2 + hatch(lat, lon, z) * .7;
+#else
+    float h = .42;
+#endif
+    col = mix(col, mk.rgb/mk.a, mk.a * h);
+  }
+  vec3 n = vec3(q, z);
+  col *= .50 + .68*max(dot(n, normalize(vec3(-.45,.50,.74))), 0.);
+  col += vec3(.60,.76,1.) * pow(max(dot(n, normalize(vec3(-.40,.46,.79))), 0.), 24.) * .11;
+  col = mix(col, sky, pow(1. - z, 2.8) * .82);
+  float a = clamp((1. - d)*r + .5, 0., 1.);
+  gl_FragColor = vec4(col, 1.)*a + halo*(1. - a);
+}`;
+
+function build(hatching) {
+  const prog = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fragment(hatching)]]) {
+    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(sh)); return null; }
+    gl.attachShader(prog, sh);
+  }
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return null; }
+  return prog;
+}
+function sampler(unit) {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  const tx0 = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx0);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  return tx0;
+}
+function initGL() {
+  if (!gl) return;
+  // if a graphics driver refuses the hatching shader, fall back to a plain tint
+  const prog = build(true) || build(false);
+  if (!prog) return;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, 'a');
+  gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  for (const n of ['c', 'r', 'X', 'Y', 'Z', 'hs', 'm']) uni[n] = gl.getUniformLocation(prog, n);
+  gl.uniform1i(uni.m, 1);
+  tex = sampler(0); mtex = sampler(1);
+  gl.activeTexture(gl.TEXTURE0);
+  upload(); uploadMask();
+}
+function upload() { if (!gl || !tex) return; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, tc); }
+function uploadMask() {
+  if (!gl || !mtex) return;
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mtex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mc);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.activeTexture(gl.TEXTURE0);
+}
+
+const BANDS = [[0, '#e6eeec'], [.11, '#c0cdbb'], [.21, '#8db282'], [.33, '#c6c293'], [.42, '#a4bc7e'], [.5, '#72a56d'],
+  [.58, '#98b67b'], [.66, '#c3bd8c'], [.76, '#90ad7e'], [.86, '#cfdbd6'], [1, '#f0f4f5']];
+function paint() {
+  const k = TW / 4096;
+  const sea = tx.createLinearGradient(0, 0, 0, TH);
+  sea.addColorStop(0, '#35699b'); sea.addColorStop(.25, '#1f5a97'); sea.addColorStop(.5, '#1b6ab5'); sea.addColorStop(.75, '#1f5a97'); sea.addColorStop(1, '#35699b');
+  tx.fillStyle = sea; tx.fillRect(0, 0, TW, TH);
+  tx.strokeStyle = 'rgba(255,255,255,.08)'; tx.lineWidth = 2 * k; tx.beginPath();
+  for (let i = 0; i <= 24; i++) { const x = i * TW / 24; tx.moveTo(x, 0); tx.lineTo(x, TH); }
+  for (let j = 1; j < 12; j++) { const y = j * TH / 12; tx.moveTo(0, y); tx.lineTo(TW, y); }
+  tx.stroke();
+  if (!world) return;
+  tx.lineJoin = 'round';
+  tx.strokeStyle = 'rgba(140,208,255,.26)'; tx.lineWidth = 15 * k; tx.stroke(world.land);
+  const band = tx.createLinearGradient(0, 0, 0, TH);
+  BANDS.forEach(([s, col]) => band.addColorStop(s, col));
+  for (const f of world.shapes) {
+    tx.fillStyle = (f.id === '010' || f.id === '304') ? '#e8f0f2' : band;
+    tx.fill(f.path);
+  }
+  tx.strokeStyle = 'rgba(22,50,38,.5)'; tx.lineWidth = 2 * k; tx.stroke(world.borders);
+}
+function paintMask() {
+  mx.setTransform(1, 0, 0, 1, 0, 0);
+  mx.clearRect(0, 0, MW, MH);
+  if (!world || !showCountries()) return;
+  mx.setTransform(MW / TW, 0, 0, MH / TH, 0, 0);
+  for (const f of world.shapes) if (tint[f.cc]) { mx.fillStyle = tint[f.cc]; mx.fill(f.path); }
+}
+function repaint(force) {
+  pickColours();
+  const key = Object.entries(tint).sort().join() + showCountries();
+  if (!force && key === paintedFor) return;
+  paintedFor = key;
+  if (force) { paint(); upload(); }  // the map itself only changes when it loads
+  paintMask(); uploadMask();
+}
+
+const CC = Object.fromEntries(Object.entries(NUM).map(([cc, n]) => [n, cc]));
+const idOf = f => f.id == null ? '' : String(f.id).padStart(3, '0');
+const ccOf = f => CC[idOf(f)] || (f.properties && f.properties.name === 'Kosovo' ? 'XK' : '');
+
+/* unit vectors: y points to the north pole, z to longitude 0 */
+const unit = (lon, lat) => { const a = lon * D2R, b = lat * D2R, c = Math.cos(b); return [c * Math.sin(a), Math.sin(b), c * Math.cos(a)]; };
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const scaled = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const unitize = a => scaled(a, 1 / Math.hypot(a[0], a[1], a[2]));
+
+// a ring keeps its points as unit vectors, the length walked to each, and a cap that contains it
+function ring(coords) {
+  const n = coords.length, v = new Float64Array(n * 3), len = new Float64Array(n);
+  let c = [0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    const p = unit(coords[i][0], coords[i][1]);
+    v.set(p, i * 3); c = [c[0] + p[0], c[1] + p[1], c[2] + p[2]];
+    if (i) len[i] = len[i - 1] + Math.hypot(p[0] - v[i * 3 - 3], p[1] - v[i * 3 - 2], p[2] - v[i * 3 - 1]);
+  }
+  c = Math.hypot(...c) > 1e-9 ? unitize(c) : [0, 1, 0];
+  let far = 0;
+  for (let i = 0; i < n; i++) far = Math.max(far, Math.hypot(v[i * 3] - c[0], v[i * 3 + 1] - c[1], v[i * 3 + 2] - c[2]));
+  return { v, n, len, c, rad: 2 * Math.asin(Math.min(1, far / 2)) + 1e-9 };
+}
+function vectorise(topo, features) {
+  const shapes = features.map(f => {
+    const g = f.geometry, polys = !g ? [] : g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+    const rings = polys.flat().map(ring);
+    return { cc: ccOf(f), ice: idOf(f) === '010' || idOf(f) === '304', rings, main: rings.reduce((a, b) => !a || b.rad > a.rad ? b : a, null) };
+  });
+  const lines = topojson.mesh(topo, topo.objects.countries, (a, b) => a !== b).coordinates.map(ring);
+  return { shapes, lines };
+}
+let coarse = null, fine = null, wanted = false;
+async function loadFine() {
+  if (wanted || !window.topojson) return;
+  wanted = true;
+  try {
+    const topo = await (await fetch('world.json')).json();
+    fine = vectorise(topo, topojson.feature(topo, topo.objects.countries).features);
+    kick();
+  } catch (err) { console.warn(err); setTimeout(() => { wanted = false; }, 5000); }
+}
+let towns = null;
+fetch('cities.json').then(r => r.json()).then(rows => {
+  towns = rows.map(([name, cc, lat, lon, pop]) => ({ name, cc, lat, lon, pop, v: unit(lon, lat) })); kick();
+  try { joinTowns(rows); } catch (err) { console.warn(err); }
+}).catch(err => console.warn(err));
+
+async function loadWorld(retry) {
+  try {
+    const url = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json/+esm' + (retry ? '?r=' + retry : '');
+    const topo = (await import(url)).default;
+    // draw Crimea with Ukraine (internationally recognised borders)
+    const geoms = topo.objects.countries.geometries;
+    const ru = geoms.find(g => g.id === '643'), ua = geoms.find(g => g.id === '804');
+    if (ru && ua && ru.type === 'MultiPolygon') {
+      const i = topojson.feature(topo, ru).geometry.coordinates.findIndex(c => d3.geoContains({ type: 'Polygon', coordinates: c }, [34.1, 44.95]));
+      if (i >= 0) {
+        const [part] = ru.arcs.splice(i, 1);
+        ua.arcs = ua.type === 'Polygon' ? [ua.arcs, part] : [...ua.arcs, part];
+        ua.type = 'MultiPolygon';
+      }
+    }
+    const proj = d3.geoEquirectangular().scale(TW / (2 * Math.PI)).translate([TW / 2, TH / 2]).precision(.4);
+    const draw = d3.geoPath(proj);
+    const features = topojson.feature(topo, topo.objects.countries).features;
+    world = {
+      features,
+      shapes: features.map(f => ({ id: idOf(f), cc: ccOf(f), path: new Path2D(draw(f) || '') })),
+      land: new Path2D(draw(topojson.feature(topo, topo.objects.land)) || ''),
+      borders: new Path2D(draw(topojson.mesh(topo, topo.objects.countries, (a, b) => a !== b)) || '')
+    };
+    coarse = vectorise(topo, features);
+    repaint(true); kick();
+  } catch (err) {
+    console.warn(err);
+    toast('Карта не загрузилась', 'Повторить', () => loadWorld(Date.now()));
+  }
+}
+
+/* ---------- view ---------- */
+// The globe is turned by a rotation, not by latitude and longitude, so it can go over the poles and all the way round.
+// X, Y and Z are the directions that point right, up and at the viewer.
+const EARTH = 6371008;
+const view = { zoom: 1, X: [1, 0, 0], Y: [0, 1, 0], Z: [0, 0, 1] };
+let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, R = 150, peek = 0;
+let spin = !reduced, fly = null, inertia = null, touched = false, sel = null;
+const born = new Map();
+const MINZ = .85, maxZ = () => EARTH / .35 / R, metres = () => EARTH / (R * view.zoom);
+const regionZ = () => 2600 / R, streetZ = () => EARTH / 7 / R;
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+function frameAt(lat, lon) {
+  const a = lon * D2R, b = lat * D2R;
+  return { X: [Math.cos(a), 0, -Math.sin(a)], Y: [-Math.sin(b) * Math.sin(a), Math.cos(b), -Math.sin(b) * Math.cos(a)], Z: unit(lon, lat) };
+}
+const lookAt = (lat, lon) => Object.assign(view, frameAt(lat, lon));
+const centre = () => ({ lat: Math.asin(clamp(view.Z[1], -1, 1)) * R2D, lon: Math.atan2(view.Z[0], view.Z[2]) * R2D });
+const roll = () => Math.atan2(view.X[1], view.Y[1]);  // 0 when north is up
+
+// turn the globe by an angle around an axis given in screen space (right, up, towards the viewer)
+function turn(axis, angle, from = view) {
+  const { X, Y, Z } = from, c = Math.cos(angle), s = Math.sin(angle), t = 2 * Math.sin(angle / 2) ** 2, [a, b, d] = axis;
+  const m = [[c + a * a * t, a * b * t - d * s, a * d * t + b * s], [a * b * t + d * s, c + b * b * t, b * d * t - a * s], [a * d * t - b * s, b * d * t + a * s, c + d * d * t]];
+  const row = r => [0, 1, 2].map(i => r[0] * X[i] + r[1] * Y[i] + r[2] * Z[i]);
+  view.Z = unitize(row(m[2]));
+  const y = row(m[1]), k = dot(y, view.Z);
+  view.Y = unitize([y[0] - k * view.Z[0], y[1] - k * view.Z[1], y[2] - k * view.Z[2]]);
+  view.X = cross(view.Y, view.Z);
+}
+function grip(sx, sy) {
+  const r = R * view.zoom, x = (sx - cx) / r, y = (cy - sy) / r, q = x * x + y * y;
+  return q > .93 ? null : [x, y, Math.sqrt(1 - q)];
+}
+// move the surface so that what was at the first point is at the second
+function carry(a, b) {
+  if (!a || !b) return;
+  const n = cross(a, b), s = Math.hypot(...n);
+  if (s > 1e-15) turn(scaled(n, 1 / s), Math.atan2(s, dot(a, b)));
+}
+function drag(x0, y0, x1, y1) {
+  const a = grip(x0, y0), b = grip(x1, y1);
+  if (a && b) return carry(a, b);
+  // beside the globe or at its edge: roll it like a ball
+  const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy);
+  if (d) turn([dy / d, dx / d, 0], d / (R * view.zoom));
+}
+function zoomAt(x, y, f) {
+  const a = grip(x, y);
+  view.zoom = clamp(view.zoom * f, MINZ, maxZ());
+  carry(a, grip(x, y));
+}
+
+function project(lat, lon) { return onScreen(unit(lon, lat)); }
+function onScreen(p) {
+  const r = R * view.zoom;
+  return { x: cx + dot(view.X, p) * r, y: cy - dot(view.Y, p) * r, z: dot(view.Z, p) };
+}
+function unproject(sx, sy) {
+  const r = R * view.zoom, x = (sx - cx) / r, y = (cy - sy) / r, q = x * x + y * y;
+  if (q > 1) return null;
+  const z = Math.sqrt(1 - q), p = [0, 1, 2].map(i => view.X[i] * x + view.Y[i] * y + view.Z[i] * z);
+  return { lat: Math.asin(clamp(p[1], -1, 1)) * R2D, lon: Math.atan2(p[0], p[2]) * R2D };
+}
+
+/* ---------- vector map ---------- */
+let reach = 0;  // how far from the centre of the view the screen reaches, as an angle
+const near = (c, rad) => { const d = Math.hypot(c[0] - view.Z[0], c[1] - view.Z[1], c[2] - view.Z[2]); return 2 * Math.asin(Math.min(1, d / 2)) < rad + reach; };
+const EDGE = 40;
+let bufA = new Float64Array(4096), bufB = new Float64Array(4096);
+// add a ring to the path, cut to the screen: far-off points would lose precision inside the canvas
+function trace(ctx, g) {
+  const { v, n } = g, r = R * view.zoom, { X, Y, Z } = view;
+  if (bufA.length < n * 4 + 64) { bufA = new Float64Array(n * 5 + 64); bufB = new Float64Array(n * 5 + 64); }
+  let a = bufA, b = bufB, m = 0, lx = 1e99, ly = 0, out = false, x0 = 1e99, x1 = -1e99, y0 = 1e99, y1 = -1e99;
+  for (let i = 0; i < n * 3; i += 3) {
+    const p = v[i], q = v[i + 1], s = v[i + 2];
+    let x = X[0] * p + X[1] * q + X[2] * s, y = Y[0] * p + Y[1] * q + Y[2] * s;
+    if (Z[0] * p + Z[1] * q + Z[2] * s < 0) { const k = 1 / (Math.hypot(x, y) || 1); x *= k; y *= k; }  // behind the globe: move to its edge
+    x = cx + x * r; y = cy - y * r;
+    if (Math.abs(x - lx) + Math.abs(y - ly) < .6) continue;
+    lx = x; ly = y; a[m++] = x; a[m++] = y;
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  if (m < 6 || x1 < -EDGE || y1 < -EDGE || x0 > W + EDGE || y0 > H + EDGE) return;
+  if (x0 < -EDGE || y0 < -EDGE || x1 > W + EDGE || y1 > H + EDGE) for (let side = 0; side < 4 && m; side++) {
+    const ax = side & 1, lim = side < 2 ? -EDGE : (ax ? H : W) + EDGE, sg = side < 2 ? 1 : -1;
+    let k = 0, qx = a[m - 2], qy = a[m - 1], dq = ((ax ? qy : qx) - lim) * sg;
+    if (b.length < m * 2 + 8) b = new Float64Array(m * 2 + 64);
+    for (let i = 0; i < m; i += 2) {
+      const x = a[i], y = a[i + 1], d = ((ax ? y : x) - lim) * sg;
+      if ((d >= 0) !== (dq >= 0)) { const t = dq / (dq - d); b[k++] = qx + (x - qx) * t; b[k++] = qy + (y - qy) * t; }
+      if (d >= 0) { b[k++] = x; b[k++] = y; }
+      qx = x; qy = y; dq = d;
+    }
+    [a, b] = [b, a]; m = k;
+  }
+  if (m < 6) return;
+  ctx.moveTo(a[0], a[1]);
+  for (let i = 2; i < m; i += 2) ctx.lineTo(a[i], a[i + 1]);
+  ctx.closePath();
+}
+// walk along a line; with a period, only its dashes are drawn, and they stay fixed to the ground
+function walk(ctx, g, period) {
+  const { v, n, len } = g, r = R * view.zoom, { X, Y, Z } = view;
+  let ox = 0, oy = 0, oz = -1, pen = false;
+  for (let i = 0; i < n; i++) {
+    const p = v[i * 3], q = v[i * 3 + 1], s = v[i * 3 + 2];
+    const x = cx + (X[0] * p + X[1] * q + X[2] * s) * r, y = cy - (Y[0] * p + Y[1] * q + Y[2] * s) * r, z = Z[0] * p + Z[1] * q + Z[2] * s;
+    // skip hidden edges, and the cuts along the date line and at the south pole that are not real borders
+    const show = i && z > 0 && oz > 0 && !(Math.max(x, ox) < -9 || Math.min(x, ox) > W + 9 || Math.max(y, oy) < -9 || Math.min(y, oy) > H + 9)
+      && !(s < 0 && Math.abs(p) < 1e-4 && Math.abs(v[i * 3 - 3]) < 1e-4);
+    if (show && !period) { if (!pen) ctx.moveTo(ox, oy); ctx.lineTo(x, y); pen = true; }
+    else if (show) {
+      const a = len[i - 1] / period, b = len[i] / period, d = b - a || 1;
+      for (let k = Math.floor(a); k < b; k++) {
+        const f = Math.max(a, k), t = Math.min(b, k + .62);
+        if (t <= f) continue;
+        const u = (f - a) / d, w = (t - a) / d;
+        if (!(pen && u === 0)) ctx.moveTo(ox + (x - ox) * u, oy + (y - oy) * u);
+        ctx.lineTo(ox + (x - ox) * w, oy + (y - oy) * w);
+        pen = w === 1;
+      }
+    } else pen = false;
+    ox = x; oy = y; oz = z;
+  }
+}
+const mixed = (a, b, t) => { const p = rgb(a), q = rgb(b); return `rgb(${p.map((v, i) => Math.round(v + (q[i] - v) * t)).join()})`; };
+function ground(lat, pale) {
+  const s = clamp(.5 - lat / 180, 0, 1); let i = 0;
+  while (i < BANDS.length - 2 && BANDS[i + 1][0] < s) i++;
+  const [a, p] = BANDS[i], [b, q] = BANDS[i + 1], t = (s - a) / (b - a), x = rgb(p), y = rgb(q), z = rgb('#f1efe6');
+  return `rgb(${x.map((v, k) => { const c = v + (y[k] - v) * t; return Math.round(c + (z[k] - c) * pale); }).join()})`;
+}
+const hatching = () => { const lod = Math.log2(Math.max(R * view.zoom, 30) * .494 / 100), oct = Math.max(-3, Math.floor(lod)); return [48 * 2 ** oct, clamp(lod - oct, 0, 1)]; };
+
+// the same dashed lines as in the shader, as three groups that fade between zoom levels
+function hatchPaths() {
+  const mid = centre(), [M, f] = hatching(), out = [new Path2D(), new Path2D(), new Path2D()];
+  if (Math.abs(mid.lat) > 74) return null;
+  let u0 = 1e9, u1 = -1e9, w0 = 1e9, w1 = -1e9;
+  const ku = M / (2 * Math.PI), kw = ku / 3;
+  for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+    const g = unproject(W * i / 8, H * j / 8);
+    if (!g) continue;
+    const lon = (mid.lon + wrap(g.lon - mid.lon)) * D2R, ym = Math.log(Math.tan(Math.PI / 4 + clamp(g.lat * D2R, -1.4, 1.4) / 2));
+    u0 = Math.min(u0, (lon - ym) * ku); u1 = Math.max(u1, (lon - ym) * ku); w0 = Math.min(w0, (lon + ym) * kw); w1 = Math.max(w1, (lon + ym) * kw);
+  }
+  if ((u1 - u0) * (w1 - w0) > 30000) return null;
+  const at = (u, w) => { const a = u / ku, b = w / kw, ym = (b - a) / 2; return onScreen(unit((a + b) / 2 * R2D, (2 * Math.atan(Math.exp(ym)) - Math.PI / 2) * R2D)); };
+  const dash = (path, u, w, h) => {
+    const p = at(u, w - h), q = at(u, w + h);
+    if (p.z < 0 || q.z < 0 || Math.max(p.x, q.x) < 0 || Math.min(p.x, q.x) > W || Math.max(p.y, q.y) < 0 || Math.min(p.y, q.y) > H) return;
+    path.moveTo(p.x, p.y); path.lineTo(q.x, q.y);
+  };
+  for (let u = Math.floor(u0); u <= u1 + 1; u++) {
+    const odd = Math.abs(u % 2) * .5;
+    if (f < 1) for (let w = Math.floor(w0) - odd; w <= w1 + 1; w++) dash(out[0], u, w, .3);
+    if (f > 0) for (let w = Math.floor(w0); w <= w1 + 1; w += .5) { dash(out[1], u, w, .15); dash(out[2], u + .5, w + .25, .15); }
+  }
+  return { paths: out, alpha: [1 - f, f, f] };
+}
+
+function drawVectors() {
+  const r = R * view.zoom, mpp = metres(), show = gl && tex ? smooth(850, 1250, r) : 1;
+  vc.style.opacity = show;
+  if (r > 700) loadFine();
+  if (!show) return;
+  const data = (r > 2200 && fine) || coarse || fine;
+  const far = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => Math.hypot(x - cx, y - cy))) + EDGE;
+  reach = far >= r ? Math.PI / 2 : Math.asin(far / r);
+  const pale = 1 - smooth(Math.log(60), Math.log(700), Math.log(mpp)), street = 1 - smooth(45, 130, mpp);
+  vx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  vx.clearRect(0, 0, W, H);
+  vx.save();
+  if (far > r) { vx.beginPath(); vx.arc(cx, cy, r, 0, 7); vx.clip(); }
+  const water = mixed('#2a6fb3', '#a9d3ec', pale);
+  vx.fillStyle = water; vx.fillRect(0, 0, W, H);
+  if (!data) { vx.restore(); return; }
+
+  const land = vx.createLinearGradient(0, 0, 0, H), mid = centre();
+  for (let i = 0; i <= 4; i++) { const g = unproject(cx, H * i / 4); land.addColorStop(i / 4, ground(g ? g.lat : mid.lat, pale)); }
+  const mine = [];
+  for (const s of data.shapes) {
+    const rings = s.rings.filter(g => near(g.c, g.rad));
+    if (!rings.length) continue;
+    const path = new Path2D();
+    for (const g of rings) trace(path, g);
+    vx.fillStyle = s.ice ? '#e8f0f2' : land; vx.fill(path, 'evenodd');
+    if (tint[s.cc] && showCountries()) {
+      mine.push({ s, rings, path });
+      vx.globalAlpha = .2 * (1 - .75 * street); vx.fillStyle = tint[s.cc]; vx.fill(path, 'evenodd'); vx.globalAlpha = 1;
+    }
+  }
+  vx.lineJoin = vx.lineCap = 'round';
+  const loaded = street ? areasInView() : [];
+  if (loaded.length) {
+    vx.globalAlpha = street;
+    for (const a of loaded) {
+      const fill = (rings, colour) => {
+        const path = new Path2D();
+        for (const g of rings) if (near(g.c, g.rad)) trace(path, g);
+        vx.fillStyle = colour; vx.fill(path, 'evenodd');
+      };
+      fill([a.frame], ground(mid.lat, 1)); fill(a.green, '#cfe3bd'); fill(a.water, '#a9d3ec');
+    }
+    vx.globalAlpha = 1;
+  }
+  const quiet = smooth(25, 260, mpp);  // hatching would hide the streets
+  const hatch = mine.length && quiet ? hatchPaths() : null;
+  if (hatch) for (const { s, path } of mine) {
+    vx.save(); vx.clip(path, 'evenodd');
+    vx.strokeStyle = tint[s.cc]; vx.lineWidth = 1.6; vx.lineCap = 'butt';
+    hatch.paths.forEach((p, i) => { vx.globalAlpha = .7 * quiet * hatch.alpha[i]; vx.stroke(p); });
+    vx.restore();
+  }
+  // ordinary borders, then a bold dashed one inside every visited country, in its colour
+  vx.lineCap = 'round';
+  vx.strokeStyle = `rgba(40,48,60,${.55 - .2 * street})`; vx.lineWidth = 1.2; vx.beginPath();
+  for (const g of data.lines) if (near(g.c, g.rad)) walk(vx, g, 0);
+  vx.stroke();
+  const period = 2 ** Math.ceil(Math.log2(13 / r));
+  for (const { s, rings, path } of mine) {
+    vx.save(); vx.clip(path, 'evenodd');
+    vx.strokeStyle = tint[s.cc]; vx.lineWidth = 6.5; vx.lineCap = 'butt'; vx.beginPath();
+    for (const g of rings) if (g.len[g.n - 1] * r > 26) walk(vx, g, period);
+    vx.stroke(); vx.restore();
+  }
+  if (loaded.length) drawRoads(loaded, mpp);
+  vx.restore();
+}
+
+/* ---------- streets: one file per city area, loaded when you come close ---------- */
+// s/index.json: [id, west, south, east, north]. A file holds rows:
+// ["r", class, name, line] a road, ["w", ring, ...] water, ["g", ring, ...] a park or forest; lines are encoded polylines.
+const CW = .04, CH = .025;  // cells of 2-3 km: small enough to be drawn flat
+let areas = null, asked = false, loading = 0;
+async function loadAreas() {
+  if (asked) return;
+  asked = true;
+  try { areas = (await (await fetch('s/index.json')).json()).map(([id, w, s, e, n]) => ({ id, w, s, e, n, state: '', c: unit((w + e) / 2, (s + n) / 2), rad: Math.hypot((e - w) / 2 * Math.cos((s + n) / 2 * D2R), (n - s) / 2) * D2R })); kick(); }
+  catch (err) { console.warn(err); setTimeout(() => { asked = false; }, 5000); }
+}
+function decode(str) {
+  const out = []; let i = 0, x = 0, y = 0;
+  const next = () => { let b, s = 0, v = 0; do { b = str.charCodeAt(i++) - 63; v |= (b & 31) << s; s += 5; } while (b >= 32); return v & 1 ? ~(v >> 1) : v >> 1; };
+  while (i < str.length) { x += next(); y += next(); out.push([x / 1e5, y / 1e5]); }
+  return out;
+}
+async function loadArea(a) {
+  a.state = 'loading'; loading++;
+  try {
+    const rows = await (await fetch('s/' + a.id + '.json')).json();
+    const cells = new Map(), green = [], water = [];
+    const edge = []; for (let i = 0; i < 4; i++) for (let k = 0; k < 8; k++) {
+      const [p, q] = [[[a.w, a.s], [a.e, a.s]], [[a.e, a.s], [a.e, a.n]], [[a.e, a.n], [a.w, a.n]], [[a.w, a.n], [a.w, a.s]]][i];
+      edge.push([p[0] + (q[0] - p[0]) * k / 8, p[1] + (q[1] - p[1]) * k / 8]);
+    }
+    const cellAt = (lon, lat) => {
+      const i = Math.floor(lon / CW), j = Math.floor(lat / CH), key = i + ',' + j;
+      let c = cells.get(key);
+      if (!c) {
+        const lo = (i + .5) * CW, la = (j + .5) * CH, f = frameAt(la, lo);
+        cells.set(key, c = { lo, la, kx: Math.cos(la * D2R) * D2R * EARTH, ky: D2R * EARTH, P: f.Z, E: f.X, N: f.Y, rad: Math.hypot(CW, CH) * D2R, roads: [], names: [] });
+      }
+      return c;
+    };
+    for (const row of rows) {
+      if (row[0] !== 'r') { (row[0] === 'w' ? water : green).push(...row.slice(1).map(s => ring(decode(s)))); continue; }
+      const [, cls, name, line] = row, pts = decode(line);
+      let last = null, long = 0, label = null;
+      for (let i = 1; i < pts.length; i++) {
+        const p = pts[i - 1], q = pts[i], c = cellAt((p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+        const path = c.roads[cls] || (c.roads[cls] = new Path2D());
+        const x0 = (p[0] - c.lo) * c.kx, y0 = (p[1] - c.la) * c.ky, x1 = (q[0] - c.lo) * c.kx, y1 = (q[1] - c.la) * c.ky;
+        if (c !== last) path.moveTo(x0, y0);
+        path.lineTo(x1, y1); last = c;
+        const d = Math.hypot(x1 - x0, y1 - y0);
+        if (name && d > long) { long = d; label = { c, name, cls, long: d, v: unit((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), a: unit(...p), b: unit(...q) }; }
+      }
+      if (label) label.c.names.push(label);
+    }
+    for (const c of cells.values()) c.names.sort((p, q) => p.cls - q.cls || q.long - p.long);
+    Object.assign(a, { cells: [...cells.values()], green, water, frame: ring(edge), state: 'ready' });
+  } catch (err) { console.warn(err); a.state = 'failed'; setTimeout(() => { a.state = ''; }, 8000); }
+  loading--; kick();
+}
+function areasInView() {
+  if (!areas) { loadAreas(); return []; }
+  const seen = areas.filter(a => near(a.c, a.rad)).sort((a, b) => dot(b.c, view.Z) - dot(a.c, view.Z)).slice(0, 24);
+  for (const a of seen) { a.used = performance.now(); if (!a.state && loading < 3) loadArea(a); }
+  const kept = areas.filter(a => a.state === 'ready');
+  if (kept.length > 40) kept.sort((a, b) => a.used - b.used).slice(0, kept.length - 40).forEach(a => { a.state = ''; a.cells = a.green = a.water = null; });
+  return seen.filter(a => a.state === 'ready');
+}
+//                 motorway   trunk      primary    secondary  tertiary   street     pedestrian
+const ROAD = [['#f0905a', '#c9622c', 20, 1.8], ['#f5ad6e', '#cf7f3a', 16, 1.6], ['#fbd07c', '#cf9d3c', 14, 1.4], ['#fdeaa6', '#c9b05a', 12, 1.1],
+  ['#ffffff', '#b9b5a8', 10, .9], ['#ffffff', '#c4c0b4', 8, .7], ['#ece6f2', '#bdb3c9', 6, .7]];
+const FROM = [130, 130, 90, 60, 38, 20, 14];  // metres per pixel at which each class appears
+function drawRoads(loaded, mpp) {
+  const r = R * view.zoom, k = r / EARTH, { X, Y } = view, cells = loaded.flatMap(a => a.cells).filter(c => near(c.P, c.rad));
+  const lay = c => vx.setTransform(dpr * k * dot(X, c.E), -dpr * k * dot(Y, c.E), dpr * k * dot(X, c.N), -dpr * k * dot(Y, c.N),
+    dpr * (cx + r * dot(X, c.P)), dpr * (cy - r * dot(Y, c.P)));
+  const wide = i => Math.max(ROAD[i][3] * (mpp < 20 ? 1.5 : 1), ROAD[i][2] / mpp);
+  const pass = (i, colour, w) => { vx.strokeStyle = colour; vx.lineWidth = w / k; for (const c of cells) if (c.roads[i]) { lay(c); vx.stroke(c.roads[i]); } };
+  vx.lineCap = vx.lineJoin = 'round';
+  for (let i = 6; i >= 0; i--) {
+    if (mpp > FROM[i]) continue;
+    vx.globalAlpha = 1 - smooth(FROM[i] * .7, FROM[i], mpp);
+    if (mpp < 9) pass(i, ROAD[i][1], wide(i) + 1.6);
+    else if (i > 3) { pass(i, '#a8a494', wide(i)); }
+  }
+  for (let i = 6; i >= 0; i--) {
+    if (mpp > FROM[i] || (mpp >= 9 && i > 3)) continue;
+    vx.globalAlpha = 1 - smooth(FROM[i] * .7, FROM[i], mpp);
+    pass(i, mpp < 9 ? ROAD[i][0] : ROAD[i][1], wide(i));
+  }
+  vx.globalAlpha = 1; vx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+/* ---------- names and pins ---------- */
+const UI = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const hits = (boxes, b, skip) => boxes.some((o, j) => j !== skip && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+function drawNames(boxes) {
+  const r = R * view.zoom, mpp = metres(), data = (r > 2200 && fine) || coarse;
+  px.textAlign = 'center'; px.textBaseline = 'middle'; px.lineJoin = 'round';
+  const put = (text, x, y, font, colour, halo, wide) => {
+    px.font = font;
+    const w = px.measureText(text).width / 2 + 5, box = [x - w, y - 9, x + w, y + 9];
+    if (x + w < 0 || x - w > W || y < 0 || y > H || hits(boxes, box)) return false;
+    px.lineWidth = wide; px.strokeStyle = halo; px.strokeText(text, x, y); px.fillStyle = colour; px.fillText(text, x, y);
+    boxes.push(box); return true;
+  };
+  // countries: visited ones first and in their own colour
+  if (showCountries() && data && r > 420 && mpp > 150) {
+    for (const own of [true, false]) for (const s of data.shapes) {
+      if (!s.cc || !s.main || !!tint[s.cc] !== own || (!own && r < 1100) || s.main.rad * r < (own ? 16 : 34)) continue;
+      const p = onScreen(s.main.c);
+      if (p.z < .25) continue;
+      if (own) for (const dy of [0, -22, 22, 44]) { if (put(countryName(s.cc), p.x, p.y + dy, `800 ${r > 1100 ? 17 : 14}px ${UI}`, tint[s.cc], '#fff', 5)) break; }
+      else put(countryName(s.cc), p.x, p.y, `600 13px ${UI}`, 'rgba(38,46,58,.85)', 'rgba(255,255,255,.75)', 3);
+    }
+  }
+  if (showCities() && towns && r > 1500 && mpp > 5) {
+    const least = mpp * .4, mine = places.map(p => unit(p.lon, p.lat)); let n = 0;
+    for (const t of towns) {
+      if (t.pop < least || n > 45) break;
+      if (dot(t.v, view.Z) < .5) continue;
+      const p = onScreen(t.v);
+      if (p.x < 0 || p.x > W || p.y < 0 || p.y > H || mine.some(m => Math.hypot(m[0] - t.v[0], m[1] - t.v[1], m[2] - t.v[2]) < 7e-4)) continue;
+      if (put(t.name, p.x, p.y - 10, `600 ${t.pop > 900 ? 14 : 12.5}px ${UI}`, '#1f2937', 'rgba(255,255,255,.85)', 3.5)) {
+        n++; px.fillStyle = '#1f2937'; px.beginPath(); px.arc(p.x, p.y, 2.4, 0, 7); px.fill();
+      }
+    }
+  }
+  if (areas && mpp < 6) {
+    const used = []; let n = 0;
+    const list = areas.filter(a => a.state === 'ready' && near(a.c, a.rad)).flatMap(a => a.cells).filter(c => near(c.P, c.rad)).flatMap(c => c.names).sort((a, b) => a.cls - b.cls);
+    px.font = `600 12px ${UI}`;
+    for (const t of list) {
+      if (n > 70) break;
+      if (mpp > 3 && t.cls > 4) break;
+      const p = onScreen(t.v);
+      if (p.x < 0 || p.x > W || p.y < 0 || p.y > H) continue;
+      if (!t.w) t.w = px.measureText(t.name).width;
+      if (t.w > t.long / mpp * 1.7 + 30 || used.some(u => u.name === t.name && Math.hypot(u.x - p.x, u.y - p.y) < 340)) continue;
+      const a = onScreen(t.a), b = onScreen(t.b);
+      let ang = Math.atan2(b.y - a.y, b.x - a.x);
+      if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;
+      // a slanted name is guarded by a row of small boxes
+      const bits = [], c = Math.cos(ang), s = Math.sin(ang), h = t.w / 2;
+      for (let d = -h; d <= h; d += 10) bits.push([p.x + d * c - 8, p.y + d * s - 8, p.x + d * c + 8, p.y + d * s + 8]);
+      if (bits.some(q => hits(boxes, q))) continue;
+      px.save(); px.translate(p.x, p.y); px.rotate(ang);
+      px.lineWidth = 3.5; px.strokeStyle = 'rgba(255,255,255,.92)'; px.strokeText(t.name, 0, 0); px.fillStyle = '#374151'; px.fillText(t.name, 0, 0);
+      px.restore(); boxes.push(...bits); used.push({ name: t.name, x: p.x, y: p.y }); n++;
+    }
+  }
+}
+function drawPins(now) {
+  px.setTransform(dpr, 0, 0, dpr, 0, 0);
+  px.clearRect(0, 0, W, H);
+  let moving = false;
+  const seen = (showCities() ? places : []).filter(p => { const waits = born.has(p.id) && born.get(p.id) > now; if (waits) moving = true; return !waits; })
+    .map(p => ({ p, s: project(p.lat, p.lon) })).filter(o => o.s.z > .02 && o.s.x > -60 && o.s.x < W + 60 && o.s.y > -60 && o.s.y < H + 90)
+    .sort((a, b) => (a.p.id === sel) - (b.p.id === sel) || a.s.z - b.s.z);
+  const boxes = seen.map(o => [o.s.x - 9, o.s.y - 9, o.s.x + 9, o.s.y + 9]);
+  for (const { p, s } of seen) {
+    const on = p.id === sel, colour = colourOf(p.cc), glowing = rgb(colour).join();
+    let k = 1;
+    if (born.has(p.id)) {
+      const t = (now - born.get(p.id)) / 1100;
+      if (t >= 1) born.delete(p.id);
+      else {
+        moving = true;
+        const u = clamp(t * 1.9, 0, 1) - 1;
+        k = Math.max(.01, 1 + 2.7 * u * u * u + 1.7 * u * u);
+        px.strokeStyle = `rgba(255,255,255,${1 - t})`; px.lineWidth = 2.5;
+        px.beginPath(); px.arc(s.x, s.y, 8 + t * 34, 0, 7); px.stroke();
+      }
+    }
+    px.globalAlpha = clamp(s.z * 5, 0, 1);
+    const gr = (on ? 21 : 17) * Math.max(k, .5), glow = px.createRadialGradient(s.x, s.y, 0, s.x, s.y, gr);
+    glow.addColorStop(0, `rgba(${glowing},.5)`); glow.addColorStop(1, `rgba(${glowing},0)`);
+    px.fillStyle = glow; px.beginPath(); px.arc(s.x, s.y, gr, 0, 7); px.fill();
+    px.shadowColor = 'rgba(0,0,0,.5)'; px.shadowBlur = 8; px.shadowOffsetY = 2;
+    if (on) {
+      const r = 16 * k, h = 36 * k, top = s.y - h;
+      px.fillStyle = colour;
+      px.beginPath();
+      px.moveTo(s.x, s.y - 5);
+      px.bezierCurveTo(s.x - 4 * k, top + r + 3 * k, s.x - r, top + r * .75, s.x - r, top);
+      px.arc(s.x, top, r, Math.PI, 0);
+      px.bezierCurveTo(s.x + r, top + r * .75, s.x + 4 * k, top + r + 3 * k, s.x, s.y - 5);
+      px.fill();
+      px.shadowColor = 'transparent';
+      px.fillStyle = '#fff'; px.beginPath(); px.arc(s.x, top, 12 * k, 0, 7); px.fill();
+      px.font = `${15 * k}px ${EMOJI}`; px.textAlign = 'center'; px.textBaseline = 'middle'; px.fillStyle = '#000';
+      px.fillText(flag(p.cc), s.x, top + 1);
+      px.fillStyle = colour; px.strokeStyle = '#fff'; px.lineWidth = 1.5;
+      px.beginPath(); px.arc(s.x, s.y, 3.5 * k, 0, 7); px.fill(); px.stroke();
+      boxes.push([s.x - r, top - r, s.x + r, s.y]);
+    } else {
+      px.fillStyle = '#fff'; px.beginPath(); px.arc(s.x, s.y, 7 * k, 0, 7); px.fill();
+      px.shadowColor = 'transparent';
+      px.fillStyle = colour; px.beginPath(); px.arc(s.x, s.y, 4.8 * k, 0, 7); px.fill();
+    }
+    px.shadowColor = 'transparent'; px.shadowBlur = 0; px.shadowOffsetY = 0; px.globalAlpha = 1;
+  }
+  // labels: the selected one first, then front to back; skip any that would overlap
+  px.font = `700 13px ${UI}`;
+  px.textBaseline = 'middle'; px.textAlign = 'left'; px.lineJoin = 'round';
+  for (let i = seen.length - 1; i >= 0; i--) {
+    const { p, s } = seen[i];
+    if (s.z < .2) continue;
+    const w = px.measureText(p.city).width, on = p.id === sel;
+    const y = on ? s.y - 36 : s.y;
+    for (const x of [s.x + (on ? 21 : 12), s.x - (on ? 21 : 12) - w]) {
+      const box = [x - 2, y - 8, x + w + 2, y + 8];
+      if (!on && hits(boxes, box, i)) continue;
+      px.lineWidth = 3.5; px.strokeStyle = 'rgba(4,10,24,.85)'; px.strokeText(p.city, x, y);
+      px.fillStyle = '#fff'; px.fillText(p.city, x, y);
+      boxes.push(box);
+      break;
+    }
+  }
+  drawNames(boxes);
+  return moving;
+}
+
+function render(now = performance.now()) {
+  const r = R * view.zoom;
+  if (gl && tex && r < 5000) {
+    gl.viewport(0, 0, glc.width, glc.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(uni.c, cx * dpr, (H - cy) * dpr);
+    gl.uniform1f(uni.r, r * dpr);
+    for (const n of ['X', 'Y', 'Z']) gl.uniform3f(uni[n], ...view[n]);
+    gl.uniform3f(uni.hs, ...hatching(), dpr);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  drawVectors();
+  const moving = drawPins(now);
+  status();
+  return moving;
+}
+let said = '';
+function status() {
+  const mpp = metres(), turned = Math.abs(roll()) > .02, p = places.find(p => p.id === sel);
+  document.body.classList.toggle('near', mpp < 3500);
+  document.body.classList.toggle('streets', mpp < 130);
+  $('north').hidden = !turned;
+  if (turned) $('needle').style.transform = `rotate(${-roll()}rad)`;
+  let text = '', go = false;
+  if (mpp < 60) {
+    const here = areas && areas.filter(a => near(a.c, a.rad));
+    text = !areas || here.some(a => a.state === 'loading' || a.state === '') ? 'Загружаю улицы…' : here.length ? '© OpenStreetMap, Overture Maps' : 'Для этого места улиц пока нет';
+  } else if (p && !fly && mode) { text = 'Улицы: ' + p.city; go = true; }
+  const key = text + go;
+  if (key !== said) { said = key; $('info').hidden = !text; $('info').textContent = text; $('info').disabled = !go; }
+}
+
+let raf = 0, last = 0;
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+function frame(now) {
+  raf = 0;
+  const dt = last ? Math.min(.05, (now - last) / 1000) : .016;
+  last = now;
+  let more = false;
+  if (fly) {
+    const t = clamp((now - fly.t0) / fly.dur, 0, 1), e = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, s = fly.at(e);
+    turn(fly.axis, fly.angle * s.u, fly.from);
+    view.zoom = clamp(s.z, MINZ, maxZ());
+    if (t >= 1) fly = null;
+    more = true;
+  } else if (inertia) {
+    drag(cx, cy, cx + inertia.x * dt, cy + inertia.y * dt);
+    const f = Math.exp(-3.2 * dt); inertia.x *= f; inertia.y *= f;
+    if (Math.hypot(inertia.x, inertia.y) < 14) inertia = null;
+    more = true;
+  } else if (!pointers.size && touched && level()) {
+    turn([0, 0, 1], roll() * Math.min(1, dt * 7)); more = true;
+  } else if (spin && !pointers.size) {
+    turn([view.X[1], view.Y[1], view.Z[1]], 4.5 * D2R * dt); more = true;
+  }
+  if (render(now)) more = true;
+  if (more) kick(); else last = 0;
+}
+// a slight accidental tilt straightens itself; a deliberate one stays until the compass is pressed
+const level = () => { const a = Math.abs(roll()); return !reduced && a > .002 && a < .2 && Math.abs(view.Z[1]) < .94; };
+
+function flyTo(p, zoom) {
+  const z1 = clamp(zoom || Math.max(view.zoom, 1.7), MINZ, maxZ()), to = frameAt(p.lat, p.lon), z0 = view.zoom;
+  spin = false; inertia = null; touched = true; fly = null;
+  if (reduced) { Object.assign(view, to); view.zoom = z1; kick(); return; }
+  // the one rotation that leads from the current view to the new one
+  const rows = ['X', 'Y', 'Z'], m = rows.map(a => rows.map(b => dot(to[a], view[b])));
+  let axis = [m[2][1] - m[1][2], m[0][2] - m[2][0], m[1][0] - m[0][1]];
+  const s = Math.hypot(...axis), angle = Math.atan2(s, m[0][0] + m[1][1] + m[2][2] - 1);
+  if (s > 1e-12) axis = scaled(axis, 1 / s);
+  else axis = angle > 1 ? unitize([Math.sqrt(Math.max(0, m[0][0] + 1)), Math.sqrt(Math.max(0, m[1][1] + 1)) * (m[0][1] < 0 ? -1 : 1), Math.sqrt(Math.max(0, m[2][2] + 1)) * (m[0][2] < 0 ? -1 : 1)]) : [0, 1, 0];
+  // smooth zooming and panning after van Wijk and Nuij: zoom out just enough, travel, zoom in
+  const dist = 2 * Math.asin(Math.min(1, Math.hypot(...[0, 1, 2].map(i => to.Z[i] - view.Z[i])) / 2));
+  const size = Math.min(W, H) / R, w0 = size / z0, w1 = size / z1, q = 1.96;
+  let S, at;
+  if (dist < 1e-3 * Math.min(w0, w1)) {
+    S = Math.abs(Math.log(w1 / w0)) / 1.4 + angle;
+    at = t => ({ u: t, z: z0 * (z1 / z0) ** t });
+  } else {
+    const b0 = (w1 * w1 - w0 * w0 + q * q * dist * dist) / (2 * w0 * q * dist), b1 = (w1 * w1 - w0 * w0 - q * q * dist * dist) / (2 * w1 * q * dist);
+    const r0 = -Math.asinh(b0), r1 = -Math.asinh(b1); S = (r1 - r0) / 1.4;
+    at = t => t >= 1 ? { u: 1, z: z1 } : { u: clamp(w0 / (q * dist) * (Math.cosh(r0) * Math.tanh(1.4 * t * S + r0) - Math.sinh(r0)), 0, 1), z: size / (w0 * Math.cosh(r0) / Math.cosh(1.4 * t * S + r0)) };
+  }
+  fly = { t0: performance.now(), dur: clamp(450 + S * 260, 600, 2800), from: { X: view.X, Y: view.Y, Z: view.Z }, axis, angle, at };
+  kick();
+}
+
+/* ---------- gestures ---------- */
+const pointers = new Map();
+let moved = 0, downAt = 0, moveAt = 0, lastTap = 0, vel = { x: 0, y: 0 };
+pc.addEventListener('pointerdown', e => {
+  try { pc.setPointerCapture(e.pointerId); } catch {}
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  spin = false; fly = null; inertia = null; touched = true;
+  if (pointers.size === 1) { moved = 0; downAt = moveAt = e.timeStamp; vel = { x: 0, y: 0 }; }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+});
+pc.addEventListener('pointermove', e => {
+  const p = pointers.get(e.pointerId);
+  if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  if (pointers.size === 1) {
+    moved += Math.abs(dx) + Math.abs(dy);
+    drag(p.x, p.y, e.clientX, e.clientY);
+    p.x = e.clientX; p.y = e.clientY;
+    const dt = Math.max(8, e.timeStamp - moveAt); moveAt = e.timeStamp;
+    vel = { x: vel.x * .25 + dx / dt * 750, y: vel.y * .25 + dy / dt * 750 };
+  } else if (pointers.size === 2) {
+    // two fingers: move, zoom and twist around the point between them
+    const o = [...pointers.values()].find(q => q !== p);
+    const ax = p.x - o.x, ay = p.y - o.y, bx = e.clientX - o.x, by = e.clientY - o.y, before = Math.hypot(ax, ay);
+    const mx0 = (p.x + o.x) / 2, my0 = (p.y + o.y) / 2, mx1 = (e.clientX + o.x) / 2, my1 = (e.clientY + o.y) / 2;
+    p.x = e.clientX; p.y = e.clientY;
+    drag(mx0, my0, mx1, my1);
+    if (before > 0) {
+      zoomAt(mx1, my1, Math.hypot(bx, by) / before);
+      turn(grip(mx1, my1) || [0, 0, 1], -Math.atan2(ax * by - ay * bx, ax * bx + ay * by));
+    }
+    moved += 20;
+  }
+  kick();
+});
+function release(e) {
+  if (!pointers.delete(e.pointerId)) return;
+  if (pointers.size) { vel = { x: 0, y: 0 }; return; }
+  if (e.type === 'pointerup' && moved < 10 && e.timeStamp - downAt < 500) tap(e.clientX, e.clientY);
+  else if (e.timeStamp - moveAt < 80 && Math.hypot(vel.x, vel.y) > 90 && !reduced) inertia = { x: vel.x, y: vel.y };
+  kick();
+}
+pc.addEventListener('pointerup', release);
+pc.addEventListener('pointercancel', release);
+pc.addEventListener('wheel', e => {
+  e.preventDefault(); spin = false; fly = null; inertia = null; touched = true;
+  zoomAt(e.clientX, e.clientY, Math.exp(clamp(-e.deltaY * (e.deltaMode ? 20 : 1), -160, 160) * (e.ctrlKey ? .012 : .0032))); kick();
+}, { passive: false });
+function step(f) { const c = centre(), z = view.zoom * f; spin = false; touched = true; inertia = null; if (Math.abs(roll()) < .2) flyTo(c, z); else { zoomAt(cx, cy, f); kick(); } }
+
+function tap(x, y) {
+  let best = null, reach = 26;
+  for (const p of showCities() ? places : []) {
+    const s = project(p.lat, p.lon);
+    if (s.z <= 0) continue;
+    let d = Math.hypot(s.x - x, s.y - y);
+    if (p.id === sel) d = Math.min(d, Math.hypot(s.x - x, s.y - 36 - y));
+    if (d < reach) { reach = d; best = p; }
+  }
+  if (best) { visit(best); return; }
+  const now = performance.now();
+  if (now - lastTap < 320) { const g = unproject(x, y); if (g) flyTo(g, view.zoom * 3); lastTap = 0; return; }
+  lastTap = now;
+  select(null);
+}
+// the first tap shows the city among its neighbours, the next one its streets
+function visit(p) {
+  const again = p.id === sel && view.zoom > regionZ() * .9;
+  select(p.id); flyTo(p, Math.max(view.zoom, again ? streetZ() : regionZ()));
+}
+
+/* ---------- saved places ---------- */
+// The author's globe lives in the database. Anyone else gets their own, kept in their browser under a nickname and password:
+// visitors from outside cannot write to the database.
+let places = [], ready = false, mode = '', me = null, session = 0;
+const pending = new Map(), writes = new Map(), gone = new Set();
+const capability = name => window.claude && window.claude.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
+const dbP = capability('db'), sampleP = capability('sample');
+// only the author can read the saved places, so if the viewer lookup is unavailable, getting any back settles it too
+const ownerP = capability('user').then(async u => {
+  if (u) return u.isOwner();
+  const db = await dbP;
+  return !!db && (await db.collection('places').get()).docs.length > 0;
+}).catch(() => false);
+const valid = p => p && typeof p.city === 'string' && typeof p.lat === 'number' && typeof p.lon === 'number' && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;
+const readLocal = () => { try { return JSON.parse(localStorage.getItem('globe.places') || '[]').filter(valid); } catch { return []; } };
+const saveLocal = () => { try { localStorage.setItem('globe.places', JSON.stringify(places)); } catch {} };
+
+// Guests on this device: { users: { id: { name, iv, data } } }. The id and the key both come from nickname + password,
+// so the same nickname with another password is another globe, and the places can't be read without the password.
+const ACCOUNTS = 'globe.accounts', SESSION = 'globe.session', OLD = 'globe.guests';
+let memory = { users: {} };
+const canStore = (() => { try { localStorage.setItem('globe.test', '1'); localStorage.removeItem('globe.test'); return true; } catch { return false; } })();
+const b64 = bytes => btoa(String.fromCharCode(...bytes)), unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+function accounts() {
+  try { const d = JSON.parse(localStorage.getItem(ACCOUNTS)); if (d && d.users) memory = d; } catch {}
+  return memory;
+}
+function writeAccounts(d) { memory = d; try { localStorage.setItem(ACCOUNTS, JSON.stringify(d)); return true; } catch { return !canStore; } }
+// globes made before there were passwords; the first to sign in with the nickname takes the globe over
+function oldGuests() { try { const d = JSON.parse(localStorage.getItem(OLD)); return d && d.users ? d : { users: {} }; } catch { return { users: {} }; } }
+async function derive(name, pass) {
+  const enc = new TextEncoder(), nick = name.normalize('NFKC').toLowerCase();
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('globe:' + nick), iterations: 300000 }, base, 512));
+  return { id: b64(bits.slice(0, 32)), raw: b64(bits.slice(32)) };
+}
+const aes = raw => crypto.subtle.importKey('raw', unb64(raw), 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function unlock(record, raw) {
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(record.iv) }, await aes(raw), unb64(record.data));
+  return JSON.parse(new TextDecoder().decode(plain)).filter(valid);
+}
+let saving = Promise.resolve();
+function saveGuest() {
+  if (!me) return saving;
+  const who = me, body = new TextEncoder().encode(JSON.stringify(places));
+  return saving = saving.then(async () => {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(who.raw), body));
+    let text = ''; for (const b of data) text += String.fromCharCode(b);
+    const d = accounts();
+    d.users[who.id] = { name: who.name, iv: b64(iv), data: btoa(text) };
+    if (!writeAccounts(d)) toast('Не удалось сохранить: в браузере нет места');
+  }).catch(err => { console.warn(err); toast('Не удалось сохранить. Попробуй ещё раз'); });
+}
+
+function arrive() {
+  // on the first load, turn the globe to the newest place
+  if (!places.length || touched) return;
+  spin = false;
+  lookAt(clamp(places[0].lat, -60, 60), places[0].lon);
+  touched = true;
+}
+function clearGlobe() {
+  session++;
+  places = []; ready = false; pending.clear(); gone.clear(); born.clear(); sel = null;
+  fly = null; inertia = null; touched = false; spin = !reduced;
+  $('toast').hidden = true; $('city').value = ''; $('country').value = ''; note(); hideSuggest(); setOpen(false);
+}
+function showGate(on) {
+  $('gate').hidden = !on;
+  document.body.classList.toggle('gated', on);
+  if (on) {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    $('toast').hidden = true; fly = null; inertia = null; view.zoom = 1;
+    $('nick').value = $('pass').value = ''; gateNote();
+    if (!canStore) $('fine').textContent = 'Этот браузер не даёт ничего сохранять: после закрытия страницы глобус сбросится.';
+    const box = $('known'); box.textContent = '';
+    const all = [...Object.values(oldGuests().users), ...Object.values(accounts().users)];
+    const names = [...new Set(all.map(u => u && u.name).filter(n => typeof n === 'string'))].slice(-6);
+    if (names.length) box.append(el('small', '', 'Уже на этом устройстве:'));
+    for (const n of names) { const b = el('button', '', n); b.type = 'button'; b.onclick = () => { $('nick').value = n; gateNote(); $('pass').focus(); }; box.append(b); }
+    box.hidden = !names.length;
+  }
+  locate(); kick();
+}
+function enter(who, list) {
+  clearGlobe();
+  me = who; places = list; ready = true;
+  // stay signed in until the tab is closed
+  try { sessionStorage.setItem(SESSION, JSON.stringify(who)); } catch {}
+  $('who').hidden = false; $('who').querySelector('span').textContent = me.name;
+  $('who').setAttribute('aria-label', 'Выйти или сменить глобус, сейчас ' + me.name);
+  showGate(false); refresh(); arrive(); kick();
+}
+function signOut() {
+  try { sessionStorage.removeItem(SESSION); } catch {}
+  clearGlobe(); me = null; refresh(); showGate(true);
+}
+async function startGuest() {
+  mode = 'guest';
+  try {
+    const who = JSON.parse(sessionStorage.getItem(SESSION)), record = who && accounts().users[who.id];
+    if (record) { const list = await unlock(record, who.raw); if (mode === 'guest') enter(who, list); return; }
+  } catch (err) { console.warn(err); }
+  if (mode === 'guest') showGate(true);
+}
+let fresh = '';  // the nickname and password for which a new globe was offered
+function gateNote(text) { $('gatenote').textContent = text || ''; $('gatenote').hidden = !text; $('go').textContent = 'Войти или создать глобус'; fresh = ''; locate(); kick(); }
+async function signIn() {
+  const name = $('nick').value.trim().replace(/\s+/g, ' '), pass = $('pass').value;
+  if (name.length < 2) { gateNote('В нике нужно хотя бы два символа.'); return $('nick').focus(); }
+  if (pass.length < 6) { gateNote('В пароле нужно хотя бы 6 символов.'); return $('pass').focus(); }
+  if (!(window.crypto && crypto.subtle)) return gateNote('Этот браузер не умеет шифровать данные. Открой ссылку в другом.');
+  $('go').disabled = true;
+  try {
+    await saving;
+    const keys = await derive(name, pass), record = accounts().users[keys.id];
+    if (mode !== 'guest') return;
+    if (record) return enter({ ...keys, name: record.name }, await unlock(record, keys.raw));
+    // nothing under this pair: ask before creating, it may be a typo
+    if (fresh !== keys.id) {
+      const taken = Object.values(accounts().users).some(u => u.name.toLowerCase() === name.toLowerCase());
+      gateNote(taken ? 'Пароль не подходит к глобусу с этим ником. Проверь его или создай отдельный глобус с тем же ником.' : 'На этом устройстве такого глобуса ещё нет. Проверь ник и пароль или создай новый.');
+      fresh = keys.id; $('go').textContent = 'Создать новый глобус';
+      return;
+    }
+    const old = oldGuests(), k = '@' + name.toLowerCase(), had = Object.hasOwn(old.users, k) ? old.users[k] : null;
+    enter({ ...keys, name }, had && Array.isArray(had.places) ? had.places.filter(valid) : []);
+    await saveGuest();
+    if (had && accounts().users[keys.id]) { delete old.users[k]; try { localStorage.setItem(OLD, JSON.stringify(old)); } catch {} }
+  } catch (err) { console.warn(err); gateNote('Не получилось войти. Попробуй ещё раз.'); }
+  finally { $('go').disabled = false; }
+}
+function startOwner() {
+  if (mode === 'owner') return;
+  mode = 'owner'; me = null;
+  clearGlobe(); $('who').hidden = true; showGate(false); refresh();
+  dbP.then(db => {
+    if (!db) {
+      const mine = readLocal();
+      places = [...mine, ...places.filter(p => !mine.some(m => m.id === p.id))];
+      ready = true; refresh(); arrive(); kick();
+      return;
+    }
+    const slow = setTimeout(() => { if (!ready) { $('empty').textContent = 'Пока не получается загрузить места. Проверь связь.'; } }, 10000);
+    db.collection('places').onSnapshot(snap => {
+      const docs = snap.docs.map(d => ({ ...d.data(), id: d.id })).filter(valid);
+      docs.forEach(d => pending.delete(d.id));
+      places = [...docs.filter(d => !gone.has(d.id)), ...pending.values()];
+      const first = !ready;
+      if (!snap.metadata.fromCache || docs.length) { ready = true; clearTimeout(slow); }
+      refresh();
+      if (first && ready) arrive();
+      kick();
+    }, () => { clearTimeout(slow); ready = true; refresh(); toast('Не удалось загрузить места'); });
+  });
+}
+
+// writes to one document go one after another
+function queue(id, job) { const next = (writes.get(id) || Promise.resolve()).then(job, job); writes.set(id, next); return next; }
+function persist(p) {
+  if (mode !== 'owner') return saveGuest();
+  queue(p.id, async () => {
+    const db = await dbP;
+    if (!db) return saveLocal();
+    const { id, ...body } = p;
+    try { await db.collection('places').doc(id).set(body); }
+    catch (err) {
+      pending.delete(id); places = places.filter(x => x.id !== id); refresh();
+      toast(err && err.code === 'invalid_argument' ? 'Добавлять места может только автор глобуса' : 'Не удалось сохранить. Попробуй ещё раз');
+    }
+  });
+}
+function erase(p) {
+  if (mode !== 'owner') return saveGuest();
+  queue(p.id, async () => {
+    const db = await dbP;
+    if (!db) return saveLocal();
+    try { await db.collection('places').doc(p.id).delete(); }
+    catch { places.push(p); refresh(); toast('Не удалось удалить'); }
+  });
+}
+
+function km(a, b) {
+  const h = Math.sin((b.lat - a.lat) * D2R / 2) ** 2 + Math.cos(a.lat * D2R) * Math.cos(b.lat * D2R) * Math.sin((b.lon - a.lon) * D2R / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function add(found) {
+  $('city').value = ''; $('country').value = ''; note(); hideSuggest(); picked = null; autoCountry = false;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const same = places.find(p => p.cc === found.cc && km(p, found) < 8);
+  if (same) { select(same.id); flyTo(same, regionZ()); toast('Уже на глобусе: ' + same.city); return; }
+  const p = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    city: found.city, country: countryName(found.cc), cc: found.cc,
+    lat: Math.round(found.lat * 1e4) / 1e4, lon: Math.round(found.lon * 1e4) / 1e4, at: Date.now()
+  };
+  if (!reduced) born.set(p.id, performance.now() + 500);
+  pending.set(p.id, p); places.push(p); if (!showCities()) setLayers('all'); sel = p.id;
+  persist(p); setOpen(false); refresh(); $('list').scrollTop = 0; flyTo(p, regionZ());
+  toast('Отмечено: ' + p.city, 'Отменить', () => remove(p, true));
+}
+function remove(p, quiet) {
+  pending.delete(p.id); born.delete(p.id); gone.add(p.id);
+  places = places.filter(x => x.id !== p.id);
+  if (sel === p.id) sel = null;
+  erase(p); refresh();
+  if (!quiet) toast('Удалено: ' + p.city, 'Вернуть', () => { gone.delete(p.id); pending.set(p.id, p); places.push(p); persist(p); refresh(); });
+}
+
+/* ---------- list, stats, messages ---------- */
+const plural = new Intl.PluralRules('ru');
+function refresh() {
+  places.sort((a, b) => (b.at || 0) - (a.at || 0));
+  repaint();  // first, because the list shows the colours
+  const list = $('list'), keep = list.scrollTop;
+  list.textContent = '';
+  for (const p of places) {
+    const li = el('li', p.id === sel ? 'sel' : ''); li.dataset.id = p.id;
+    const go = el('button', 'go'); go.type = 'button';
+    const text = el('span'); text.append(el('span', 'name', p.city), el('span', 'sub', countryName(p.cc) || p.country || 'Отмечено вручную'));
+    const badge = el('span', 'flag', flag(p.cc)); badge.style.borderColor = `color-mix(in srgb, ${colourOf(p.cc)} 72%, white)`;  // the country's colour on the globe
+    go.append(badge, text);
+    go.onclick = () => { setOpen(false); visit(p); };
+    const del = el('button', 'del', '✕'); del.type = 'button'; del.setAttribute('aria-label', 'Удалить: ' + p.city);
+    del.onclick = () => remove(p);
+    li.append(go, del); list.append(li);
+  }
+  list.scrollTop = keep;
+  const n = places.length, m = new Set(places.map(p => p.cc).filter(Boolean)).size;
+  const form = { one: 'город', few: 'города', many: 'городов' }[plural.select(n)] || 'города';
+  $('stats').textContent = n ? `${n} ${form} · ${m} из 195 стран` : 'Впиши первый город';
+  $('empty').hidden = n > 0;
+  if (!n) $('empty').textContent = ready ? 'Пока пусто. Впиши город сверху, и он появится на глобусе.' : 'Загружаю твои места…';
+  $('toggle').hidden = n < 2;
+  if (!$('sheet').classList.contains('open')) locate();
+  kick();
+}
+function select(id) {
+  if (id && !showCities()) setLayers('all');
+  sel = id;
+  for (const li of $('list').children) li.classList.toggle('sel', li.dataset.id === id);
+  const row = [...$('list').children].find(li => li.dataset.id === id);
+  if (row) $('list').scrollTop = row.offsetTop - $('list').offsetTop;
+  kick();
+}
+
+let toastTimer = 0;
+function toast(text, action, run, stay) {
+  const t = $('toast'), b = t.querySelector('button');
+  t.querySelector('span').textContent = text;
+  b.hidden = !action; b.textContent = action || '';
+  b.onclick = () => { t.hidden = true; run(); };
+  t.style.bottom = (W >= 760 ? 74 : $('sheet').offsetHeight + 70) + 'px';
+  t.style.left = W >= 760 ? cx + 'px' : '50%';
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  if (!stay) toastTimer = setTimeout(() => t.hidden = true, 4500);
+}
+function note(text, action, run) {
+  const n = $('note');
+  n.hidden = !text; n.textContent = text || '';
+  if (text && action) { const b = el('button', 'link', action); b.type = 'button'; b.onclick = run; n.append(el('br'), b); }
+}
+
+/* ---------- finding a city ---------- */
+// A country can be found under every name Intl knows (ru, en, de, uk) and under the aliases above.
+const COUNTRIES = (() => {
+  const by = new Map();
+  for (const [k, cc] of byName) { if (!by.has(cc)) by.set(cc, new Set()); by.get(cc).add(fold(k)); }
+  return [...by].map(([cc, ks]) => ({ cc, name: countryName(cc), ks: [...ks] }))
+    .filter(c => c.name && c.name !== c.cc)
+    .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+})();
+
+// Edit distance (insert, delete, replace, swap of neighbours) between a and the first bLen letters of b. Only small limits are
+// asked for, so just a narrow band is worked out; the result is max + 1 as soon as it must exceed max.
+const ED = [new Int32Array(66), new Int32Array(66), new Int32Array(66)];
+function editDist(a, b, max, bLen = b.length) {
+  const n = a.length, m = bLen, INF = max + 1;
+  if (Math.abs(n - m) > max || n > 64 || m > 64) return INF;
+  let p2 = ED[0], p1 = ED[1], cur = ED[2];
+  for (let j = 0; j <= m; j++) p1[j] = j <= max ? j : INF;
+  for (let i = 1; i <= n; i++) {
+    const lo = i - max > 1 ? i - max : 1, hi = i + max < m ? i + max : m;
+    cur[lo - 1] = lo === 1 ? (i < INF ? i : INF) : INF;
+    if (hi < m) cur[hi + 1] = INF;
+    let low = lo === 1 ? cur[0] : INF;
+    const ac = a.charCodeAt(i - 1);
+    for (let j = lo; j <= hi; j++) {
+      const bc = b.charCodeAt(j - 1);
+      let v = p1[j - 1] + (ac === bc ? 0 : 1);
+      const up = p1[j] + 1; if (up < v) v = up;
+      const left = cur[j - 1] + 1; if (left < v) v = left;
+      if (i > 1 && j > 1 && ac === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === bc) { const t = p2[j - 2] + 1; if (t < v) v = t; }
+      if (v > INF) v = INF;
+      cur[j] = v;
+      if (v < low) low = v;
+    }
+    if (low > max) return INF;
+    const t = p2; p2 = p1; p1 = cur; cur = t;
+  }
+  return p1[m] > max ? INF : p1[m];
+}
+// How many typos a query of this length may have.
+const tolerance = q => q.length < 4 ? 0 : q.length < 8 ? 1 : 2;
+// A typo may sit in a whole word or in the part that has been typed so far.
+const typo = (q, k, tol) => Math.min(editDist(q, k, tol), q.length < k.length ? editDist(q, k, tol, q.length) : tol + 1);
+
+// The same sounds in the other alphabet, so "Kostroma" finds Кострома and "Чаоян" finds Chaoyang. Input and output are folded.
+const LAT2CYR = [['shch', 'щ'], ['sch', 'ш'], ['sh', 'ш'], ['ch', 'ч'], ['zh', 'ж'], ['kh', 'х'], ['ts', 'ц'], ['yu', 'ю'], ['ya', 'я'], ['yo', 'е'],
+  ['ye', 'е'], ['ph', 'ф'], ['th', 'т'], ['ck', 'к'], ['gh', 'г'], ['qu', 'кв'], ['ee', 'и'], ['oo', 'у'], ['ce', 'се'], ['ci', 'си'], ['cy', 'си'],
+  ['a', 'а'], ['b', 'б'], ['c', 'к'], ['d', 'д'], ['e', 'е'], ['f', 'ф'], ['g', 'г'], ['h', 'х'], ['i', 'и'], ['j', 'дж'], ['k', 'к'], ['l', 'л'],
+  ['m', 'м'], ['n', 'н'], ['o', 'о'], ['p', 'п'], ['q', 'к'], ['r', 'р'], ['s', 'с'], ['t', 'т'], ['u', 'у'], ['v', 'в'], ['w', 'в'], ['x', 'кс'],
+  ['y', 'и'], ['z', 'з']];
+const CYR2LAT = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'zh', з: 'z', и: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r',
+  с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', э: 'e', ю: 'yu', я: 'ya' };
+function swapScript(q) {
+  if (/^[a-z0-9]+$/.test(q)) {
+    let out = '';
+    for (let i = 0; i < q.length;) {
+      const hit = LAT2CYR.find(([l]) => q.startsWith(l, i));
+      if (hit) { out += hit[1]; i += hit[0].length; } else { out += q[i]; i++; }
+    }
+    return fold(out);
+  }
+  if (/^[а-я0-9]+$/.test(q)) return fold([...q].map(ch => CYR2LAT[ch] ?? ch).join(''));
+  return '';
+}
+
+/* The cities that can be found: the curated list first, then the world list from cities.json (largest first) once it has loaded. */
+let POOL = CITIES;
+const BY_CC = new Map();
+// A flat index of every name, for speed. KEYS[n] is a folded name, OWNER[n] its city, LATER[n] is 1 for a later word of a name,
+// BITS[n] its letters, FIRST maps a first letter to the names that start with it. The names of one city sit next to each other.
+let KEYS = [], OWNER = [], LATER = new Uint8Array(0), BITS = new Int32Array(0), FIRST = new Map();
+function indexPool() {
+  BY_CC.clear(); FIRST = new Map(); KEYS = []; OWNER = [];
+  const later = [], bits = [];
+  for (const c of POOL) {
+    let a = BY_CC.get(c.cc); if (!a) BY_CC.set(c.cc, a = []); a.push(c);
+    for (const [k, w, m] of c.fk) {
+      let f = FIRST.get(k[0]); if (!f) FIRST.set(k[0], f = []);
+      f.push(KEYS.length); KEYS.push(k); OWNER.push(c); later.push(w ? 1 : 0); bits.push(m);
+    }
+  }
+  LATER = Uint8Array.from(later); BITS = Int32Array.from(bits);
+}
+indexPool();
+// thousands of people; a curated place that the world list does not know counts as well known
+const weight = c => c.pop || 300;
+// "Nkanu, Enugu State" -> Nkanu, "Медеа (Алжир)" -> Медеа, "Kharkiv Urban Hromada" -> Kharkiv; the other spelling after a slash stays searchable
+function tidy(name) {
+  const [first, ...rest] = String(name).split(/\s*\/\s*/);
+  const clean = s => s.replace(/\s*\([^)]*\)/g, '').split(/\s*,\s*/)[0]
+    .replace(/\s+(?:city\s+tehsil|tehsil|taluka|(?:urban\s+|rural\s+)?hromada|metropolitan\s+area|municipal\s+council)$/i, '').trim();
+  return { shown: clean(first) || String(name).trim(), more: rest.map(clean).filter(Boolean) };
+}
+function joinTowns(rows) {
+  const have = new Map();
+  for (const c of CITIES) { if (!have.has(c.cc)) have.set(c.cc, []); have.get(c.cc).push(c); }
+  const extra = [], seen = new Map();
+  for (const [name, cc, lat, lon, pop] of rows) {
+    if (!/[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(name)) continue;
+    const { shown, more } = tidy(name);
+    const k = fold(shown);
+    if (!k) continue;
+    let twin = null;
+    for (const c of have.get(cc) || []) {
+      if (Math.abs(c.lat - lat) > 1 || Math.abs(c.lon - lon) > 2) continue;
+      const d = km(c, { lat, lon });
+      if (d < 1.5 || (d < 70 && c.fk.some(([x, w]) => !w && x === k)) || (d < 30 && c.fk.some(([x, w]) => !w && x.length > 4 && editDist(k, x, 1) <= 1))) { twin = c; break; }
+    }
+    if (twin) { twin.pop = Math.max(twin.pop || 0, pop); continue; }
+    const id = cc + '|' + k, same = seen.get(id) || [];   // the world list names a few places twice
+    if (same.some(t => Math.abs(t.lat - lat) < .25 && Math.abs(t.lon - lon) < .35)) continue;
+    const town = { i: CITIES.length + extra.length, ru: shown, cc, lat, lon, pop, fk: keysOf([shown, ...more]), mk: 0 };
+    extra.push(town); same.push(town); seen.set(id, same);
+  }
+  POOL = CITIES.concat(extra);
+  indexPool();
+}
+
+// Scores, best first: 0 the whole name, 1 the start of a name, 2 a later word of a name, 3 the start of a later word,
+// 10 and up: a typo (10 + typos in the whole name, 15 + typos in the part typed so far), 20 and up: the same in the other alphabet.
+let TOKEN = 0;   // marks the cities that matched in the current search
+// The best matches, best score first and in list order within a score, so no big sort is needed.
+function ranked(q, cc, limit, base, tol) {
+  const by = [], tok = ++TOKEN;
+  let n = 0, exact = false, cur = null, best = 99;
+  const keep = () => { if (cur && best < 99 && (!cc || cur.cc === cc)) { (by[best] || (by[best] = [])).push(cur); cur.mk = tok; n++; if (best === 0) exact = true; } };
+  const list = FIRST.get(q[0]);
+  if (list) for (let t = 0; t < list.length; t++) {
+    const idx = list[t], c = OWNER[idx], k = KEYS[idx];
+    if (c !== cur) { keep(); cur = c; best = 99; }
+    const s = k === q ? (LATER[idx] ? 2 : 0) : k.startsWith(q) ? (LATER[idx] ? 3 : 1) : 99;
+    if (s < best) best = s;
+  }
+  keep();
+  if (tol && n < limit && !exact) {   // an exact match needs no typo rescue
+    const qm = letterBits(q);
+    cur = null; best = 99;
+    const keepTypo = () => { if (cur && best < 99) (by[best] || (by[best] = [])).push(cur); };
+    for (let idx = 0; idx < KEYS.length; idx++) {
+      const c = OWNER[idx];
+      if (c !== cur) { keepTypo(); cur = c; best = 99; }
+      if (LATER[idx] || c.mk === tok || (cc && c.cc !== cc)) continue;
+      let x = qm & ~BITS[idx];   // letters of the query that the name does not have: each typo adds at most one
+      for (let t = tol; t > 0 && x; t--) x &= x - 1;
+      if (x) continue;
+      const k = KEYS[idx], whole = editDist(q, k, tol);
+      if (whole <= tol) { if (10 + whole < best) best = 10 + whole; }
+      else if (q.length >= 5 && q.length < k.length) {   // a typo in the part typed so far
+        const part = editDist(q, k, tol, q.length);
+        if (part <= tol && 15 + part < best) best = 15 + part;
+      }
+    }
+    keepTypo();
+  }
+  const out = [];
+  for (let s = 0; s < by.length && out.length < limit; s++) if (by[s]) for (const c of by[s]) { if (out.length >= limit) break; out.push({ c, s: s + base }); }
+  return out;
+}
+function findCities(text, cc, limit) {
+  const q = fold(text);
+  if (!q) return [];
+  const hit = ranked(q, cc, limit, 0, tolerance(norm(text)));
+  if (hit.length < limit && !hit.some(h => h.s === 0)) {   // nothing right in this alphabet: try the same sounds in the other one
+    const alt = swapScript(q);
+    if (alt && alt !== q && alt.length >= 3) {
+      const have = new Set(hit.map(h => h.c));
+      for (const h of ranked(alt, cc, limit, 20, tolerance(alt))) if (!have.has(h.c) && hit.length < limit) hit.push(h);
+    }
+  }
+  return hit;
+}
+function findCountries(text, limit) {
+  const q = fold(text);
+  if (!q) return [];
+  const tol = tolerance(norm(text)), hit = [];
+  for (const c of COUNTRIES) {
+    let s = 99;
+    for (const k of c.ks) {
+      if (k === q) { s = 0; break; }
+      if (k.startsWith(q)) s = Math.min(s, 1);
+    }
+    if (s < 99) hit.push([s, c]);
+  }
+  if (!hit.length && tol) {   // typos only when nothing starts with what was typed
+    for (const c of COUNTRIES) {
+      let s = 99;
+      for (const k of c.ks) { const d = typo(q, k, tol); if (d <= tol) s = Math.min(s, 10 + d); }
+      if (s < 99) hit.push([s, c]);
+    }
+  }
+  hit.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name, 'ru'));
+  return hit.slice(0, limit).map(h => ({ c: h[1], s: h[0] }));
+}
+// The country meant by what was typed, or null. A close match counts only when it is the only one.
+function looseCountry(text) {
+  const exact = resolveCountry(text);
+  if (exact) return exact;
+  const [a, b] = findCountries(text, 2);
+  if (!a) return null;
+  if (a.s <= 1 && (!b || b.s > 1)) return a.c.cc;
+  if (a.s >= 10 && (!b || b.s > a.s)) return a.c.cc;
+  return null;
+}
+
+async function askClaude(city, country) {
+  const miss = message => { note(message); return null; };
+  const none = 'Не нашёл «' + city.slice(0, 40) + '»' + (country ? ' в стране «' + country.slice(0, 40) + '»' : '') +
+    '. Проверь написание или попробуй по-английски. Совсем маленького города в моём списке может не быть.';
+  const sample = await Promise.race([sampleP, new Promise(r => setTimeout(() => r(null), 4000))]);
+  if (!sample) return miss(none);
+  try {
+    const a = await sample.json(
+      'Ты геокодер для карты путешествий. Пользователь вписал место (любой язык, возможны опечатки).\n' +
+      'Город: ' + JSON.stringify(city) + '\nСтрана: ' + JSON.stringify(country || 'не указана') + '\n' +
+      'Ответь только JSON без пояснений. Если место найдено (город, деревня, курорт или остров): ' +
+      '{"found":true,"city":"название по-русски","cc":"код страны ISO 3166-1 alpha-2","lat":широта числом,"lon":долгота числом}\n' +
+      'Если в этой стране такого места нет или координаты тебе неизвестны: ' +
+      '{"found":false,"hint":"одна короткая фраза по-русски: что не так и как исправить"}');
+    if (a && a.found && /^[A-Za-z]{2}$/.test(a.cc) && valid({ city: String(a.city || ''), lat: Number(a.lat), lon: Number(a.lon) }) && a.city)
+      return { city: String(a.city).slice(0, 60), cc: a.cc.toUpperCase(), lat: Number(a.lat), lon: Number(a.lon) };
+    return miss(a && a.hint ? String(a.hint).slice(0, 160) : none);
+  } catch (err) {
+    return miss(err && err.code === 'rate_limited' ? 'Слишком много запросов подряд. Подожди минуту.' : none);
+  }
+}
+
+// "Россия, Владимирская область" -> Россия. A country the page does not know is not an error: the city can still be found.
+function countryFrom(text) {
+  const t = String(text || '').trim();
+  if (!t) return { cc: null, unknown: false };
+  const parts = [t, ...t.split(/[,;/(]|\s-\s/).map(s => s.replace(/\)/g, '').trim()).filter(Boolean)];
+  for (const p of parts) { const cc = looseCountry(p); if (cc) return { cc, unknown: false }; }
+  return { cc: null, unknown: true };
+}
+const exactCities = (text, cc) => {
+  const q = fold(text), out = [], list = q && FIRST.get(q[0]);
+  if (list) for (const idx of list) {
+    const c = OWNER[idx];
+    if (KEYS[idx] === q && !LATER[idx] && (!cc || c.cc === cc) && out[out.length - 1] !== c) out.push(c);
+  }
+  return out;
+};
+// The best city of each country, most populous first.
+function uniqueByCountry(list) {
+  const best = new Map();
+  for (const c of list) { const b = best.get(c.cc); if (!b || weight(c) > weight(b)) best.set(c.cc, c); }
+  return [...best.values()].sort((a, b) => weight(b) - weight(a));
+}
+// One city out of several with the same name: the only country, or one that is far more populous than the others.
+function pickOne(list) {
+  const all = uniqueByCountry(list);
+  if (!all.length) return null;
+  return all.length === 1 || weight(all[0]) >= 8 * weight(all[1]) ? all[0] : null;
+}
+// What to do with the typed text: take one city, or offer a few to choose from.
+function resolveCity(text, cc) {
+  const q = fold(text);
+  const all = findCities(text, null, 8);
+  const hits = cc ? findCities(text, cc, 6) : all;
+  const exact = hits.filter(h => h.s === 0).map(h => h.c);
+  if (exact.length) {
+    const one = pickOne(exact);
+    if (one) return { take: one, list: [] };
+    return { take: null, list: uniqueByCountry(exact).slice(0, 6), same: true };
+  }
+  const land = cc ? null : looseCountry(text);   // "Мальдивы" is a country, not a typo of some small town
+  if (land && !hits.some(h => h.s <= 3)) return { take: null, list: [], land };
+  const [a, b] = hits;
+  if (a && q.length >= 4 && a.s < 15) {
+    const clear = !b || (a.s >= 10 && a.s < b.s) || (a.s === b.s && weight(a.c) >= 8 * weight(b.c));
+    if (clear) return { take: a.c, list: [] };
+  }
+  if (hits.length) return { take: null, list: hits.map(h => h.c) };
+  return { take: null, list: [], other: cc ? all.map(h => h.c) : [] };
+}
+const popular = cc => (BY_CC.get(cc) || []).slice(0, 6);
+
+/* ---------- suggestions ---------- */
+let options = [], cursor = -1, keepList = false, picked = null, autoCountry = false, busy = false;
+function hideSuggest() {
+  $('suggest').hidden = true; keepList = false; options = []; cursor = -1;
+  $('city').setAttribute('aria-expanded', 'false'); $('country').setAttribute('aria-expanded', 'false');
+}
+// items: [{ icon, name, sub, run }]. keep = the list stays when the fields lose focus (it answers the button).
+function renderSuggest(items, who, keep) {
+  hideSuggest();
+  if (!items.length) return;
+  options = items; keepList = !!keep;
+  const ul = $('suggest'); ul.textContent = '';
+  for (const o of items) {
+    const li = el('li'), b = el('button'); b.type = 'button'; b.setAttribute('role', 'option');
+    b.append(el('span', '', o.icon), el('span', '', o.name), el('small', '', o.sub || ''));
+    b.onpointerdown = ev => ev.preventDefault();
+    b.onclick = () => o.run(false);
+    li.append(b); ul.append(li);
+  }
+  ul.hidden = false; $(who).setAttribute('aria-expanded', 'true');
+}
+const cityRows = (list, run) => list.map(c => ({ icon: flag(c.cc), name: c.ru, sub: countryName(c.cc), run: viaKey => run(c, viaKey) }));
+const place = c => ({ city: c.ru, cc: c.cc, lat: c.lat, lon: c.lon });
+// the country in the second field, but only one that the person typed or picked
+const typedCc = () => autoCountry ? null : countryFrom($('country').value).cc;
+
+function suggestCities() {
+  const text = $('city').value.trim(), cc = typedCc();
+  let list = [];
+  if (!text) list = cc ? popular(cc) : [];
+  else if (fold(text).length >= 2) {
+    list = findCities(text, cc, 6).map(h => h.c);
+    const land = resolveCountry(text);
+    if (land && !cc && !exactCities(text).length) list = popular(land);   // "Мальдивы": the country, so its cities
+  }
+  renderSuggest(cityRows(list, fillCity), 'city');
+}
+function suggestCountries() {
+  const text = $('country').value.trim(), items = [];
+  if (!text) {
+    const q = $('city').value.trim();
+    if (q.length >= 2) for (const h of findCities(q, null, 10)) {
+      if (!items.some(i => i.cc === h.c.cc)) items.push({ cc: h.c.cc, icon: flag(h.c.cc), name: countryName(h.c.cc), sub: h.c.ru, run: viaKey => pickCountry(h.c.cc, viaKey) });
+    }
+  } else if (fold(text).length >= 2) {
+    for (const h of findCountries(text, 6)) items.push({ cc: h.c.cc, icon: flag(h.c.cc), name: h.c.name, sub: '', run: viaKey => pickCountry(h.c.cc, viaKey) });
+  }
+  renderSuggest(items.slice(0, 6), 'country');
+}
+// a city picked from the list fills both fields, so the person sees what will be marked
+function fillCity(c, viaKey) {
+  $('city').value = c.ru; $('country').value = countryName(c.cc);
+  picked = { c, city: $('city').value, country: $('country').value }; autoCountry = false;
+  hideSuggest(); note();
+  if (!viaKey && document.activeElement && document.activeElement.blur) document.activeElement.blur();   // the keyboard folds away; with keys the focus stays
+}
+function pickCountry(cc, viaKey) {
+  $('country').value = countryName(cc); autoCountry = false; picked = null; note();
+  const text = $('city').value.trim();
+  if (!text) { hideSuggest(); $('city').focus(); return; }
+  const hits = findCities(text, cc, 2);   // the city typed so far gets its proper spelling when it is in this country
+  if (hits.length && (hits[0].s === 0 || hits.length === 1)) {
+    const c = hits[0].c;
+    $('city').value = c.ru; picked = { c, city: c.ru, country: $('country').value };
+  }
+  hideSuggest();
+  if (!viaKey && document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+// the country fills itself in when what is typed is exactly one known city, and empties again when the text moves on
+function syncCountry() {
+  const ctry = $('country');
+  if (ctry.value.trim() && !autoCountry) return;
+  const text = $('city').value.trim();
+  const one = text ? pickOne(exactCities(text)) : null;
+  if (one) { ctry.value = countryName(one.cc); autoCountry = true; }
+  else if (autoCountry) { ctry.value = ''; autoCountry = false; }
+}
+
+$('city').addEventListener('input', () => { picked = null; note(); syncCountry(); suggestCities(); });
+$('country').addEventListener('input', () => { picked = null; autoCountry = false; note(); suggestCountries(); });
+$('city').addEventListener('focus', () => { if (!picked) suggestCities(); });
+$('country').addEventListener('focus', () => { if (!picked) suggestCountries(); });
+const settle = () => setTimeout(() => {
+  const a = document.activeElement;
+  if (!keepList && a !== $('city') && a !== $('country')) hideSuggest();
+}, 200);
+$('city').addEventListener('blur', settle);
+$('country').addEventListener('blur', settle);
+function onKey(e) {
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && options.length) {
+    e.preventDefault();
+    cursor = (cursor + (e.key === 'ArrowDown' ? 1 : options.length - 1) + options.length) % options.length;
+    [...$('suggest').querySelectorAll('button')].forEach((b, i) => b.classList.toggle('on', i === cursor));
+  } else if (e.key === 'Escape') hideSuggest();
+  else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (cursor >= 0 && options[cursor]) options[cursor].run(true);
+    else $('form').requestSubmit();
+  }
+}
+$('city').addEventListener('keydown', onKey);
+$('country').addEventListener('keydown', onKey);
+
+/* ---------- the button ---------- */
+const choose = c => { add(place(c)); };   // a list that answers the button adds the city right away
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy || !mode) return;
+  const city = $('city').value.trim(), country = $('country').value.trim();
+  hideSuggest(); note();
+  if (!city) { note('Впиши название города.'); $('city').focus(); return; }
+  if (picked && picked.city === $('city').value && picked.country === $('country').value) return add(place(picked.c));
+  const { cc } = countryFrom(country);
+  const r = resolveCity(city, cc);
+  if (r.take) return add(place(r.take));
+  if (r.list.length) {
+    note(r.same ? 'Такой город есть в нескольких странах. Какой именно?' : 'Уточни, какой город:');
+    return renderSuggest(cityRows(r.list, choose), 'city', true);
+  }
+  if (r.other && r.other.length) {
+    note('В стране «' + country.slice(0, 40) + '» не нашёл «' + city.slice(0, 40) + '». Может, это один из этих?');
+    return renderSuggest(cityRows(r.other, choose), 'city', true);
+  }
+  if (r.land && !country) {
+    note('«' + city.slice(0, 40) + '» — это страна. Выбери в ней город:');
+    return renderSuggest(cityRows(popular(r.land), choose), 'city', true);
+  }
+  busy = true; $('add').disabled = true; $('add').textContent = 'Ищу…';
+  const mine = session;
+  try { const found = await askClaude(city, country); if (found && mine === session) add(found); }
+  finally { busy = false; $('add').disabled = false; $('add').textContent = 'Отметить на глобусе'; }
+});
+
+/* ---------- sheet, buttons, layout ---------- */
+function setOpen(open) {
+  $('sheet').classList.toggle('open', open);
+  $('grab').setAttribute('aria-expanded', String(open));
+  $('toggle').textContent = open ? 'Свернуть' : 'Показать все';
+}
+let grabY = null, swiped = false;
+$('grab').addEventListener('pointerdown', e => { grabY = e.clientY; swiped = false; });
+$('grab').addEventListener('pointerup', e => {
+  if (grabY != null && Math.abs(e.clientY - grabY) > 24) { setOpen(e.clientY < grabY); swiped = true; }
+  grabY = null;
+});
+$('grab').addEventListener('click', () => { if (!swiped) setOpen(!$('sheet').classList.contains('open')); swiped = false; });
+$('list').addEventListener('transitionend', () => { if (!$('sheet').classList.contains('open')) { locate(); kick(); } });
+$('reset').onclick = () => { select(null); setOpen(false); flyTo({ lat: 25, lon: centre().lon }, 1); };
+for (const b of $('layers').children) b.onclick = () => setLayers(b.dataset.show);
+setLayers(layers);
+$('closer').onclick = () => step(2.5);
+$('farther').onclick = () => step(.4);
+$('north').onclick = () => flyTo(centre(), view.zoom);
+$('info').onclick = () => { const p = places.find(p => p.id === sel); if (p) flyTo(p, Math.max(view.zoom, streetZ())); };
+
+function locate() {
+  const form = $('form').getBoundingClientRect(), sheet = $('sheet');
+  if (W >= 760) {
+    sheet.style.top = (form.bottom + 12) + 'px';
+    cx = (400 + W) / 2; cy = H / 2;
+    R = Math.max(90, Math.min(W - 400, H) * .42);
+  } else if (!$('gate').hidden) {
+    const top = $('gate').getBoundingClientRect().bottom, bottom = H - 16;
+    cx = W / 2; cy = (top + bottom) / 2;
+    R = Math.max(70, Math.min(W * .45, (bottom - top) * .46));
+  } else {
+    sheet.style.top = '';
+    if (!sheet.classList.contains('open')) peek = sheet.offsetHeight;
+    const top = form.bottom, bottom = H - peek - 60;
+    cx = W / 2; cy = (top + bottom) / 2;
+    R = Math.max(70, Math.min(W * .45, (bottom - top) * .46));
+  }
+  $('info').style.left = cx + 'px';
+  $('layers').style.left = cx + 'px';
+  $('layers').style.bottom = (W >= 760 ? 20 : peek + 16) + 'px';
+  $('info').style.bottom = (W >= 760 ? 74 : peek + 70) + 'px';
+}
+function drawStars() {
+  const s = stars.getContext('2d');
+  s.setTransform(dpr, 0, 0, dpr, 0, 0); s.clearRect(0, 0, W, H);
+  let seed = 11;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  s.fillStyle = '#fff';
+  for (let i = 0; i < W * H / 2400; i++) {
+    s.globalAlpha = .12 + rnd() * .55;
+    s.beginPath(); s.arc(rnd() * W, rnd() * H, rnd() < .05 ? 1.2 : .35 + rnd() * .45, 0, 7); s.fill();
+  }
+}
+function size() {
+  W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+  for (const c of [stars, glc, vc, pc]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  drawStars(); locate(); render();
+}
+addEventListener('resize', () => {
+  // the on-screen keyboard shrinks the window; the globe should stay put while typing
+  if (document.activeElement && document.activeElement.tagName === 'INPUT' && innerWidth === W) return;
+  size(); kick();
+});
+glc.addEventListener('webglcontextlost', e => e.preventDefault());
+glc.addEventListener('webglcontextrestored', () => { initGL(); kick(); });
+
+lookAt(34, 20);
+paint();
+paintMask();
+initGL();
+size();
+kick();
+setTimeout(() => { spin = false; }, 40000);
+if (window.d3 && window.topojson) loadWorld();
+else toast('Карта не загрузилась. Обнови страницу');
+
+$('enter').addEventListener('submit', e => {
+  e.preventDefault();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  signIn();
+});
+for (const id of ['nick', 'pass']) $(id).addEventListener('input', () => { if (!$('gatenote').hidden) gateNote(); });
+$('nick').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('pass').value) { e.preventDefault(); $('pass').focus(); } });
+$('who').onclick = signOut;
+// the author never sees the entry screen; if the answer comes late, the page switches over
+Promise.race([ownerP, new Promise(r => setTimeout(() => r(false), 2500))]).then(own => { if (own) startOwner(); else if (!mode) startGuest(); });
+ownerP.then(own => { if (own) startOwner(); });
+</script>
+</body>
+</html>

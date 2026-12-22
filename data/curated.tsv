@@ -1,0 +1,1471 @@
+Москва|Moscow|RU|55.75|37.62
+Санкт-Петербург|Saint Petersburg|RU|59.94|30.31|Питер,СПб,St Petersburg
+Новосибирск|Novosibirsk|RU|55.03|82.92
+Екатеринбург|Yekaterinburg|RU|56.84|60.61
+Казань|Kazan|RU|55.79|49.11
+Нижний Новгород|Nizhny Novgorod|RU|56.33|44.00
+Сочи|Sochi|RU|43.60|39.73
+Калининград|Kaliningrad|RU|54.71|20.51
+Краснодар|Krasnodar|RU|45.04|38.98
+Самара|Samara|RU|53.20|50.15
+Ростов-на-Дону|Rostov-on-Don|RU|47.24|39.71
+Уфа|Ufa|RU|54.73|55.97
+Омск|Omsk|RU|54.99|73.37
+Челябинск|Chelyabinsk|RU|55.16|61.40
+Красноярск|Krasnoyarsk|RU|56.01|92.87
+Воронеж|Voronezh|RU|51.66|39.20
+Пермь|Perm|RU|58.01|56.25
+Волгоград|Volgograd|RU|48.71|44.51
+Владивосток|Vladivostok|RU|43.12|131.89
+Иркутск|Irkutsk|RU|52.29|104.30
+Мурманск|Murmansk|RU|68.97|33.07
+Тюмень|Tyumen|RU|57.15|65.53
+Ярославль|Yaroslavl|RU|57.63|39.87
+Хабаровск|Khabarovsk|RU|48.48|135.08
+Киев|Kyiv|UA|50.45|30.52|Київ,Kiev
+Львов|Lviv|UA|49.84|24.03|Львів
+Одесса|Odesa|UA|46.48|30.73|Одеса,Odessa
+Харьков|Kharkiv|UA|49.99|36.23|Харків
+Днепр|Dnipro|UA|48.46|35.05|Дніпро
+Минск|Minsk|BY|53.90|27.57
+Брест|Brest|BY|52.10|23.69
+Гродно|Grodno|BY|53.68|23.83
+Гомель|Gomel|BY|52.43|30.98
+Алматы|Almaty|KZ|43.24|76.89|Алма-Ата
+Астана|Astana|KZ|51.17|71.45|Нур-Султан,Nur-Sultan,Нурсултан
+Ташкент|Tashkent|UZ|41.31|69.28
+Самарканд|Samarkand|UZ|39.65|66.96
+Бухара|Bukhara|UZ|39.77|64.42
+Бишкек|Bishkek|KG|42.87|74.59
+Душанбе|Dushanbe|TJ|38.56|68.79
+Ашхабад|Ashgabat|TM|37.96|58.33
+Тбилиси|Tbilisi|GE|41.72|44.79
+Батуми|Batumi|GE|41.65|41.64
+Ереван|Yerevan|AM|40.18|44.51
+Баку|Baku|AZ|40.41|49.87
+Кишинёв|Chisinau|MD|47.01|28.86
+Рига|Riga|LV|56.95|24.11
+Таллин|Tallinn|EE|59.44|24.75|Таллинн
+Вильнюс|Vilnius|LT|54.69|25.28
+Берлин|Berlin|DE|52.52|13.41
+Мюнхен|Munich|DE|48.14|11.58|München
+Гамбург|Hamburg|DE|53.55|9.99
+Кёльн|Cologne|DE|50.94|6.96|Köln
+Франкфурт-на-Майне|Frankfurt|DE|50.11|8.68|Франкфурт,Frankfurt am Main
+Штутгарт|Stuttgart|DE|48.78|9.18
+Дюссельдорф|Düsseldorf|DE|51.23|6.77
+Дрезден|Dresden|DE|51.05|13.74
+Лейпциг|Leipzig|DE|51.34|12.37
+Нюрнберг|Nuremberg|DE|49.45|11.08|Nürnberg
+Ганновер|Hannover|DE|52.37|9.73
+Бремен|Bremen|DE|53.08|8.80
+Гейдельберг|Heidelberg|DE|49.40|8.69|Хайдельберг
+Вена|Vienna|AT|48.21|16.37|Wien
+Зальцбург|Salzburg|AT|47.81|13.04
+Инсбрук|Innsbruck|AT|47.27|11.39
+Цюрих|Zurich|CH|47.38|8.54
+Женева|Geneva|CH|46.20|6.14|Genf
+Берн|Bern|CH|46.95|7.45
+Париж|Paris|FR|48.86|2.35
+Ницца|Nice|FR|43.70|7.27
+Лион|Lyon|FR|45.76|4.84
+Марсель|Marseille|FR|43.30|5.37
+Страсбург|Strasbourg|FR|48.57|7.75
+Бордо|Bordeaux|FR|44.84|-0.58
+Лондон|London|GB|51.51|-0.13
+Эдинбург|Edinburgh|GB|55.95|-3.19
+Манчестер|Manchester|GB|53.48|-2.24
+Ливерпуль|Liverpool|GB|53.41|-2.98
+Дублин|Dublin|IE|53.35|-6.26
+Амстердам|Amsterdam|NL|52.37|4.90
+Роттердам|Rotterdam|NL|51.92|4.48
+Брюссель|Brussels|BE|50.85|4.35|Bruxelles
+Брюгге|Bruges|BE|51.21|3.22
+Антверпен|Antwerp|BE|51.22|4.40
+Люксембург|Luxembourg|LU|49.61|6.13
+Мадрид|Madrid|ES|40.42|-3.70
+Барселона|Barcelona|ES|41.39|2.17
+Валенсия|Valencia|ES|39.47|-0.38
+Севилья|Seville|ES|37.39|-5.98
+Малага|Málaga|ES|36.72|-4.42
+Пальма-де-Майорка|Palma de Mallorca|ES|39.57|2.65|Пальма,Palma,Мальорка,Майорка,Mallorca,Majorca
+Тенерифе|Tenerife|ES|28.47|-16.25|Канары,Канарские острова,Canary Islands
+Лиссабон|Lisbon|PT|38.72|-9.14|Lissabon
+Порту|Porto|PT|41.15|-8.61
+Рим|Rome|IT|41.90|12.50|Rom,Roma
+Милан|Milan|IT|45.46|9.19
+Венеция|Venice|IT|45.44|12.32
+Флоренция|Florence|IT|43.77|11.26
+Неаполь|Naples|IT|40.85|14.27
+Турин|Turin|IT|45.07|7.69
+Болонья|Bologna|IT|44.49|11.34
+Верона|Verona|IT|45.44|10.99
+Палермо|Palermo|IT|38.12|13.36
+Осло|Oslo|NO|59.91|10.75
+Берген|Bergen|NO|60.39|5.32
+Стокгольм|Stockholm|SE|59.33|18.07
+Гётеборг|Gothenburg|SE|57.71|11.97
+Копенгаген|Copenhagen|DK|55.68|12.57
+Хельсинки|Helsinki|FI|60.17|24.94
+Рейкьявик|Reykjavik|IS|64.15|-21.94
+Прага|Prague|CZ|50.08|14.44|Praha,Prag
+Брно|Brno|CZ|49.20|16.61
+Карловы Вары|Karlovy Vary|CZ|50.23|12.87
+Варшава|Warsaw|PL|52.23|21.01|Warszawa,Warschau
+Краков|Kraków|PL|50.06|19.94
+Гданьск|Gdańsk|PL|54.35|18.65
+Вроцлав|Wrocław|PL|51.11|17.04
+Будапешт|Budapest|HU|47.50|19.04
+Братислава|Bratislava|SK|48.15|17.11
+Любляна|Ljubljana|SI|46.06|14.51
+Загреб|Zagreb|HR|45.81|15.98
+Дубровник|Dubrovnik|HR|42.65|18.09
+Сплит|Split|HR|43.51|16.44
+Белград|Belgrade|RS|44.79|20.45
+Сараево|Sarajevo|BA|43.86|18.41
+Будва|Budva|ME|42.29|18.84
+Подгорица|Podgorica|ME|42.44|19.26
+Тирана|Tirana|AL|41.33|19.82
+Скопье|Skopje|MK|42.00|21.43
+София|Sofia|BG|42.70|23.32
+Варна|Varna|BG|43.21|27.91
+Бухарест|Bucharest|RO|44.43|26.10
+Афины|Athens|GR|37.98|23.73
+Салоники|Thessaloniki|GR|40.64|22.94
+Санторини|Santorini|GR|36.42|25.43
+Ираклион|Heraklion|GR|35.34|25.13
+Родос|Rhodes|GR|36.44|28.22
+Лимасол|Limassol|CY|34.68|33.04
+Ларнака|Larnaca|CY|34.92|33.63
+Пафос|Paphos|CY|34.78|32.42
+Валлетта|Valletta|MT|35.90|14.51
+Стамбул|Istanbul|TR|41.01|28.98
+Анкара|Ankara|TR|39.93|32.86
+Анталья|Antalya|TR|36.89|30.71|Анталия
+Аланья|Alanya|TR|36.54|32.00
+Измир|Izmir|TR|38.42|27.14
+Бодрум|Bodrum|TR|37.03|27.43
+Дубай|Dubai|AE|25.20|55.27
+Абу-Даби|Abu Dhabi|AE|24.47|54.37
+Доха|Doha|QA|25.29|51.53
+Эр-Рияд|Riyadh|SA|24.71|46.68
+Тель-Авив|Tel Aviv|IL|32.09|34.78
+Эйлат|Eilat|IL|29.56|34.95
+Амман|Amman|JO|31.95|35.93
+Бейрут|Beirut|LB|33.89|35.50
+Тегеран|Tehran|IR|35.69|51.39
+Маскат|Muscat|OM|23.59|58.41
+Каир|Cairo|EG|30.04|31.24
+Хургада|Hurghada|EG|27.26|33.81
+Шарм-эш-Шейх|Sharm El Sheikh|EG|27.92|34.33|Шарм-эль-Шейх
+Луксор|Luxor|EG|25.69|32.64
+Марракеш|Marrakesh|MA|31.63|-7.99|Marrakech
+Касабланка|Casablanca|MA|33.57|-7.59
+Тунис|Tunis|TN|36.81|10.18
+Алжир|Algiers|DZ|36.75|3.06
+Кейптаун|Cape Town|ZA|-33.92|18.42
+Йоханнесбург|Johannesburg|ZA|-26.20|28.05
+Найроби|Nairobi|KE|-1.29|36.82
+Занзибар|Zanzibar|TZ|-6.17|39.20
+Аддис-Абеба|Addis Ababa|ET|9.03|38.74
+Дакар|Dakar|SN|14.72|-17.47
+Порт-Луи|Port Louis|MU|-20.16|57.50
+Бангкок|Bangkok|TH|13.76|100.50
+Пхукет|Phuket|TH|7.88|98.39
+Паттайя|Pattaya|TH|12.93|100.88
+Чиангмай|Chiang Mai|TH|18.79|98.98
+Самуи|Koh Samui|TH|9.51|100.06
+Бали|Bali|ID|-8.65|115.22|Денпасар,Denpasar
+Джакарта|Jakarta|ID|-6.21|106.85
+Сингапур|Singapore|SG|1.35|103.82
+Куала-Лумпур|Kuala Lumpur|MY|3.14|101.69
+Ханой|Hanoi|VN|21.03|105.85
+Хошимин|Ho Chi Minh City|VN|10.82|106.63|Сайгон,Saigon
+Нячанг|Nha Trang|VN|12.24|109.19
+Дананг|Da Nang|VN|16.05|108.20
+Пномпень|Phnom Penh|KH|11.56|104.92
+Сиемреап|Siem Reap|KH|13.36|103.86
+Манила|Manila|PH|14.60|120.98
+Гонконг|Hong Kong|HK|22.32|114.17
+Пекин|Beijing|CN|39.90|116.41
+Шанхай|Shanghai|CN|31.23|121.47
+Гуанчжоу|Guangzhou|CN|23.13|113.26
+Шэньчжэнь|Shenzhen|CN|22.54|114.06
+Санья|Sanya|CN|18.25|109.51
+Токио|Tokyo|JP|35.68|139.69
+Киото|Kyoto|JP|35.01|135.77
+Осака|Osaka|JP|34.69|135.50
+Сеул|Seoul|KR|37.57|126.98
+Пусан|Busan|KR|35.18|129.08
+Тайбэй|Taipei|TW|25.03|121.57
+Улан-Батор|Ulaanbaatar|MN|47.89|106.91
+Дели|Delhi|IN|28.61|77.21|Нью-Дели,New Delhi
+Мумбаи|Mumbai|IN|19.08|72.88
+Гоа|Goa|IN|15.50|73.83
+Агра|Agra|IN|27.18|78.01
+Катманду|Kathmandu|NP|27.72|85.32
+Коломбо|Colombo|LK|6.93|79.86
+Мале|Malé|MV|4.18|73.51
+Нью-Йорк|New York|US|40.71|-74.01
+Лос-Анджелес|Los Angeles|US|34.05|-118.24
+Сан-Франциско|San Francisco|US|37.77|-122.42
+Чикаго|Chicago|US|41.88|-87.63
+Майами|Miami|US|25.76|-80.19
+Лас-Вегас|Las Vegas|US|36.17|-115.14
+Вашингтон|Washington|US|38.91|-77.04
+Бостон|Boston|US|42.36|-71.06
+Сиэтл|Seattle|US|47.61|-122.33
+Орландо|Orlando|US|28.54|-81.38
+Гонолулу|Honolulu|US|21.31|-157.86
+Торонто|Toronto|CA|43.65|-79.38
+Монреаль|Montreal|CA|45.50|-73.57
+Ванкувер|Vancouver|CA|49.28|-123.12
+Мехико|Mexico City|MX|19.43|-99.13
+Канкун|Cancún|MX|21.16|-86.85
+Гавана|Havana|CU|23.11|-82.37
+Варадеро|Varadero|CU|23.15|-81.25
+Пунта-Кана|Punta Cana|DO|18.58|-68.41
+Богота|Bogotá|CO|4.71|-74.07
+Лима|Lima|PE|-12.05|-77.04
+Куско|Cusco|PE|-13.53|-71.97
+Рио-де-Жанейро|Rio de Janeiro|BR|-22.91|-43.17|Рио
+Сан-Паулу|São Paulo|BR|-23.55|-46.63
+Буэнос-Айрес|Buenos Aires|AR|-34.60|-58.38
+Сантьяго|Santiago|CL|-33.45|-70.67
+Сидней|Sydney|AU|-33.87|151.21
+Мельбурн|Melbourne|AU|-37.81|144.96
+Окленд|Auckland|NZ|-36.85|174.76
+# Россия
+Тула|Tula|RU|54.19|37.62
+Рязань|Ryazan|RU|54.63|39.74
+Калуга|Kaluga|RU|54.51|36.26
+Владимир|Vladimir|RU|56.13|40.41
+Суздаль|Suzdal|RU|56.42|40.45
+Иваново|Ivanovo|RU|57.00|40.97
+Кострома|Kostroma|RU|57.77|40.93
+Тверь|Tver|RU|56.86|35.90
+Смоленск|Smolensk|RU|54.78|32.05
+Брянск|Bryansk|RU|53.24|34.36
+Курск|Kursk|RU|51.73|36.19
+Орёл|Oryol|RU|52.97|36.06|Орел,Orel
+Липецк|Lipetsk|RU|52.61|39.60
+Белгород|Belgorod|RU|50.60|36.59
+Тамбов|Tambov|RU|52.72|41.45
+Пенза|Penza|RU|53.20|45.00
+Саратов|Saratov|RU|51.53|46.03
+Ульяновск|Ulyanovsk|RU|54.31|48.40
+Саранск|Saransk|RU|54.19|45.18
+Чебоксары|Cheboksary|RU|56.14|47.25
+Йошкар-Ола|Yoshkar-Ola|RU|56.63|47.89
+Ижевск|Izhevsk|RU|56.85|53.20
+Киров|Kirov|RU|58.60|49.66
+Вологда|Vologda|RU|59.22|39.89
+Архангельск|Arkhangelsk|RU|64.54|40.54
+Великий Новгород|Veliky Novgorod|RU|58.52|31.28|Новгород,Novgorod
+Псков|Pskov|RU|57.82|28.33
+Петрозаводск|Petrozavodsk|RU|61.79|34.35|Карелия,Karelia
+Сыктывкар|Syktyvkar|RU|61.67|50.81
+Череповец|Cherepovets|RU|59.13|37.91
+Великий Устюг|Veliky Ustyug|RU|60.76|46.31
+Ростов Великий|Rostov Veliky|RU|57.19|39.42
+Сергиев Посад|Sergiev Posad|RU|56.31|38.13
+Переславль-Залесский|Pereslavl-Zalessky|RU|56.74|38.85
+Плёс|Plyos|RU|57.46|41.51|Плес,Ples
+Мышкин|Myshkin|RU|57.79|38.45
+Углич|Uglich|RU|57.53|38.33
+Рыбинск|Rybinsk|RU|58.05|38.84
+Коломна|Kolomna|RU|55.08|38.78
+Звенигород|Zvenigorod|RU|55.73|36.86
+Подольск|Podolsk|RU|55.43|37.55
+Химки|Khimki|RU|55.90|37.43
+Балашиха|Balashikha|RU|55.80|37.96
+Мытищи|Mytishchi|RU|55.91|37.73
+Королёв|Korolyov|RU|55.92|37.82|Королев
+Люберцы|Lyubertsy|RU|55.68|37.89
+Красногорск|Krasnogorsk|RU|55.82|37.33
+Одинцово|Odintsovo|RU|55.68|37.28
+Зеленоград|Zelenograd|RU|55.99|37.21
+Дубна|Dubna|RU|56.73|37.17
+Обнинск|Obninsk|RU|55.10|36.61
+Серпухов|Serpukhov|RU|54.92|37.41
+Орехово-Зуево|Orekhovo-Zuyevo|RU|55.81|38.98
+Муром|Murom|RU|55.58|42.05
+Гусь-Хрустальный|Gus-Khrustalny|RU|55.62|40.65
+Валдай|Valday|RU|57.98|33.25
+Выборг|Vyborg|RU|60.71|28.75
+Сортавала|Sortavala|RU|61.70|30.70
+Кижи|Kizhi|RU|62.07|35.24
+Светлогорск|Svetlogorsk|RU|54.94|20.15
+Зеленоградск|Zelenogradsk|RU|54.96|20.48
+Новороссийск|Novorossiysk|RU|44.72|37.77
+Анапа|Anapa|RU|44.89|37.32
+Геленджик|Gelendzhik|RU|44.56|38.08
+Ейск|Yeysk|RU|46.71|38.27|Eysk
+Туапсе|Tuapse|RU|44.10|39.07
+Адлер|Adler|RU|43.43|39.92
+Красная Поляна|Krasnaya Polyana|RU|43.68|40.21
+Роза Хутор|Rosa Khutor|RU|43.64|40.31
+Ставрополь|Stavropol|RU|45.04|41.97
+Пятигорск|Pyatigorsk|RU|44.04|43.06
+Кисловодск|Kislovodsk|RU|43.91|42.72
+Ессентуки|Yessentuki|RU|44.04|42.86
+Минеральные Воды|Mineralnye Vody|RU|44.21|43.14
+Нальчик|Nalchik|RU|43.49|43.61
+Домбай|Dombay|RU|43.29|41.62
+Эльбрус|Elbrus|RU|43.26|42.50|Терскол,Terskol
+Владикавказ|Vladikavkaz|RU|43.02|44.68
+Грозный|Grozny|RU|43.32|45.69
+Махачкала|Makhachkala|RU|42.98|47.50|Дагестан,Dagestan
+Дербент|Derbent|RU|42.06|48.29
+Элиста|Elista|RU|46.31|44.27
+Астрахань|Astrakhan|RU|46.35|48.04
+Таганрог|Taganrog|RU|47.21|38.94
+Новочеркасск|Novocherkassk|RU|47.42|40.09
+Шахты|Shakhty|RU|47.71|40.21
+Старый Оскол|Stary Oskol|RU|51.30|37.84
+Сургут|Surgut|RU|61.25|73.40
+Нижневартовск|Nizhnevartovsk|RU|60.94|76.56
+Ханты-Мансийск|Khanty-Mansiysk|RU|61.00|69.00
+Салехард|Salekhard|RU|66.53|66.60
+Новый Уренгой|Novy Urengoy|RU|66.08|76.63
+Норильск|Norilsk|RU|69.35|88.20
+Якутск|Yakutsk|RU|62.03|129.73
+Магадан|Magadan|RU|59.56|150.80
+Петропавловск-Камчатский|Petropavlovsk-Kamchatsky|RU|53.04|158.65|Камчатка
+Южно-Сахалинск|Yuzhno-Sakhalinsk|RU|46.96|142.74|Сахалин
+Благовещенск|Blagoveshchensk|RU|50.28|127.53
+Чита|Chita|RU|52.03|113.50
+Улан-Удэ|Ulan-Ude|RU|51.83|107.60
+Барнаул|Barnaul|RU|53.35|83.76
+Бийск|Biysk|RU|52.54|85.21
+Горно-Алтайск|Gorno-Altaysk|RU|51.96|85.96|Алтай,Altai
+Кемерово|Kemerovo|RU|55.35|86.09
+Новокузнецк|Novokuznetsk|RU|53.76|87.12
+Томск|Tomsk|RU|56.50|84.97
+Абакан|Abakan|RU|53.72|91.43
+Кызыл|Kyzyl|RU|51.72|94.44
+Братск|Bratsk|RU|56.15|101.63
+Листвянка|Listvyanka|RU|51.87|104.83|Байкал,Baikal
+Ольхон|Olkhon|RU|53.15|107.35|Байкал,Baikal
+Оренбург|Orenburg|RU|51.77|55.10
+Курган|Kurgan|RU|55.44|65.34
+Магнитогорск|Magnitogorsk|RU|53.41|58.98
+Нижний Тагил|Nizhny Tagil|RU|57.91|59.97
+Тобольск|Tobolsk|RU|58.20|68.25
+Златоуст|Zlatoust|RU|55.17|59.67
+Стерлитамак|Sterlitamak|RU|53.63|55.95
+Набережные Челны|Naberezhnye Chelny|RU|55.74|52.41
+Нижнекамск|Nizhnekamsk|RU|55.64|51.82
+Тольятти|Tolyatti|RU|53.52|49.42|Togliatti
+Сызрань|Syzran|RU|53.16|48.47
+Балаково|Balakovo|RU|52.03|47.80
+Энгельс|Engels|RU|51.48|46.12
+Волжский|Volzhsky|RU|48.79|44.78
+Свияжск|Sviyazhsk|RU|55.77|48.66
+Елабуга|Yelabuga|RU|55.76|52.06
+Шерегеш|Sheregesh|RU|52.95|87.96
+# Украина
+Запорожье|Zaporizhzhia|UA|47.84|35.14|Запоріжжя,Zaporozhye
+Николаев|Mykolaiv|UA|46.97|32.00|Миколаїв,Nikolaev
+Херсон|Kherson|UA|46.64|32.62
+Мариуполь|Mariupol|UA|47.10|37.54|Маріуполь
+Донецк|Donetsk|UA|48.00|37.80|Донецьк
+Луганск|Luhansk|UA|48.57|39.31|Луганськ,Lugansk
+Винница|Vinnytsia|UA|49.23|28.47|Вінниця,Vinnitsa
+Чернигов|Chernihiv|UA|51.50|31.29|Чернігів,Chernigov
+Сумы|Sumy|UA|50.91|34.80|Суми
+Полтава|Poltava|UA|49.59|34.55
+Черкассы|Cherkasy|UA|49.44|32.06|Черкаси
+Житомир|Zhytomyr|UA|50.25|28.66|Zhitomir
+Ровно|Rivne|UA|50.62|26.25|Рівне,Rovno
+Луцк|Lutsk|UA|50.75|25.32|Луцьк
+Тернополь|Ternopil|UA|49.55|25.59|Тернопіль
+Ивано-Франковск|Ivano-Frankivsk|UA|48.92|24.71|Івано-Франківськ
+Ужгород|Uzhhorod|UA|48.62|22.30|Uzhgorod
+Черновцы|Chernivtsi|UA|48.29|25.94|Чернівці
+Хмельницкий|Khmelnytskyi|UA|49.42|26.99|Хмельницький
+Кропивницкий|Kropyvnytskyi|UA|48.51|32.26|Кировоград,Кропивницький
+Кременчуг|Kremenchuk|UA|49.07|33.42|Кременчук
+Белая Церковь|Bila Tserkva|UA|49.80|30.12|Біла Церква
+Мелитополь|Melitopol|UA|46.84|35.37
+Бердянск|Berdiansk|UA|46.76|36.80
+Каменец-Подольский|Kamianets-Podilskyi|UA|48.68|26.58
+Мукачево|Mukachevo|UA|48.44|22.72
+Буковель|Bukovel|UA|48.36|24.41
+Севастополь|Sevastopol|UA|44.62|33.52
+Симферополь|Simferopol|UA|44.95|34.10
+Ялта|Yalta|UA|44.50|34.17
+Керчь|Kerch|UA|45.36|36.47
+Феодосия|Feodosia|UA|45.03|35.38
+Евпатория|Yevpatoria|UA|45.20|33.36|Eupatoria
+Алушта|Alushta|UA|44.68|34.41
+Судак|Sudak|UA|44.85|34.97
+# Беларусь
+Витебск|Vitebsk|BY|55.19|30.20
+Могилёв|Mogilev|BY|53.90|30.33|Могилев,Mahilyow
+Бобруйск|Bobruisk|BY|53.14|29.22
+Барановичи|Baranovichi|BY|53.13|26.02
+Пинск|Pinsk|BY|52.11|26.10
+Орша|Orsha|BY|54.51|30.42
+Мозырь|Mozyr|BY|52.05|29.27
+Полоцк|Polotsk|BY|55.49|28.77
+Лида|Lida|BY|53.89|25.30
+Мир|Mir|BY|53.45|26.47
+Несвиж|Nesvizh|BY|53.22|26.69
+Борисов|Borisov|BY|54.23|28.51
+Молодечно|Molodechno|BY|54.31|26.85
+Солигорск|Soligorsk|BY|52.79|27.54
+# Казахстан
+Шымкент|Shymkent|KZ|42.32|69.59|Чимкент
+Караганда|Karaganda|KZ|49.80|73.10|Qaraghandy
+Актобе|Aktobe|KZ|50.28|57.21
+Тараз|Taraz|KZ|42.90|71.37
+Павлодар|Pavlodar|KZ|52.28|76.97
+Усть-Каменогорск|Ust-Kamenogorsk|KZ|49.95|82.61|Оскемен
+Семей|Semey|KZ|50.43|80.26|Семипалатинск
+Атырау|Atyrau|KZ|47.11|51.92
+Костанай|Kostanay|KZ|53.21|63.63
+Кызылорда|Kyzylorda|KZ|44.85|65.51
+Актау|Aktau|KZ|43.65|51.15
+Петропавловск|Petropavl|KZ|54.87|69.15
+Уральск|Oral|KZ|51.23|51.37|Uralsk
+Туркестан|Turkistan|KZ|43.30|68.25
+Кокшетау|Kokshetau|KZ|53.28|69.38
+Талдыкорган|Taldykorgan|KZ|45.02|78.37
+Байконур|Baikonur|KZ|45.96|63.31
+Боровое|Borovoe|KZ|53.08|70.30
+# Центральная Азия
+Хива|Khiva|UZ|41.38|60.36
+Наманган|Namangan|UZ|41.00|71.67
+Андижан|Andijan|UZ|40.78|72.34
+Фергана|Fergana|UZ|40.38|71.78
+Нукус|Nukus|UZ|42.46|59.60
+Термез|Termez|UZ|37.22|67.28
+Коканд|Kokand|UZ|40.53|70.94
+Карши|Karshi|UZ|38.86|65.79
+Навои|Navoi|UZ|40.10|65.37
+Ош|Osh|KG|40.53|72.80
+Каракол|Karakol|KG|42.49|78.39
+Чолпон-Ата|Cholpon-Ata|KG|42.65|77.08
+Джалал-Абад|Jalal-Abad|KG|40.93|72.98
+Нарын|Naryn|KG|41.43|75.99
+Худжанд|Khujand|TJ|40.28|69.62
+Мары|Mary|TM|37.60|61.83
+Туркменабад|Turkmenabat|TM|39.07|63.58
+Туркменбаши|Turkmenbashi|TM|40.02|52.97
+# Кавказ и Молдова
+Кутаиси|Kutaisi|GE|42.25|42.70
+Гори|Gori|GE|41.98|44.11
+Телави|Telavi|GE|41.92|45.47
+Мцхета|Mtskheta|GE|41.84|44.72
+Зугдиди|Zugdidi|GE|42.51|41.87
+Боржоми|Borjomi|GE|41.84|43.40
+Сигнахи|Sighnaghi|GE|41.62|45.92
+Казбеги|Kazbegi|GE|42.66|44.64|Степанцминда,Stepantsminda
+Гудаури|Gudauri|GE|42.48|44.48
+Местиа|Mestia|GE|43.05|42.73
+Сухум|Sukhumi|GE|43.00|41.02|Сухуми
+Поти|Poti|GE|42.15|41.67
+Рустави|Rustavi|GE|41.55|45.02
+Гюмри|Gyumri|AM|40.79|43.85
+Ванадзор|Vanadzor|AM|40.81|44.49
+Джермук|Jermuk|AM|39.84|45.67
+Севан|Sevan|AM|40.55|44.95
+Дилижан|Dilijan|AM|40.74|44.86
+Эчмиадзин|Vagharshapat|AM|40.17|44.30|Echmiadzin
+Гянджа|Ganja|AZ|40.68|46.36
+Шеки|Sheki|AZ|41.19|47.17
+Габала|Gabala|AZ|40.98|47.85
+Сумгаит|Sumqayit|AZ|40.59|49.67|Sumgait
+Нахичевань|Nakhchivan|AZ|39.21|45.41
+Бельцы|Balti|MD|47.76|27.93
+Тирасполь|Tiraspol|MD|46.84|29.63
+Бендеры|Bender|MD|46.83|29.48
+Комрат|Comrat|MD|46.30|28.66
+# Балтия
+Юрмала|Jurmala|LV|56.97|23.77
+Даугавпилс|Daugavpils|LV|55.87|26.52
+Лиепая|Liepaja|LV|56.51|21.01
+Елгава|Jelgava|LV|56.65|23.72
+Сигулда|Sigulda|LV|57.15|24.86
+Цесис|Cesis|LV|57.31|25.28
+Тарту|Tartu|EE|58.38|26.72
+Нарва|Narva|EE|59.38|28.19
+Пярну|Parnu|EE|58.38|24.50
+Кохтла-Ярве|Kohtla-Jarve|EE|59.40|27.28
+Каунас|Kaunas|LT|54.90|23.89
+Клайпеда|Klaipeda|LT|55.71|21.14
+Шяуляй|Siauliai|LT|55.93|23.31
+Паланга|Palanga|LT|55.92|21.07
+Тракай|Trakai|LT|54.65|24.93
+Друскининкай|Druskininkai|LT|54.02|23.97
+# Германия
+Дортмунд|Dortmund|DE|51.51|7.47
+Эссен|Essen|DE|51.46|7.01
+Дуйсбург|Duisburg|DE|51.43|6.76
+Бохум|Bochum|DE|51.48|7.22
+Вупперталь|Wuppertal|DE|51.26|7.15
+Билефельд|Bielefeld|DE|52.02|8.53
+Бонн|Bonn|DE|50.73|7.10
+Мюнстер|Munster|DE|51.96|7.63|Münster
+Карлсруэ|Karlsruhe|DE|49.01|8.40
+Мангейм|Mannheim|DE|49.49|8.47
+Аугсбург|Augsburg|DE|48.37|10.90
+Висбаден|Wiesbaden|DE|50.08|8.24
+Гельзенкирхен|Gelsenkirchen|DE|51.52|7.09
+Мёнхенгладбах|Monchengladbach|DE|51.18|6.44|Менхенгладбах
+Брауншвейг|Braunschweig|DE|52.27|10.52
+Киль|Kiel|DE|54.32|10.14
+Хемниц|Chemnitz|DE|50.83|12.92
+Ахен|Aachen|DE|50.78|6.08|Аахен
+Галле|Halle|DE|51.48|11.97|Halle (Saale)
+Магдебург|Magdeburg|DE|52.12|11.63
+Фрайбург|Freiburg|DE|47.99|7.85
+Крефельд|Krefeld|DE|51.34|6.59
+Любек|Lubeck|DE|53.87|10.69|Lübeck
+Майнц|Mainz|DE|50.00|8.27
+Эрфурт|Erfurt|DE|50.98|11.03
+Росток|Rostock|DE|54.09|12.13
+Кассель|Kassel|DE|51.31|9.48
+Хаген|Hagen|DE|51.36|7.47
+Потсдам|Potsdam|DE|52.40|13.07
+Саарбрюккен|Saarbrucken|DE|49.24|6.99|Saarbrücken
+Ольденбург|Oldenburg|DE|53.14|8.21
+Оснабрюк|Osnabruck|DE|52.28|8.04|Osnabrück
+Регенсбург|Regensburg|DE|49.01|12.10
+Вюрцбург|Wurzburg|DE|49.79|9.95|Würzburg
+Ульм|Ulm|DE|48.40|9.99
+Гёттинген|Gottingen|DE|51.53|9.93|Göttingen,Геттинген
+Констанц|Konstanz|DE|47.66|9.18
+Трир|Trier|DE|49.76|6.64
+Веймар|Weimar|DE|50.98|11.33
+Йена|Jena|DE|50.93|11.59
+Бамберг|Bamberg|DE|49.89|10.89
+Пассау|Passau|DE|48.57|13.43
+Ингольштадт|Ingolstadt|DE|48.76|11.42
+Дармштадт|Darmstadt|DE|49.87|8.65
+Кобленц|Koblenz|DE|50.36|7.59
+Золинген|Solingen|DE|51.17|7.08
+Леверкузен|Leverkusen|DE|51.03|6.98
+Оберхаузен|Oberhausen|DE|51.47|6.85
+Падерборн|Paderborn|DE|51.72|8.75
+Гера|Gera|DE|50.88|12.08
+Котбус|Cottbus|DE|51.76|14.33
+Шверин|Schwerin|DE|53.63|11.40
+Фленсбург|Flensburg|DE|54.78|9.44
+Баден-Баден|Baden-Baden|DE|48.76|8.24
+Гармиш-Партенкирхен|Garmisch-Partenkirchen|DE|47.49|11.10
+Берхтесгаден|Berchtesgaden|DE|47.63|13.00
+Фюссен|Fussen|DE|47.57|10.70|Füssen
+Нойшванштайн|Neuschwanstein|DE|47.56|10.75
+Ротенбург-на-Таубере|Rothenburg ob der Tauber|DE|49.38|10.19|Ротенбург
+Хайльбронн|Heilbronn|DE|49.14|9.22
+Пфорцхайм|Pforzheim|DE|48.89|8.70
+Ройтлинген|Reutlingen|DE|48.49|9.21
+Вольфсбург|Wolfsburg|DE|52.42|10.79
+Хильдесхайм|Hildesheim|DE|52.15|9.95
+Эрланген|Erlangen|DE|49.60|11.00
+Фюрт|Furth|DE|49.48|10.99|Fürth
+Тюбинген|Tubingen|DE|48.52|9.06|Tübingen
+Бремерхафен|Bremerhaven|DE|53.55|8.58
+Гамельн|Hameln|DE|52.10|9.36
+Кайзерслаутерн|Kaiserslautern|DE|49.44|7.77
+Людвигсбург|Ludwigsburg|DE|48.90|9.19
+Гиссен|Giessen|DE|50.58|8.68|Gießen
+Марбург|Marburg|DE|50.81|8.77
+Зиген|Siegen|DE|50.87|8.02
+Рюген|Rugen|DE|54.42|13.40|Rügen
+Зильт|Sylt|DE|54.91|8.31
+# Австрия, Швейцария, Лихтенштейн
+Грац|Graz|AT|47.07|15.44
+Линц|Linz|AT|48.31|14.29
+Клагенфурт|Klagenfurt|AT|46.62|14.31
+Филлах|Villach|AT|46.61|13.85
+Санкт-Пёльтен|St. Polten|AT|48.20|15.63|St Pölten
+Бад-Гастайн|Bad Gastein|AT|47.11|13.13
+Китцбюэль|Kitzbuhel|AT|47.45|12.39|Kitzbühel,Кицбюэль
+Майрхофен|Mayrhofen|AT|47.15|11.86
+Целль-ам-Зее|Zell am See|AT|47.33|12.79
+Ишгль|Ischgl|AT|47.01|10.29
+Хальштатт|Hallstatt|AT|47.56|13.65
+Зёльден|Solden|AT|46.97|11.01|Sölden
+Бад-Ишль|Bad Ischl|AT|47.71|13.62
+Брегенц|Bregenz|AT|47.50|9.75
+Вельс|Wels|AT|48.17|14.03
+Базель|Basel|CH|47.56|7.59
+Лозанна|Lausanne|CH|46.52|6.63
+Люцерн|Lucerne|CH|47.05|8.31|Luzern
+Лугано|Lugano|CH|46.00|8.95
+Санкт-Галлен|St. Gallen|CH|47.42|9.37
+Давос|Davos|CH|46.80|9.84
+Церматт|Zermatt|CH|46.02|7.75
+Интерлакен|Interlaken|CH|46.69|7.86
+Санкт-Мориц|St. Moritz|CH|46.49|9.84
+Монтрё|Montreux|CH|46.43|6.91
+Винтертур|Winterthur|CH|47.50|8.72
+Гриндельвальд|Grindelwald|CH|46.62|8.04
+Цуг|Zug|CH|47.17|8.52
+Шаффхаузен|Schaffhausen|CH|47.70|8.63
+Вадуц|Vaduz|LI|47.14|9.52
+# Польша
+Лодзь|Lodz|PL|51.76|19.46|Łódź
+Познань|Poznan|PL|52.41|16.93|Poznań
+Щецин|Szczecin|PL|53.43|14.55
+Люблин|Lublin|PL|51.25|22.57
+Катовице|Katowice|PL|50.26|19.02
+Белосток|Bialystok|PL|53.13|23.16|Białystok
+Гдыня|Gdynia|PL|54.52|18.53
+Сопот|Sopot|PL|54.44|18.57
+Быдгощ|Bydgoszcz|PL|53.12|18.01
+Торунь|Torun|PL|53.01|18.60|Toruń
+Ченстохова|Czestochowa|PL|50.80|19.12|Częstochowa
+Кельце|Kielce|PL|50.87|20.63
+Жешув|Rzeszow|PL|50.04|21.99|Rzeszów
+Ольштын|Olsztyn|PL|53.78|20.49
+Освенцим|Auschwitz|PL|50.03|19.18|Oswiecim,Ошвенцим
+Закопане|Zakopane|PL|49.30|19.95
+Зелёна-Гура|Zielona Gora|PL|51.94|15.51
+Ополе|Opole|PL|50.67|17.93
+Плоцк|Plock|PL|52.55|19.71
+Свиноуйсьце|Swinoujscie|PL|53.91|14.25
+# Чехия, Словакия, Венгрия
+Острава|Ostrava|CZ|49.83|18.29
+Пльзень|Plzen|CZ|49.75|13.38|Plzeň
+Оломоуц|Olomouc|CZ|49.59|17.25
+Либерец|Liberec|CZ|50.77|15.06
+Ческе-Будейовице|Ceske Budejovice|CZ|48.98|14.47
+Чески-Крумлов|Cesky Krumlov|CZ|48.81|14.32
+Градец-Кралове|Hradec Kralove|CZ|50.21|15.83
+Пардубице|Pardubice|CZ|50.04|15.78
+Марианске-Лазне|Marianske Lazne|CZ|49.96|12.70|Мариенбад,Marienbad
+Теплице|Teplice|CZ|50.64|13.82
+Зноймо|Znojmo|CZ|48.86|16.05
+Кошице|Kosice|SK|48.72|21.26|Košice
+Банска-Бистрица|Banska Bystrica|SK|48.74|19.15
+Жилина|Zilina|SK|49.22|18.74
+Нитра|Nitra|SK|48.31|18.09
+Прешов|Presov|SK|49.00|21.24
+Тренчин|Trencin|SK|48.89|18.04
+Дебрецен|Debrecen|HU|47.53|21.63
+Сегед|Szeged|HU|46.25|20.15
+Мишкольц|Miskolc|HU|48.10|20.78
+Печ|Pecs|HU|46.07|18.23|Pécs
+Дьёр|Gyor|HU|47.68|17.63|Győr
+Хевиз|Heviz|HU|46.79|17.19
+Эгер|Eger|HU|47.90|20.38
+Секешфехервар|Szekesfehervar|HU|47.19|18.41
+Балатон|Balaton|HU|46.83|17.74|Сиофок,Siofok
+# Балканы
+Нови-Сад|Novi Sad|RS|45.27|19.83
+Ниш|Nis|RS|43.32|21.90|Niš
+Крагуевац|Kragujevac|RS|44.01|20.91
+Баня-Лука|Banja Luka|BA|44.77|17.19
+Мостар|Mostar|BA|43.34|17.81
+Тузла|Tuzla|BA|44.54|18.67
+Приштина|Pristina|XK|42.66|21.17
+Охрид|Ohrid|MK|41.12|20.80
+Битола|Bitola|MK|41.03|21.34
+Котор|Kotor|ME|42.42|18.77
+Херцег-Нови|Herceg Novi|ME|42.45|18.54
+Бар|Bar|ME|42.09|19.10
+Улцинь|Ulcinj|ME|41.93|19.21|Ульцинь
+Тиват|Tivat|ME|42.43|18.70
+Цетинье|Cetinje|ME|42.39|18.92
+Свети-Стефан|Sveti Stefan|ME|42.25|18.89
+Игало|Igalo|ME|42.46|18.52
+Петровац|Petrovac|ME|42.21|18.94
+Жабляк|Zabljak|ME|43.15|19.12
+Колашин|Kolasin|ME|42.83|19.52
+Дуррес|Durres|AL|41.32|19.45|Дуррес
+Влёра|Vlore|AL|40.47|19.49
+Саранда|Sarande|AL|39.88|20.01
+Шкодер|Shkoder|AL|42.07|19.51
+Пула|Pula|HR|44.87|13.85
+Риека|Rijeka|HR|45.33|14.44
+Задар|Zadar|HR|44.12|15.23
+Шибеник|Sibenik|HR|43.73|15.89
+Трогир|Trogir|HR|43.52|16.25
+Хвар|Hvar|HR|43.17|16.44
+Макарска|Makarska|HR|43.30|17.02
+Осиек|Osijek|HR|45.55|18.69
+Ровинь|Rovinj|HR|45.08|13.64
+Опатия|Opatija|HR|45.34|14.31
+Плитвицкие озёра|Plitvice Lakes|HR|44.88|15.62|Плитвице,Plitvice
+Марибор|Maribor|SI|46.55|15.65
+Блед|Bled|SI|46.37|14.11
+Порторож|Portoroz|SI|45.51|13.59
+Копер|Koper|SI|45.55|13.73
+Бургас|Burgas|BG|42.50|27.47
+Пловдив|Plovdiv|BG|42.14|24.75
+Банско|Bansko|BG|41.84|23.49
+Несебр|Nessebar|BG|42.66|27.73
+Солнечный берег|Sunny Beach|BG|42.69|27.71
+Золотые пески|Golden Sands|BG|43.28|28.04
+Созополь|Sozopol|BG|42.42|27.70
+Велико-Тырново|Veliko Tarnovo|BG|43.08|25.63
+Русе|Ruse|BG|43.85|25.97
+Стара-Загора|Stara Zagora|BG|42.43|25.64
+Албена|Albena|BG|43.37|28.08
+Констанца|Constanta|RO|44.18|28.65
+Брашов|Brasov|RO|45.65|25.61
+Клуж-Напока|Cluj-Napoca|RO|46.77|23.60
+Тимишоара|Timisoara|RO|45.75|21.23
+Сибиу|Sibiu|RO|45.80|24.15
+Яссы|Iasi|RO|47.16|27.59
+Синая|Sinaia|RO|45.35|25.55
+Мамая|Mamaia|RO|44.25|28.62
+# Греция, Кипр, Мальта
+Патры|Patras|GR|38.25|21.73
+Волос|Volos|GR|39.36|22.94
+Лариса|Larissa|GR|39.64|22.42
+Ханья|Chania|GR|35.51|24.02
+Ретимно|Rethymno|GR|35.37|24.47
+Агиос-Николаос|Agios Nikolaos|GR|35.19|25.72
+Корфу|Corfu|GR|39.62|19.92|Керкира,Kerkyra
+Закинф|Zakynthos|GR|37.79|20.90|Закинтос,Zante
+Кефалония|Kefalonia|GR|38.18|20.49|Аргостолион
+Миконос|Mykonos|GR|37.45|25.33
+Парос|Paros|GR|37.08|25.15
+Наксос|Naxos|GR|37.10|25.38
+Метеоры|Meteora|GR|39.71|21.63|Каламбака,Kalabaka
+Кавала|Kavala|GR|40.94|24.41
+Ситония|Sithonia|GR|40.22|23.68|Никити
+Халкидики|Halkidiki|GR|40.30|23.50|Chalkidiki,Касандра
+Лефкада|Lefkada|GR|38.83|20.71
+Янина|Ioannina|GR|39.67|20.85
+Олимпия|Olympia|GR|37.64|21.63
+Дельфы|Delphi|GR|38.48|22.50
+Нафплион|Nafplio|GR|37.57|22.80
+Кос|Kos|GR|36.89|27.29
+Лесбос|Lesbos|GR|39.11|26.55|Митилини
+Самос|Samos|GR|37.75|26.98
+Крит|Crete|GR|35.24|24.81
+Никосия|Nicosia|CY|35.19|33.38
+Айя-Напа|Ayia Napa|CY|34.99|34.00
+Протарас|Protaras|CY|35.01|34.06
+Фамагуста|Famagusta|CY|35.12|33.94
+Слима|Sliema|MT|35.91|14.50
+Сент-Джулианс|St. Julians|MT|35.92|14.49
+Мдина|Mdina|MT|35.89|14.40
+Гозо|Gozo|MT|36.04|14.24|Виктория
+# Франция, Монако, Андорра
+Тулуза|Toulouse|FR|43.60|1.44
+Нант|Nantes|FR|47.22|-1.55
+Монпелье|Montpellier|FR|43.61|3.88
+Лилль|Lille|FR|50.63|3.06
+Ренн|Rennes|FR|48.11|-1.68
+Реймс|Reims|FR|49.26|4.03
+Гренобль|Grenoble|FR|45.19|5.72
+Дижон|Dijon|FR|47.32|5.04
+Канны|Cannes|FR|43.55|7.02
+Антиб|Antibes|FR|43.58|7.12
+Авиньон|Avignon|FR|43.95|4.81
+Экс-ан-Прованс|Aix-en-Provence|FR|43.53|5.45
+Ним|Nimes|FR|43.84|4.36|Nîmes
+Тулон|Toulon|FR|43.12|5.93
+Сен-Тропе|Saint-Tropez|FR|43.27|6.64
+Ментона|Menton|FR|43.78|7.50
+Руан|Rouen|FR|49.44|1.10
+Орлеан|Orleans|FR|47.90|1.91|Orléans
+Тур|Tours|FR|47.39|0.69
+Анже|Angers|FR|47.47|-0.55
+Ла-Рошель|La Rochelle|FR|46.16|-1.15
+Биарриц|Biarritz|FR|43.48|-1.56
+Лурд|Lourdes|FR|43.10|-0.05
+Шамони|Chamonix|FR|45.92|6.87
+Анси|Annecy|FR|45.90|6.13
+Кольмар|Colmar|FR|48.08|7.36
+Мюлуз|Mulhouse|FR|47.75|7.34
+Перпиньян|Perpignan|FR|42.70|2.90
+Аяччо|Ajaccio|FR|41.92|8.74
+Бастия|Bastia|FR|42.70|9.45
+Довиль|Deauville|FR|49.36|0.07
+Сен-Мало|Saint-Malo|FR|48.65|-2.03
+Мон-Сен-Мишель|Mont-Saint-Michel|FR|48.64|-1.51
+Версаль|Versailles|FR|48.80|2.13
+Фонтенбло|Fontainebleau|FR|48.40|2.70
+Каркассон|Carcassonne|FR|43.21|2.35
+Клермон-Ферран|Clermont-Ferrand|FR|45.78|3.08
+Монако|Monaco|MC|43.74|7.42|Монте-Карло,Monte Carlo
+Андорра-ла-Велья|Andorra la Vella|AD|42.51|1.52|Андорра
+Сан-Марино|San Marino|SM|43.94|12.45
+Ватикан|Vatican City|VA|41.90|12.45|Vatican
+# Италия
+Генуя|Genoa|IT|44.41|8.93|Genova
+Пиза|Pisa|IT|43.72|10.40
+Падуя|Padua|IT|45.41|11.88|Padova
+Бари|Bari|IT|41.12|16.87
+Катания|Catania|IT|37.51|15.08
+Сиракузы|Syracuse|IT|37.08|15.29|Siracusa
+Таормина|Taormina|IT|37.85|15.29
+Кальяри|Cagliari|IT|39.22|9.12
+Римини|Rimini|IT|44.06|12.57
+Сорренто|Sorrento|IT|40.63|14.38
+Амальфи|Amalfi|IT|40.63|14.60
+Позитано|Positano|IT|40.63|14.48
+Капри|Capri|IT|40.55|14.24
+Помпеи|Pompeii|IT|40.75|14.49
+Комо|Como|IT|45.81|9.09
+Бергамо|Bergamo|IT|45.70|9.67
+Бреша|Brescia|IT|45.54|10.22
+Триест|Trieste|IT|45.65|13.78
+Парма|Parma|IT|44.80|10.33
+Модена|Modena|IT|44.65|10.93
+Равенна|Ravenna|IT|44.42|12.20
+Анкона|Ancona|IT|43.62|13.52
+Перуджа|Perugia|IT|43.11|12.39
+Ассизи|Assisi|IT|43.07|12.62
+Сиена|Siena|IT|43.32|11.33
+Лукка|Lucca|IT|43.84|10.50
+Больцано|Bolzano|IT|46.50|11.35
+Тренто|Trento|IT|46.07|11.12
+Кортина-д'Ампеццо|Cortina d'Ampezzo|IT|46.54|12.14|Кортина
+Аоста|Aosta|IT|45.74|7.32
+Лечче|Lecce|IT|40.35|18.17
+Матера|Matera|IT|40.67|16.60
+Чинкве-Терре|Cinque Terre|IT|44.13|9.71
+Сирмионе|Sirmione|IT|45.49|10.61
+Лидо-ди-Езоло|Lido di Jesolo|IT|45.50|12.64|Езоло,Jesolo
+Бибионе|Bibione|IT|45.64|13.03
+Салерно|Salerno|IT|40.68|14.77
+Реджо-ди-Калабрия|Reggio Calabria|IT|38.11|15.65
+Трапани|Trapani|IT|38.02|12.51
+Мессина|Messina|IT|38.19|15.55
+Ольбия|Olbia|IT|40.92|9.50
+Сардиния|Sardinia|IT|40.12|9.01|Sardegna
+Сицилия|Sicily|IT|37.60|14.02|Sicilia
+# Испания
+Бильбао|Bilbao|ES|43.26|-2.93
+Сарагоса|Zaragoza|ES|41.65|-0.88
+Гранада|Granada|ES|37.18|-3.60
+Кордова|Cordoba|ES|37.89|-4.78|Córdoba
+Толедо|Toledo|ES|39.86|-4.02
+Сан-Себастьян|San Sebastian|ES|43.32|-1.98|Donostia
+Аликанте|Alicante|ES|38.35|-0.48
+Торремолинос|Torremolinos|ES|36.62|-4.50
+Марбелья|Marbella|ES|36.51|-4.88
+Бенидорм|Benidorm|ES|38.54|-0.13
+Салоу|Salou|ES|41.08|1.14
+Льорет-де-Мар|Lloret de Mar|ES|41.70|2.84
+Ибица|Ibiza|ES|38.91|1.43
+Менорка|Menorca|ES|39.89|4.26|Маон
+Лас-Пальмас|Las Palmas|ES|28.12|-15.43|Гран-Канария,Gran Canaria,Канары,Канарские острова,Canary Islands
+Фуэртевентура|Fuerteventura|ES|28.50|-13.86
+Лансароте|Lanzarote|ES|28.96|-13.55
+Сантьяго-де-Компостела|Santiago de Compostela|ES|42.88|-8.54
+Вальядолид|Valladolid|ES|41.65|-4.72
+Мурсия|Murcia|ES|37.99|-1.13
+Кадис|Cadiz|ES|36.53|-6.29|Cádiz
+Херес-де-ла-Фронтера|Jerez de la Frontera|ES|36.69|-6.14
+Ронда|Ronda|ES|36.74|-5.17
+Нерха|Nerja|ES|36.75|-3.88
+Таррагона|Tarragona|ES|41.12|1.25
+Жирона|Girona|ES|41.98|2.82
+Сантандер|Santander|ES|43.46|-3.81
+Памплона|Pamplona|ES|42.82|-1.64
+Ла-Корунья|A Coruna|ES|43.37|-8.40|La Coruña
+Виго|Vigo|ES|42.24|-8.72
+Тосса-де-Мар|Tossa de Mar|ES|41.72|2.93
+Кальпе|Calpe|ES|38.64|0.04
+Торревьеха|Torrevieja|ES|37.98|-0.68
+Тенерифе-Лос-Кристианос|Los Cristianos|ES|28.05|-16.72
+# Португалия
+Фару|Faro|PT|37.02|-7.93
+Коимбра|Coimbra|PT|40.21|-8.43
+Брага|Braga|PT|41.55|-8.42
+Албуфейра|Albufeira|PT|37.09|-8.25
+Лагуш|Lagos|PT|37.10|-8.67
+Синтра|Sintra|PT|38.80|-9.38
+Кашкайш|Cascais|PT|38.70|-9.42
+Фуншал|Funchal|PT|32.65|-16.91|Мадейра,Madeira
+Понта-Делгада|Ponta Delgada|PT|37.74|-25.67|Азорские острова,Azores
+Эвора|Evora|PT|38.57|-7.91|Évora
+Назаре|Nazare|PT|39.60|-9.07
+Гимарайнш|Guimaraes|PT|41.44|-8.30
+Обидуш|Obidos|PT|39.36|-9.16
+Сетубал|Setubal|PT|38.52|-8.89
+Портимау|Portimao|PT|37.14|-8.54
+# Великобритания и Ирландия
+Бирмингем|Birmingham|GB|52.49|-1.89
+Глазго|Glasgow|GB|55.86|-4.25
+Кардифф|Cardiff|GB|51.48|-3.18
+Белфаст|Belfast|GB|54.60|-5.93
+Лидс|Leeds|GB|53.80|-1.55
+Шеффилд|Sheffield|GB|53.38|-1.47
+Бристоль|Bristol|GB|51.45|-2.59
+Ньюкасл|Newcastle|GB|54.98|-1.62|Ньюкасл-апон-Тайн
+Ноттингем|Nottingham|GB|52.95|-1.15
+Лестер|Leicester|GB|52.64|-1.13
+Брайтон|Brighton|GB|50.82|-0.14
+Оксфорд|Oxford|GB|51.75|-1.26
+Кембридж|Cambridge|GB|52.21|0.12
+Бат|Bath|GB|51.38|-2.36
+Йорк|York|GB|53.96|-1.08
+Ковентри|Coventry|GB|52.41|-1.51
+Саутгемптон|Southampton|GB|50.90|-1.40
+Плимут|Plymouth|GB|50.37|-4.14
+Эксетер|Exeter|GB|50.72|-3.53
+Абердин|Aberdeen|GB|57.15|-2.09
+Инвернесс|Inverness|GB|57.48|-4.22
+Кентербери|Canterbury|GB|51.28|1.08
+Стратфорд-на-Эйвоне|Stratford-upon-Avon|GB|52.19|-1.71
+Портсмут|Portsmouth|GB|50.82|-1.09
+Борнмут|Bournemouth|GB|50.72|-1.88
+Данди|Dundee|GB|56.46|-2.97
+Суонси|Swansea|GB|51.62|-3.94
+Корк|Cork|IE|51.90|-8.47
+Голуэй|Galway|IE|53.27|-9.05
+Лимерик|Limerick|IE|52.67|-8.63
+Килларни|Killarney|IE|52.06|-9.50
+# Нидерланды, Бельгия
+Гаага|The Hague|NL|52.08|4.31|Den Haag
+Утрехт|Utrecht|NL|52.09|5.12
+Эйндховен|Eindhoven|NL|51.44|5.48
+Гронинген|Groningen|NL|53.22|6.57
+Маастрихт|Maastricht|NL|50.85|5.69
+Харлем|Haarlem|NL|52.38|4.64
+Лейден|Leiden|NL|52.16|4.49
+Делфт|Delft|NL|52.01|4.36
+Тилбург|Tilburg|NL|51.56|5.09
+Неймеген|Nijmegen|NL|51.84|5.85
+Гент|Ghent|BE|51.05|3.72|Gent
+Льеж|Liege|BE|50.63|5.57|Liège
+Шарлеруа|Charleroi|BE|50.41|4.44
+Намюр|Namur|BE|50.47|4.87
+Лёвен|Leuven|BE|50.88|4.70
+Мехелен|Mechelen|BE|51.03|4.48
+Остенде|Ostend|BE|51.23|2.91|Oostende
+Спа|Spa|BE|50.49|5.87
+# Скандинавия, Финляндия, Исландия
+Тромсё|Tromso|NO|69.65|18.96|Tromsø
+Ставангер|Stavanger|NO|58.97|5.73
+Тронхейм|Trondheim|NO|63.43|10.40
+Киркенес|Kirkenes|NO|69.73|30.04
+Ольборг|Aalborg|DK|57.05|9.92
+Орхус|Aarhus|DK|56.16|10.20
+Оденсе|Odense|DK|55.40|10.39
+Мальмё|Malmo|SE|55.60|13.00|Malmö
+Уппсала|Uppsala|SE|59.86|17.64
+Лулео|Lulea|SE|65.58|22.15|Luleå
+Кируна|Kiruna|SE|67.86|20.23
+Умео|Umea|SE|63.83|20.26|Umeå
+Линчёпинг|Linkoping|SE|58.41|15.62
+Тампере|Tampere|FI|61.50|23.76
+Турку|Turku|FI|60.45|22.27
+Оулу|Oulu|FI|65.01|25.47
+Рованиеми|Rovaniemi|FI|66.50|25.73
+Эспоо|Espoo|FI|60.21|24.66
+Акюрейри|Akureyri|IS|65.69|-18.09
+Торсхавн|Torshavn|FO|62.01|-6.77|Tórshavn
+Нуук|Nuuk|GL|64.18|-51.72
+# Турция
+Кемер|Kemer|TR|36.60|30.56
+Белек|Belek|TR|36.86|31.06
+Сиде|Side|TR|36.77|31.39
+Фетхие|Fethiye|TR|36.65|29.12
+Мармарис|Marmaris|TR|36.85|28.27
+Дидим|Didim|TR|37.38|27.27
+Кушадасы|Kusadasi|TR|37.86|27.26|Kuşadası
+Чешме|Cesme|TR|38.32|26.30|Çeşme
+Бурса|Bursa|TR|40.19|29.06
+Трабзон|Trabzon|TR|41.00|39.72
+Каппадокия|Cappadocia|TR|38.64|34.83|Гёреме,Goreme
+Конья|Konya|TR|37.87|32.48
+Газиантеп|Gaziantep|TR|37.07|37.38
+Адана|Adana|TR|37.00|35.32
+Мерсин|Mersin|TR|36.80|34.64
+Диярбакыр|Diyarbakir|TR|37.91|40.24
+Эрзурум|Erzurum|TR|39.90|41.27
+Самсун|Samsun|TR|41.29|36.33
+Эскишехир|Eskisehir|TR|39.77|30.52
+Памуккале|Pamukkale|TR|37.92|29.12
+Кайсери|Kayseri|TR|38.72|35.49
+Эдирне|Edirne|TR|41.68|26.56
+Чанаккале|Canakkale|TR|40.15|26.41|Çanakkale
+Гёчек|Gocek|TR|36.75|28.94
+Каш|Kas|TR|36.20|29.64|Kaş
+Манавгат|Manavgat|TR|36.79|31.44
+# Египет
+Дахаб|Dahab|EG|28.50|34.51
+Марса-Алам|Marsa Alam|EG|25.07|34.89
+Александрия|Alexandria|EG|31.20|29.92
+Асуан|Aswan|EG|24.09|32.90
+Эль-Гуна|El Gouna|EG|27.40|33.68
+Сафага|Safaga|EG|26.75|33.94
+Нувейба|Nuweiba|EG|29.03|34.66
+Таба|Taba|EG|29.49|34.89
+Эль-Аламейн|El Alamein|EG|30.83|28.95
+Порт-Саид|Port Said|EG|31.27|32.30
+Гиза|Giza|EG|30.01|31.21
+# Ближний Восток
+Шарджа|Sharjah|AE|25.35|55.40
+Рас-эль-Хайма|Ras Al Khaimah|AE|25.79|55.94
+Фуджейра|Fujairah|AE|25.12|56.34
+Аджман|Ajman|AE|25.41|55.44
+Эль-Айн|Al Ain|AE|24.21|55.76
+Манама|Manama|BH|26.23|50.59
+Кувейт|Kuwait City|KW|29.38|47.99
+Джидда|Jeddah|SA|21.54|39.17
+Мекка|Mecca|SA|21.39|39.86
+Медина|Medina|SA|24.47|39.61
+Салала|Salalah|OM|17.02|54.09
+Иерусалим|Jerusalem|IL|31.77|35.22
+Хайфа|Haifa|IL|32.79|34.99
+Беэр-Шева|Beersheba|IL|31.25|34.79|Beer Sheva
+Нетания|Netanya|IL|32.33|34.86
+Ашдод|Ashdod|IL|31.80|34.65
+Ашкелон|Ashkelon|IL|31.67|34.57
+Тверия|Tiberias|IL|32.79|35.53
+Назарет|Nazareth|IL|32.70|35.30
+Ришон-ле-Цион|Rishon LeZion|IL|31.97|34.80
+Петах-Тиква|Petah Tikva|IL|32.09|34.89
+Герцлия|Herzliya|IL|32.17|34.84
+Акко|Acre|IL|32.93|35.08|Akko
+Кейсария|Caesarea|IL|32.50|34.89
+Хадера|Hadera|IL|32.43|34.92
+Холон|Holon|IL|32.02|34.77
+Рамат-Ган|Ramat Gan|IL|32.07|34.82
+Мёртвое море|Dead Sea|IL|31.50|35.47|Мертвое море
+Вифлеем|Bethlehem|PS|31.70|35.20
+Акаба|Aqaba|JO|29.53|35.01
+Петра|Petra|JO|30.33|35.48
+Мадаба|Madaba|JO|31.72|35.79
+Джераш|Jerash|JO|32.28|35.89
+Вади-Рам|Wadi Rum|JO|29.57|35.42
+Триполи|Tripoli|LB|34.44|35.83
+Баальбек|Baalbek|LB|34.01|36.21
+Багдад|Baghdad|IQ|33.31|44.37
+Эрбиль|Erbil|IQ|36.19|44.01
+Дамаск|Damascus|SY|33.51|36.29
+Исфахан|Isfahan|IR|32.65|51.67
+Шираз|Shiraz|IR|29.59|52.58
+Тебриз|Tabriz|IR|38.08|46.29
+Мешхед|Mashhad|IR|36.30|59.60
+# Африка
+Хаммамет|Hammamet|TN|36.40|10.62
+Сус|Sousse|TN|35.83|10.64
+Джерба|Djerba|TN|33.88|10.86
+Агадир|Agadir|MA|30.43|-9.60
+Фес|Fes|MA|34.03|-5.00|Fez
+Рабат|Rabat|MA|34.02|-6.84
+Танжер|Tangier|MA|35.77|-5.80
+Эс-Сувейра|Essaouira|MA|31.51|-9.77
+Шефшауэн|Chefchaouen|MA|35.17|-5.27
+Уарзазат|Ouarzazate|MA|30.92|-6.89
+Оран|Oran|DZ|35.70|-0.64
+Триполи|Tripoli|LY|32.89|13.19
+Хартум|Khartoum|SD|15.50|32.56
+Момбаса|Mombasa|KE|-4.04|39.67
+Малинди|Malindi|KE|-3.22|40.12
+Масаи-Мара|Maasai Mara|KE|-1.50|35.14
+Дар-эс-Салам|Dar es Salaam|TZ|-6.79|39.21
+Аруша|Arusha|TZ|-3.37|36.68
+Моши|Moshi|TZ|-3.35|37.34|Килиманджаро,Kilimanjaro
+Серенгети|Serengeti|TZ|-2.33|34.83
+Кампала|Kampala|UG|0.35|32.58
+Кигали|Kigali|RW|-1.95|30.06
+Дурбан|Durban|ZA|-29.86|31.02
+Претория|Pretoria|ZA|-25.75|28.19
+Порт-Элизабет|Port Elizabeth|ZA|-33.96|25.60|Gqeberha
+Виндхук|Windhoek|NA|-22.56|17.08
+Габороне|Gaborone|BW|-24.63|25.91
+Хараре|Harare|ZW|-17.83|31.05
+Виктория-Фолс|Victoria Falls|ZW|-17.93|25.84
+Ливингстон|Livingstone|ZM|-17.84|25.86
+Лусака|Lusaka|ZM|-15.39|28.32
+Мапуту|Maputo|MZ|-25.97|32.57
+Антананариву|Antananarivo|MG|-18.88|47.51
+Виктория|Victoria|SC|-4.62|55.45|Сейшелы,Seychelles,Маэ
+Аккра|Accra|GH|5.60|-0.19
+Лагос|Lagos|NG|6.52|3.38
+Абуджа|Abuja|NG|9.08|7.40
+Абиджан|Abidjan|CI|5.36|-4.01
+Прая|Praia|CV|14.93|-23.51
+Санта-Мария|Santa Maria|CV|16.60|-22.91|Сал,Sal
+Яунде|Yaounde|CM|3.85|11.50
+Луанда|Luanda|AO|-8.84|13.23
+Киншаса|Kinshasa|CD|-4.44|15.27
+# Южная и Юго-Восточная Азия
+Бангалор|Bangalore|IN|12.97|77.59|Бенгалуру,Bengaluru
+Ченнаи|Chennai|IN|13.08|80.27|Мадрас
+Калькутта|Kolkata|IN|22.57|88.36|Колката,Calcutta
+Хайдарабад|Hyderabad|IN|17.39|78.49
+Джайпур|Jaipur|IN|26.91|75.79
+Удайпур|Udaipur|IN|24.59|73.71
+Джодхпур|Jodhpur|IN|26.24|73.02
+Варанаси|Varanasi|IN|25.32|83.00|Бенарес
+Амритсар|Amritsar|IN|31.63|74.87
+Ришикеш|Rishikesh|IN|30.09|78.27
+Харидвар|Haridwar|IN|29.95|78.16
+Дарджилинг|Darjeeling|IN|27.04|88.26
+Кочи|Kochi|IN|9.93|76.27|Кочин,Cochin
+Тривандрам|Thiruvananthapuram|IN|8.52|76.94|Trivandrum
+Пуне|Pune|IN|18.52|73.86
+Ахмедабад|Ahmedabad|IN|23.02|72.57
+Пушкар|Pushkar|IN|26.49|74.55
+Манали|Manali|IN|32.24|77.19
+Шимла|Shimla|IN|31.10|77.17
+Дхарамсала|Dharamsala|IN|32.22|76.32
+Лех|Leh|IN|34.16|77.58
+Пондичерри|Pondicherry|IN|11.94|79.81
+Гокарна|Gokarna|IN|14.55|74.32
+Арамболь|Arambol|IN|15.69|73.70
+Палолем|Palolem|IN|15.01|74.02
+Калангут|Calangute|IN|15.54|73.76
+Анджуна|Anjuna|IN|15.58|73.74
+Мадурай|Madurai|IN|9.93|78.12
+Майсур|Mysore|IN|12.30|76.64
+Хампи|Hampi|IN|15.34|76.46
+Лакхнау|Lucknow|IN|26.85|80.95
+Чандигарх|Chandigarh|IN|30.73|76.78
+Ковалам|Kovalam|IN|8.40|76.98
+Варкала|Varkala|IN|8.73|76.72
+Канди|Kandy|LK|7.29|80.63
+Галле|Galle|LK|6.03|80.22
+Унаватуна|Unawatuna|LK|6.01|80.25
+Хиккадува|Hikkaduwa|LK|6.14|80.10
+Элла|Ella|LK|6.87|81.05
+Негомбо|Negombo|LK|7.21|79.84
+Мирисса|Mirissa|LK|5.95|80.45
+Нувара-Элия|Nuwara Eliya|LK|6.97|80.77
+Покхара|Pokhara|NP|28.21|83.99
+Дакка|Dhaka|BD|23.81|90.41
+Исламабад|Islamabad|PK|33.68|73.05
+Лахор|Lahore|PK|31.55|74.34
+Карачи|Karachi|PK|24.86|67.00
+Кабул|Kabul|AF|34.53|69.17
+# Юго-Восточная и Восточная Азия
+Краби|Krabi|TH|8.09|98.91
+Хуахин|Hua Hin|TH|12.57|99.96
+Ко-Чанг|Koh Chang|TH|12.05|102.35
+Ко-Пханган|Koh Phangan|TH|9.74|100.04|Пханган
+Ко-Тао|Koh Tao|TH|10.10|99.84
+Пхи-Пхи|Phi Phi|TH|7.74|98.77|Ко-Пхи-Пхи
+Аюттхая|Ayutthaya|TH|14.35|100.57
+Чианграй|Chiang Rai|TH|19.91|99.83
+Пай|Pai|TH|19.36|98.44
+Канчанабури|Kanchanaburi|TH|14.02|99.53
+Районг|Rayong|TH|12.68|101.28
+Ко-Липе|Koh Lipe|TH|6.49|99.30
+Ко-Ланта|Koh Lanta|TH|7.62|99.04
+Хатъяй|Hat Yai|TH|7.01|100.47
+Фукуок|Phu Quoc|VN|10.29|103.98
+Хойан|Hoi An|VN|15.88|108.34
+Хюэ|Hue|VN|16.46|107.60
+Далат|Da Lat|VN|11.94|108.44
+Муйне|Mui Ne|VN|10.93|108.29
+Вунгтау|Vung Tau|VN|10.35|107.08
+Хайфон|Hai Phong|VN|20.84|106.69
+Халонг|Ha Long|VN|20.95|107.08
+Сапа|Sa Pa|VN|22.34|103.84
+Кантхо|Can Tho|VN|10.04|105.78
+Камрань|Cam Ranh|VN|11.92|109.14
+Куинён|Quy Nhon|VN|13.78|109.22
+Ниньбинь|Ninh Binh|VN|20.25|105.97
+Сиануквиль|Sihanoukville|KH|10.63|103.50
+Баттамбанг|Battambang|KH|13.10|103.20
+Кампот|Kampot|KH|10.61|104.18
+Вьентьян|Vientiane|LA|17.97|102.60
+Луангпхабанг|Luang Prabang|LA|19.89|102.13
+Ванвьенг|Vang Vieng|LA|18.92|102.45
+Янгон|Yangon|MM|16.87|96.20|Рангун
+Мандалай|Mandalay|MM|21.97|96.08
+Баган|Bagan|MM|21.17|94.86
+Нейпьидо|Naypyidaw|MM|19.76|96.08
+Джорджтаун|George Town|MY|5.41|100.33|Пенанг,Penang
+Малакка|Malacca|MY|2.19|102.25|Melaka
+Джохор-Бару|Johor Bahru|MY|1.49|103.74
+Лангкави|Langkawi|MY|6.35|99.80
+Кота-Кинабалу|Kota Kinabalu|MY|5.98|116.07
+Кучинг|Kuching|MY|1.55|110.35
+Ипох|Ipoh|MY|4.60|101.08
+Путраджайя|Putrajaya|MY|2.93|101.69
+Бруней|Bandar Seri Begawan|BN|4.89|114.94
+Убуд|Ubud|ID|-8.51|115.26
+Чангу|Canggu|ID|-8.65|115.14
+Куту|Kuta|ID|-8.72|115.17
+Семиньяк|Seminyak|ID|-8.69|115.17
+Нуса-Дуа|Nusa Dua|ID|-8.80|115.23
+Улувату|Uluwatu|ID|-8.83|115.09
+Санур|Sanur|ID|-8.69|115.26
+Нуса-Пенида|Nusa Penida|ID|-8.73|115.54
+Джокьякарта|Yogyakarta|ID|-7.80|110.36
+Сурабая|Surabaya|ID|-7.25|112.75
+Бандунг|Bandung|ID|-6.92|107.61
+Ломбок|Lombok|ID|-8.58|116.12|Матарам
+Гили-Траванган|Gili Trawangan|ID|-8.35|116.04|Гили
+Медан|Medan|ID|3.60|98.67
+Макассар|Makassar|ID|-5.15|119.43
+Лабуан-Баджо|Labuan Bajo|ID|-8.50|119.89
+Себу|Cebu|PH|10.32|123.89
+Боракай|Boracay|PH|11.97|121.92
+Давао|Davao|PH|7.07|125.61
+Пуэрто-Принсеса|Puerto Princesa|PH|9.74|118.74
+Эль-Нидо|El Nido|PH|11.18|119.39
+Сиаргао|Siargao|PH|9.79|126.16
+Багио|Baguio|PH|16.40|120.59
+Макати|Makati|PH|14.55|121.02
+Чэнду|Chengdu|CN|30.57|104.07
+Сиань|Xi'an|CN|34.34|108.94|Xian
+Ханчжоу|Hangzhou|CN|30.27|120.16
+Нанкин|Nanjing|CN|32.06|118.80
+Ухань|Wuhan|CN|30.59|114.31
+Чунцин|Chongqing|CN|29.56|106.55
+Тяньцзинь|Tianjin|CN|39.34|117.36
+Циндао|Qingdao|CN|36.07|120.38
+Сямэнь|Xiamen|CN|24.48|118.09
+Харбин|Harbin|CN|45.80|126.53
+Далянь|Dalian|CN|38.91|121.61
+Шэньян|Shenyang|CN|41.81|123.43
+Куньмин|Kunming|CN|25.04|102.71
+Гуйлинь|Guilin|CN|25.27|110.29
+Лхаса|Lhasa|CN|29.65|91.14
+Урумчи|Urumqi|CN|43.83|87.62
+Макао|Macau|MO|22.20|113.55|Аомынь
+Суйфэньхэ|Suifenhe|CN|44.40|131.15
+Хэйхэ|Heihe|CN|50.25|127.49
+Маньчжурия|Manzhouli|CN|49.60|117.38
+Чанша|Changsha|CN|28.23|112.94
+Чжэнчжоу|Zhengzhou|CN|34.75|113.63
+Хайкоу|Haikou|CN|20.04|110.20
+Лицзян|Lijiang|CN|26.87|100.23
+Чжанцзяцзе|Zhangjiajie|CN|29.12|110.48
+Сучжоу|Suzhou|CN|31.30|120.59
+Цзинань|Jinan|CN|36.65|117.00
+Хэфэй|Hefei|CN|31.82|117.23
+Нагоя|Nagoya|JP|35.18|136.91
+Саппоро|Sapporo|JP|43.06|141.35
+Фукуока|Fukuoka|JP|33.59|130.40
+Хиросима|Hiroshima|JP|34.39|132.45
+Нара|Nara|JP|34.69|135.80
+Кобе|Kobe|JP|34.69|135.20
+Йокогама|Yokohama|JP|35.44|139.64
+Нагасаки|Nagasaki|JP|32.75|129.88
+Окинава|Okinawa|JP|26.21|127.68|Наха,Naha
+Никко|Nikko|JP|36.75|139.60
+Хаконе|Hakone|JP|35.23|139.02
+Камакура|Kamakura|JP|35.32|139.55
+Канадзава|Kanazawa|JP|36.56|136.66
+Сэндай|Sendai|JP|38.27|140.87
+Такаяма|Takayama|JP|36.14|137.25
+Хакодатэ|Hakodate|JP|41.77|140.73
+Кумамото|Kumamoto|JP|32.80|130.71
+Кагосима|Kagoshima|JP|31.60|130.56
+Фудзикавагутико|Kawaguchiko|JP|35.50|138.77|Фудзи,Fuji
+Инчхон|Incheon|KR|37.46|126.71
+Тэгу|Daegu|KR|35.87|128.60
+Тэджон|Daejeon|KR|36.35|127.38
+Кванджу|Gwangju|KR|35.16|126.85
+Чеджу|Jeju|KR|33.50|126.53
+Кёнджу|Gyeongju|KR|35.86|129.22
+Каннын|Gangneung|KR|37.75|128.88
+Пхёнчхан|Pyeongchang|KR|37.37|128.39
+Пхеньян|Pyongyang|KP|39.04|125.76
+Гаосюн|Kaohsiung|TW|22.63|120.30
+Тайчжун|Taichung|TW|24.15|120.67
+Тайнань|Tainan|TW|22.99|120.21
+# США
+Хьюстон|Houston|US|29.76|-95.37
+Даллас|Dallas|US|32.78|-96.80
+Остин|Austin|US|30.27|-97.74
+Сан-Антонио|San Antonio|US|29.42|-98.49
+Финикс|Phoenix|US|33.45|-112.07
+Сан-Диего|San Diego|US|32.72|-117.16
+Сан-Хосе|San Jose|US|37.34|-121.89
+Сакраменто|Sacramento|US|38.58|-121.49
+Портленд|Portland|US|45.52|-122.68
+Денвер|Denver|US|39.74|-104.99
+Солт-Лейк-Сити|Salt Lake City|US|40.76|-111.89
+Канзас-Сити|Kansas City|US|39.10|-94.58
+Сент-Луис|St. Louis|US|38.63|-90.20
+Миннеаполис|Minneapolis|US|44.98|-93.27
+Детройт|Detroit|US|42.33|-83.05
+Кливленд|Cleveland|US|41.50|-81.69
+Питтсбург|Pittsburgh|US|40.44|-80.00
+Филадельфия|Philadelphia|US|39.95|-75.17
+Балтимор|Baltimore|US|39.29|-76.61
+Шарлотт|Charlotte|US|35.23|-80.84
+Атланта|Atlanta|US|33.75|-84.39
+Нэшвилл|Nashville|US|36.16|-86.78
+Новый Орлеан|New Orleans|US|29.95|-90.07
+Мемфис|Memphis|US|35.15|-90.05
+Тампа|Tampa|US|27.95|-82.46
+Джексонвилл|Jacksonville|US|30.33|-81.66
+Ки-Уэст|Key West|US|24.56|-81.78
+Бруклин|Brooklyn|US|40.68|-73.94
+Анкоридж|Anchorage|US|61.22|-149.90
+Провиденс|Providence|US|41.82|-71.41
+Буффало|Buffalo|US|42.89|-78.88
+Ниагара-Фолс|Niagara Falls|US|43.09|-79.08
+Гранд-Каньон|Grand Canyon|US|36.06|-112.14
+Санта-Моника|Santa Monica|US|34.02|-118.50
+Беверли-Хиллз|Beverly Hills|US|34.07|-118.40
+Милуоки|Milwaukee|US|43.04|-87.91
+Индианаполис|Indianapolis|US|39.77|-86.16
+Колумбус|Columbus|US|39.96|-83.00
+Цинциннати|Cincinnati|US|39.10|-84.51
+Ричмонд|Richmond|US|37.54|-77.44
+Роли|Raleigh|US|35.78|-78.64
+Чарлстон|Charleston|US|32.78|-79.93
+Саванна|Savannah|US|32.08|-81.09
+Тусон|Tucson|US|32.22|-110.97
+Альбукерке|Albuquerque|US|35.08|-106.65
+Санта-Фе|Santa Fe|US|35.69|-105.94
+Мауи|Maui|US|20.89|-156.47|Кахулуи
+# Канада
+Оттава|Ottawa|CA|45.42|-75.70
+Калгари|Calgary|CA|51.05|-114.07
+Эдмонтон|Edmonton|CA|53.55|-113.49
+Квебек|Quebec City|CA|46.81|-71.21
+Виннипег|Winnipeg|CA|49.90|-97.14
+Галифакс|Halifax|CA|44.65|-63.57
+Виктория|Victoria|CA|48.43|-123.37
+Банф|Banff|CA|51.18|-115.57
+Уистлер|Whistler|CA|50.12|-122.95
+Саскатун|Saskatoon|CA|52.13|-106.67
+Сент-Джонс|St. John's|CA|47.56|-52.71
+Миссиссога|Mississauga|CA|43.59|-79.64
+# Мексика, Центральная Америка, Карибы
+Гвадалахара|Guadalajara|MX|20.66|-103.35
+Монтеррей|Monterrey|MX|25.69|-100.32
+Тулум|Tulum|MX|20.21|-87.47
+Плая-дель-Кармен|Playa del Carmen|MX|20.63|-87.08
+Мерида|Merida|MX|20.97|-89.62
+Оахака|Oaxaca|MX|17.06|-96.73
+Пуэрто-Вальярта|Puerto Vallarta|MX|20.65|-105.23
+Кабо-Сан-Лукас|Cabo San Lucas|MX|22.89|-109.91
+Акапулько|Acapulco|MX|16.85|-99.92
+Пуэбла|Puebla|MX|19.04|-98.21
+Косумель|Cozumel|MX|20.42|-86.92
+Тихуана|Tijuana|MX|32.51|-117.04
+Гуанахуато|Guanajuato|MX|21.02|-101.26
+Чичен-Ица|Chichen Itza|MX|20.68|-88.57
+Сан-Хосе|San Jose|CR|9.93|-84.08
+Панама|Panama City|PA|8.98|-79.52|Панама-Сити
+Гватемала|Guatemala City|GT|14.63|-90.51
+Антигуа-Гватемала|Antigua Guatemala|GT|14.56|-90.73
+Белмопан|Belmopan|BZ|17.25|-88.77
+Белиз|Belize City|BZ|17.50|-88.20
+Сан-Сальвадор|San Salvador|SV|13.69|-89.19
+Тегусигальпа|Tegucigalpa|HN|14.07|-87.19
+Манагуа|Managua|NI|12.14|-86.25
+Кингстон|Kingston|JM|17.97|-76.79
+Монтего-Бей|Montego Bay|JM|18.47|-77.92
+Негрил|Negril|JM|18.27|-78.35
+Санто-Доминго|Santo Domingo|DO|18.49|-69.93
+Пуэрто-Плата|Puerto Plata|DO|19.79|-70.69
+Самана|Samana|DO|19.21|-69.34
+Ла-Романа|La Romana|DO|18.43|-68.97
+Баваро|Bavaro|DO|18.55|-68.39
+Тринидад|Trinidad|CU|21.80|-79.98
+Сантьяго-де-Куба|Santiago de Cuba|CU|20.02|-75.83
+Кайо-Коко|Cayo Coco|CU|22.51|-78.41
+Кайо-Санта-Мария|Cayo Santa Maria|CU|22.65|-79.01
+Нассау|Nassau|BS|25.05|-77.35
+Бриджтаун|Bridgetown|BB|13.10|-59.61
+Порт-оф-Спейн|Port of Spain|TT|10.66|-61.51
+Сан-Хуан|San Juan|PR|18.47|-66.12
+Ораньестад|Oranjestad|AW|12.52|-70.03|Аруба,Aruba
+Виллемстад|Willemstad|CW|12.12|-68.93|Кюрасао,Curacao
+# Южная Америка
+Каракас|Caracas|VE|10.48|-66.90
+Кито|Quito|EC|-0.18|-78.47
+Гуаякиль|Guayaquil|EC|-2.17|-79.92
+Галапагосы|Galapagos|EC|-0.74|-90.31|Пуэрто-Айора
+Монтевидео|Montevideo|UY|-34.90|-56.16
+Пунта-дель-Эсте|Punta del Este|UY|-34.97|-54.95
+Асунсьон|Asuncion|PY|-25.26|-57.58
+Ла-Пас|La Paz|BO|-16.49|-68.12
+Санта-Крус-де-ла-Сьерра|Santa Cruz de la Sierra|BO|-17.78|-63.18
+Сукре|Sucre|BO|-19.03|-65.26
+Уюни|Uyuni|BO|-20.46|-66.82
+Медельин|Medellin|CO|6.24|-75.58
+Картахена|Cartagena|CO|10.39|-75.51
+Кали|Cali|CO|3.45|-76.53
+Барранкилья|Barranquilla|CO|10.96|-74.80
+Санта-Марта|Santa Marta|CO|11.24|-74.20
+Арекипа|Arequipa|PE|-16.41|-71.54
+Мачу-Пикчу|Machu Picchu|PE|-13.16|-72.55
+Мендоса|Mendoza|AR|-32.89|-68.84
+Кордова|Cordoba|AR|-31.42|-64.18
+Барилоче|Bariloche|AR|-41.13|-71.31
+Ушуайя|Ushuaia|AR|-54.80|-68.30
+Сальта|Salta|AR|-24.78|-65.41
+Росарио|Rosario|AR|-32.95|-60.64
+Фос-ду-Игуасу|Foz do Iguacu|BR|-25.52|-54.59|Игуасу,Iguazu
+Бразилиа|Brasilia|BR|-15.79|-47.88
+Салвадор|Salvador|BR|-12.97|-38.51
+Форталеза|Fortaleza|BR|-3.73|-38.53
+Ресифи|Recife|BR|-8.05|-34.88
+Куритиба|Curitiba|BR|-25.43|-49.27
+Флорианополис|Florianopolis|BR|-27.60|-48.55
+Порту-Алегри|Porto Alegre|BR|-30.03|-51.23
+Белу-Оризонти|Belo Horizonte|BR|-19.92|-43.94
+Манаус|Manaus|BR|-3.12|-60.02
+Натал|Natal|BR|-5.79|-35.21
+Вальпараисо|Valparaiso|CL|-33.05|-71.62
+Пунта-Аренас|Punta Arenas|CL|-53.16|-70.91
+Сан-Педро-де-Атакама|San Pedro de Atacama|CL|-22.91|-68.20
+Ла-Серена|La Serena|CL|-29.90|-71.25
+Парамарибо|Paramaribo|SR|5.85|-55.20
+Джорджтаун|Georgetown|GY|6.80|-58.16
+# Океания
+Брисбен|Brisbane|AU|-27.47|153.03
+Перт|Perth|AU|-31.95|115.86
+Аделаида|Adelaide|AU|-34.93|138.60
+Канберра|Canberra|AU|-35.28|149.13
+Голд-Кост|Gold Coast|AU|-28.02|153.40
+Кэрнс|Cairns|AU|-16.92|145.77
+Дарвин|Darwin|AU|-12.46|130.84
+Хобарт|Hobart|AU|-42.88|147.33
+Веллингтон|Wellington|NZ|-41.29|174.78
+Крайстчерч|Christchurch|NZ|-43.53|172.64
+Куинстаун|Queenstown|NZ|-45.03|168.66
+Роторуа|Rotorua|NZ|-38.14|176.25
+Нади|Nadi|FJ|-17.80|177.42|Фиджи,Fiji
+Сува|Suva|FJ|-18.14|178.44
+Папеэте|Papeete|PF|-17.54|-149.57|Таити,Tahiti
+Бора-Бора|Bora Bora|PF|-16.50|-151.74
+Нумеа|Noumea|NC|-22.28|166.46
+Апиа|Apia|WS|-13.83|-171.76
+Порт-Виле|Port Vila|VU|-17.73|168.32
+Порт-Морсби|Port Moresby|PG|-9.44|147.18
+# Острова, курорты и места, которые часто отмечают как поездки
+Чемал|Chemal|RU|51.41|86.00|Алтай
+Рускеала|Ruskeala|RU|61.95|30.57|Карелия
+Архыз|Arkhyz|RU|43.56|41.28
+Териберка|Teriberka|RU|69.20|35.13
+Валаам|Valaam|RU|61.38|30.95
+Соловки|Solovki|RU|65.03|35.70|Соловецкие острова
+Абрау-Дюрсо|Abrau-Dyurso|RU|44.70|37.59
+Эсто-Садок|Esto-Sadok|RU|43.67|40.31|Эстосадок
+Лазаревское|Lazarevskoye|RU|43.91|39.33
+Сириус|Sirius|RU|43.41|39.95
+Черкесск|Cherkessk|RU|44.22|42.06
+Майкоп|Maykop|RU|44.61|40.10
+Коктебель|Koktebel|UA|44.96|35.24
+Бахчисарай|Bakhchysarai|UA|44.75|33.86
+Орвието|Orvieto|IT|42.72|12.11
+Полиньяно-а-Маре|Polignano a Mare|IT|40.99|17.22|Полиньяно
+Мерано|Merano|IT|46.67|11.16
+Ливиньо|Livigno|IT|46.54|10.14
+Бормио|Bormio|IT|46.47|10.37
+Нанси|Nancy|FR|48.69|6.18
+Гавр|Le Havre|FR|49.49|0.11
+Кале|Calais|FR|50.95|1.86
+Саламанка|Salamanca|ES|40.97|-5.66
+Хихон|Gijon|ES|43.53|-5.66
+Овьедо|Oviedo|ES|43.36|-5.85
+Тарифа|Tarifa|ES|36.01|-5.60
+Аль-Айн|Al Ain|AE|24.21|55.76
+Бакуриани|Bakuriani|GE|41.75|43.53
+Борджоми|Borjomi|GE|41.84|43.38
+Ушгули|Ushguli|GE|42.92|43.02
+Сванетия|Svaneti|GE|43.05|42.73
+Цахкадзор|Tsaghkadzor|AM|40.53|44.72
+Бурабай|Burabay|KZ|53.08|70.31|Боровое
+Чарын|Charyn|KZ|43.35|79.08|Чарынский каньон
+Виндзор|Windsor|GB|51.48|-0.61
+Дувр|Dover|GB|51.13|1.31
+Честер|Chester|GB|53.19|-2.89
+Гальштат|Hallstatt|AT|47.56|13.65

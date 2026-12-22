@@ -1,0 +1,219 @@
+# cc|type|part|region|name_ru|name_en|capital_ru|capital_en|also_called|note
+# type: S = член ООН, O = государство-наблюдатель ООН, T = территория или образование с особым статусом
+# part: EU Европа, AS Азия, AF Африка, NA Северная Америка (с Центральной Америкой и Карибами), SA Южная Америка, OC Океания
+# Деление на регионы близко к классификации ООН, но не совпадает с ней полностью (Мексика отнесена к Северной Америке).
+# ---------------------------------------------------------------- Европа
+DK|S|EU|neur|Дания|Denmark|Копенгаген|Copenhagen||
+EE|S|EU|neur|Эстония|Estonia|Таллин|Tallinn||
+FI|S|EU|neur|Финляндия|Finland|Хельсинки|Helsinki||
+IS|S|EU|neur|Исландия|Iceland|Рейкьявик|Reykjavik||
+IE|S|EU|neur|Ирландия|Ireland|Дублин|Dublin||
+LV|S|EU|neur|Латвия|Latvia|Рига|Riga||
+LT|S|EU|neur|Литва|Lithuania|Вильнюс|Vilnius||
+NO|S|EU|neur|Норвегия|Norway|Осло|Oslo||
+SE|S|EU|neur|Швеция|Sweden|Стокгольм|Stockholm||
+GB|S|EU|neur|Великобритания|United Kingdom|Лондон|London|Англия, Соединённое Королевство|
+BY|S|EU|eeur|Беларусь|Belarus|Минск|Minsk|Белоруссия|
+BG|S|EU|eeur|Болгария|Bulgaria|София|Sofia||
+CZ|S|EU|eeur|Чехия|Czechia|Прага|Prague|Чешская Республика|
+HU|S|EU|eeur|Венгрия|Hungary|Будапешт|Budapest||
+PL|S|EU|eeur|Польша|Poland|Варшава|Warsaw||
+MD|S|EU|eeur|Молдова|Moldova|Кишинёв|Chisinau|Молдавия|
+RO|S|EU|eeur|Румыния|Romania|Бухарест|Bucharest||
+RU|S|EU|eeur|Россия|Russia|Москва|Moscow|Российская Федерация|Россия расположена и в Европе, и в Азии: столица и большая часть населения находятся в европейской части, а большая часть территории — в азиатской.
+SK|S|EU|eeur|Словакия|Slovakia|Братислава|Bratislava||
+UA|S|EU|eeur|Украина|Ukraine|Киев|Kyiv||
+AL|S|EU|seur|Албания|Albania|Тирана|Tirana||
+AD|S|EU|seur|Андорра|Andorra|Андорра-ла-Велья|Andorra la Vella||
+BA|S|EU|seur|Босния и Герцеговина|Bosnia and Herzegovina|Сараево|Sarajevo||
+HR|S|EU|seur|Хорватия|Croatia|Загреб|Zagreb||
+GR|S|EU|seur|Греция|Greece|Афины|Athens||
+IT|S|EU|seur|Италия|Italy|Рим|Rome||
+MT|S|EU|seur|Мальта|Malta|Валлетта|Valletta||
+ME|S|EU|seur|Черногория|Montenegro|Подгорица|Podgorica||
+MK|S|EU|seur|Северная Македония|North Macedonia|Скопье|Skopje|Македония|
+PT|S|EU|seur|Португалия|Portugal|Лиссабон|Lisbon||
+SM|S|EU|seur|Сан-Марино|San Marino|Сан-Марино|San Marino||
+RS|S|EU|seur|Сербия|Serbia|Белград|Belgrade||
+SI|S|EU|seur|Словения|Slovenia|Любляна|Ljubljana||
+ES|S|EU|seur|Испания|Spain|Мадрид|Madrid||
+VA|O|EU|seur|Ватикан|Vatican City|Ватикан|Vatican City|Город-государство Ватикан|Ватикан — самое маленькое по площади государство мира, оно полностью окружено территорией Рима.
+AT|S|EU|weur|Австрия|Austria|Вена|Vienna||
+BE|S|EU|weur|Бельгия|Belgium|Брюссель|Brussels||
+FR|S|EU|weur|Франция|France|Париж|Paris||
+DE|S|EU|weur|Германия|Germany|Берлин|Berlin|ФРГ|
+LI|S|EU|weur|Лихтенштейн|Liechtenstein|Вадуц|Vaduz||
+LU|S|EU|weur|Люксембург|Luxembourg|Люксембург|Luxembourg||
+MC|S|EU|weur|Монако|Monaco|Монако|Monaco||
+NL|S|EU|weur|Нидерланды|Netherlands|Амстердам|Amsterdam|Голландия|Столица по конституции — Амстердам, но правительство и парламент работают в Гааге.
+CH|S|EU|weur|Швейцария|Switzerland|Берн|Bern||Берн называют федеральным городом и фактической столицей: в конституции Швейцарии столица не названа.
+# ---------------------------------------------------------------- Азия
+KZ|S|AS|casia|Казахстан|Kazakhstan|Астана|Astana||Небольшая западная часть Казахстана (к западу от реки Урал) лежит в Европе, остальная территория — в Азии.
+KG|S|AS|casia|Киргизия|Kyrgyzstan|Бишкек|Bishkek|Кыргызстан|
+TJ|S|AS|casia|Таджикистан|Tajikistan|Душанбе|Dushanbe||
+TM|S|AS|casia|Туркменистан|Turkmenistan|Ашхабад|Ashgabat||
+UZ|S|AS|casia|Узбекистан|Uzbekistan|Ташкент|Tashkent||
+CN|S|AS|easia|Китай|China|Пекин|Beijing|КНР, Китайская Народная Республика|
+JP|S|AS|easia|Япония|Japan|Токио|Tokyo||
+KP|S|AS|easia|Северная Корея|North Korea|Пхеньян|Pyongyang|КНДР|
+KR|S|AS|easia|Южная Корея|South Korea|Сеул|Seoul|Республика Корея|
+MN|S|AS|easia|Монголия|Mongolia|Улан-Батор|Ulaanbaatar||
+BN|S|AS|seasia|Бруней|Brunei|Бандар-Сери-Бегаван|Bandar Seri Begawan|Бруней-Даруссалам|
+KH|S|AS|seasia|Камбоджа|Cambodia|Пномпень|Phnom Penh||
+ID|S|AS|seasia|Индонезия|Indonesia|Джакарта|Jakarta||Власти Индонезии планируют перенести столицу в новый город Нусантара на острове Калимантан; на момент публикации основные государственные функции остаются в Джакарте.
+LA|S|AS|seasia|Лаос|Laos|Вьентьян|Vientiane||
+MY|S|AS|seasia|Малайзия|Malaysia|Куала-Лумпур|Kuala Lumpur||Куала-Лумпур — столица, а часть правительственных учреждений расположена в городе Путраджая.
+MM|S|AS|seasia|Мьянма|Myanmar|Нейпьидо|Naypyidaw|Бирма|
+PH|S|AS|seasia|Филиппины|Philippines|Манила|Manila||
+SG|S|AS|seasia|Сингапур|Singapore|Сингапур|Singapore||Сингапур — город-государство.
+TH|S|AS|seasia|Таиланд|Thailand|Бангкок|Bangkok|Тайланд|
+TL|S|AS|seasia|Восточный Тимор|Timor-Leste|Дили|Dili|Тимор-Лесте|
+VN|S|AS|seasia|Вьетнам|Vietnam|Ханой|Hanoi||
+AF|S|AS|ssasia|Афганистан|Afghanistan|Кабул|Kabul||
+BD|S|AS|ssasia|Бангладеш|Bangladesh|Дакка|Dhaka||
+BT|S|AS|ssasia|Бутан|Bhutan|Тхимпху|Thimphu||
+IN|S|AS|ssasia|Индия|India|Нью-Дели|New Delhi||
+IR|S|AS|ssasia|Иран|Iran|Тегеран|Tehran||
+MV|S|AS|ssasia|Мальдивы|Maldives|Мале|Malé||Мальдивы — островное государство в Индийском океане: около 1200 коралловых островов, собранных в атоллы.
+NP|S|AS|ssasia|Непал|Nepal|Катманду|Kathmandu||
+PK|S|AS|ssasia|Пакистан|Pakistan|Исламабад|Islamabad||
+LK|S|AS|ssasia|Шри-Ланка|Sri Lanka|Шри-Джаяварденепура-Котте|Sri Jayawardenepura Kotte|Цейлон|Крупнейший город и деловой центр Шри-Ланки — Коломбо, там же расположена часть государственных учреждений.
+AM|S|AS|wasia|Армения|Armenia|Ереван|Yerevan||Армению относят и к Азии, и к Европе: страна лежит в Закавказье на границе двух частей света.
+AZ|S|AS|wasia|Азербайджан|Azerbaijan|Баку|Baku||Азербайджан лежит в Закавказье на границе Европы и Азии; чаще его относят к Азии.
+BH|S|AS|wasia|Бахрейн|Bahrain|Манама|Manama||
+CY|S|AS|wasia|Кипр|Cyprus|Никосия|Nicosia||Географически Кипр лежит в Азии, но по членству в Европейском союзе и по культурным связям его часто относят к Европе.
+GE|S|AS|wasia|Грузия|Georgia|Тбилиси|Tbilisi||Грузию относят и к Азии, и к Европе: страна лежит в Закавказье на границе двух частей света.
+IQ|S|AS|wasia|Ирак|Iraq|Багдад|Baghdad||
+IL|S|AS|wasia|Израиль|Israel|Иерусалим|Jerusalem||Иерусалим объявлен столицей Израилем; международный статус города остаётся предметом спора, и большинство государств держат посольства в Тель-Авиве.
+JO|S|AS|wasia|Иордания|Jordan|Амман|Amman||
+KW|S|AS|wasia|Кувейт|Kuwait|Эль-Кувейт|Kuwait City||
+LB|S|AS|wasia|Ливан|Lebanon|Бейрут|Beirut||
+OM|S|AS|wasia|Оман|Oman|Маскат|Muscat||
+QA|S|AS|wasia|Катар|Qatar|Доха|Doha||
+SA|S|AS|wasia|Саудовская Аравия|Saudi Arabia|Эр-Рияд|Riyadh||
+SY|S|AS|wasia|Сирия|Syria|Дамаск|Damascus||
+TR|S|AS|wasia|Турция|Turkey|Анкара|Ankara|Türkiye|Основная часть Турции лежит в Азии (Анатолия), небольшая западная часть (Восточная Фракия) — в Европе. Крупнейший город страны — Стамбул, он расположен по обе стороны пролива Босфор.
+AE|S|AS|wasia|ОАЭ|United Arab Emirates|Абу-Даби|Abu Dhabi|Объединённые Арабские Эмираты, Эмираты|Крупнейший город ОАЭ — Дубай.
+YE|S|AS|wasia|Йемен|Yemen|Сана|Sana'a||
+PS|O|AS|wasia|Палестина|Palestine|Рамалла|Ramallah|Государство Палестина|Государство Палестина провозглашает столицей Восточный Иерусалим; фактически органы власти работают в Рамалле.
+# ---------------------------------------------------------------- Африка
+DZ|S|AF|nafr|Алжир|Algeria|Алжир|Algiers||
+EG|S|AF|nafr|Египет|Egypt|Каир|Cairo||Египет лежит в Африке; только Синайский полуостров находится в Азии.
+LY|S|AF|nafr|Ливия|Libya|Триполи|Tripoli||
+MA|S|AF|nafr|Марокко|Morocco|Рабат|Rabat||
+SD|S|AF|nafr|Судан|Sudan|Хартум|Khartoum||
+TN|S|AF|nafr|Тунис|Tunisia|Тунис|Tunis||
+BI|S|AF|eafr|Бурунди|Burundi|Гитега|Gitega||Политическая столица Бурунди — Гитега, а крупнейший город и экономический центр — Бужумбура.
+KM|S|AF|eafr|Коморы|Comoros|Морони|Moroni|Коморские Острова|
+DJ|S|AF|eafr|Джибути|Djibouti|Джибути|Djibouti||
+ER|S|AF|eafr|Эритрея|Eritrea|Асмэра|Asmara||
+ET|S|AF|eafr|Эфиопия|Ethiopia|Аддис-Абеба|Addis Ababa||
+KE|S|AF|eafr|Кения|Kenya|Найроби|Nairobi||
+MG|S|AF|eafr|Мадагаскар|Madagascar|Антананариву|Antananarivo||
+MW|S|AF|eafr|Малави|Malawi|Лилонгве|Lilongwe||
+MU|S|AF|eafr|Маврикий|Mauritius|Порт-Луи|Port Louis||
+MZ|S|AF|eafr|Мозамбик|Mozambique|Мапуту|Maputo||
+RW|S|AF|eafr|Руанда|Rwanda|Кигали|Kigali||
+SC|S|AF|eafr|Сейшелы|Seychelles|Виктория|Victoria|Сейшельские Острова|
+SO|S|AF|eafr|Сомали|Somalia|Могадишо|Mogadishu||
+SS|S|AF|eafr|Южный Судан|South Sudan|Джуба|Juba||
+UG|S|AF|eafr|Уганда|Uganda|Кампала|Kampala||
+TZ|S|AF|eafr|Танзания|Tanzania|Додома|Dodoma||Столица Танзании — Додома, а крупнейший город и главный порт — Дар-эс-Салам.
+ZM|S|AF|eafr|Замбия|Zambia|Лусака|Lusaka||
+ZW|S|AF|eafr|Зимбабве|Zimbabwe|Хараре|Harare||
+AO|S|AF|cafr|Ангола|Angola|Луанда|Luanda||
+CM|S|AF|cafr|Камерун|Cameroon|Яунде|Yaoundé||
+CF|S|AF|cafr|ЦАР|Central African Republic|Банги|Bangui|Центральноафриканская Республика|
+TD|S|AF|cafr|Чад|Chad|Нджамена|N'Djamena||
+CG|S|AF|cafr|Республика Конго|Republic of the Congo|Браззавиль|Brazzaville|Конго-Браззавиль|
+CD|S|AF|cafr|ДР Конго|DR Congo|Киншаса|Kinshasa|Демократическая Республика Конго, Конго-Киншаса|
+GQ|S|AF|cafr|Экваториальная Гвинея|Equatorial Guinea|Малабо|Malabo||
+GA|S|AF|cafr|Габон|Gabon|Либревиль|Libreville||
+ST|S|AF|cafr|Сан-Томе и Принсипи|São Tomé and Príncipe|Сан-Томе|São Tomé||
+BW|S|AF|safr|Ботсвана|Botswana|Габороне|Gaborone||
+SZ|S|AF|safr|Эсватини|Eswatini|Мбабане|Mbabane|Свазиленд|Мбабане — административная столица Эсватини, законодательная и королевская столица — Лобамба.
+LS|S|AF|safr|Лесото|Lesotho|Масеру|Maseru||
+NA|S|AF|safr|Намибия|Namibia|Виндхук|Windhoek||
+ZA|S|AF|safr|ЮАР|South Africa|Претория|Pretoria|Южно-Африканская Республика|В ЮАР три столицы: Претория (исполнительная власть), Кейптаун (законодательная) и Блумфонтейн (судебная).
+BJ|S|AF|wafr|Бенин|Benin|Порто-Ново|Porto-Novo||Официальная столица Бенина — Порто-Ново, но правительство и большинство учреждений находятся в Котону.
+BF|S|AF|wafr|Буркина-Фасо|Burkina Faso|Уагадугу|Ouagadougou||
+CV|S|AF|wafr|Кабо-Верде|Cape Verde|Прая|Praia|Острова Зелёного Мыса|
+CI|S|AF|wafr|Кот-д’Ивуар|Côte d’Ivoire|Ямусукро|Yamoussoukro|Берег Слоновой Кости|Официальная столица — Ямусукро, а крупнейший город и экономический центр — Абиджан.
+GM|S|AF|wafr|Гамбия|Gambia|Банжул|Banjul||
+GH|S|AF|wafr|Гана|Ghana|Аккра|Accra||
+GN|S|AF|wafr|Гвинея|Guinea|Конакри|Conakry||
+GW|S|AF|wafr|Гвинея-Бисау|Guinea-Bissau|Бисау|Bissau||
+LR|S|AF|wafr|Либерия|Liberia|Монровия|Monrovia||
+ML|S|AF|wafr|Мали|Mali|Бамако|Bamako||
+MR|S|AF|wafr|Мавритания|Mauritania|Нуакшот|Nouakchott||
+NE|S|AF|wafr|Нигер|Niger|Ниамей|Niamey||
+NG|S|AF|wafr|Нигерия|Nigeria|Абуджа|Abuja||Столица Нигерии — Абуджа, а крупнейший город — Лагос.
+SN|S|AF|wafr|Сенегал|Senegal|Дакар|Dakar||
+SL|S|AF|wafr|Сьерра-Леоне|Sierra Leone|Фритаун|Freetown||
+TG|S|AF|wafr|Того|Togo|Ломе|Lomé||
+# ---------------------------------------------------------------- Северная Америка (с Центральной Америкой и Карибами)
+CA|S|NA|namer|Канада|Canada|Оттава|Ottawa||
+US|S|NA|namer|США|United States|Вашингтон|Washington, D.C.|Соединённые Штаты Америки, Америка|Столица США — Вашингтон (округ Колумбия), а не штат Вашингтон на западе страны.
+MX|S|NA|namer|Мексика|Mexico|Мехико|Mexico City||
+AG|S|NA|carib|Антигуа и Барбуда|Antigua and Barbuda|Сент-Джонс|Saint John's||
+BS|S|NA|carib|Багамы|Bahamas|Нассау|Nassau|Багамские Острова|
+BB|S|NA|carib|Барбадос|Barbados|Бриджтаун|Bridgetown||
+CU|S|NA|carib|Куба|Cuba|Гавана|Havana||
+DM|S|NA|carib|Доминика|Dominica|Розо|Roseau||
+DO|S|NA|carib|Доминиканская Республика|Dominican Republic|Санто-Доминго|Santo Domingo|Доминикана|
+GD|S|NA|carib|Гренада|Grenada|Сент-Джорджес|Saint George's||
+HT|S|NA|carib|Гаити|Haiti|Порт-о-Пренс|Port-au-Prince||
+JM|S|NA|carib|Ямайка|Jamaica|Кингстон|Kingston||
+KN|S|NA|carib|Сент-Китс и Невис|Saint Kitts and Nevis|Бастер|Basseterre||
+LC|S|NA|carib|Сент-Люсия|Saint Lucia|Кастри|Castries||
+VC|S|NA|carib|Сент-Винсент и Гренадины|Saint Vincent and the Grenadines|Кингстаун|Kingstown||
+TT|S|NA|carib|Тринидад и Тобаго|Trinidad and Tobago|Порт-оф-Спейн|Port of Spain||
+BZ|S|NA|camer|Белиз|Belize|Бельмопан|Belmopan||
+CR|S|NA|camer|Коста-Рика|Costa Rica|Сан-Хосе|San José||
+SV|S|NA|camer|Сальвадор|El Salvador|Сан-Сальвадор|San Salvador|Эль-Сальвадор|
+GT|S|NA|camer|Гватемала|Guatemala|Гватемала|Guatemala City||Столица называется так же, как страна: город Гватемала.
+HN|S|NA|camer|Гондурас|Honduras|Тегусигальпа|Tegucigalpa||
+NI|S|NA|camer|Никарагуа|Nicaragua|Манагуа|Managua||
+PA|S|NA|camer|Панама|Panama|Панама|Panama City||
+# ---------------------------------------------------------------- Южная Америка
+AR|S|SA|samer|Аргентина|Argentina|Буэнос-Айрес|Buenos Aires||
+BO|S|SA|samer|Боливия|Bolivia|Сукре|Sucre||Конституционная столица Боливии — Сукре, а правительство и парламент находятся в Ла-Пасе.
+BR|S|SA|samer|Бразилия|Brazil|Бразилиа|Brasília||Столица — Бразилиа, а крупнейшие города страны — Сан-Паулу и Рио-де-Жанейро.
+CL|S|SA|samer|Чили|Chile|Сантьяго|Santiago||
+CO|S|SA|samer|Колумбия|Colombia|Богота|Bogotá||
+EC|S|SA|samer|Эквадор|Ecuador|Кито|Quito||
+GY|S|SA|samer|Гайана|Guyana|Джорджтаун|Georgetown||
+PY|S|SA|samer|Парагвай|Paraguay|Асунсьон|Asunción||
+PE|S|SA|samer|Перу|Peru|Лима|Lima||
+SR|S|SA|samer|Суринам|Suriname|Парамарибо|Paramaribo||
+UY|S|SA|samer|Уругвай|Uruguay|Монтевидео|Montevideo||
+VE|S|SA|samer|Венесуэла|Venezuela|Каракас|Caracas||
+# ---------------------------------------------------------------- Океания
+AU|S|OC|anz|Австралия|Australia|Канберра|Canberra||Крупнейший город Австралии — Сидней, а столицей стала Канберра.
+NZ|S|OC|anz|Новая Зеландия|New Zealand|Веллингтон|Wellington||Крупнейший город Новой Зеландии — Окленд, а столица — Веллингтон.
+FJ|S|OC|mela|Фиджи|Fiji|Сува|Suva||
+PG|S|OC|mela|Папуа — Новая Гвинея|Papua New Guinea|Порт-Морсби|Port Moresby||
+SB|S|OC|mela|Соломоновы Острова|Solomon Islands|Хониара|Honiara||
+VU|S|OC|mela|Вануату|Vanuatu|Порт-Вила|Port Vila||
+KI|S|OC|micro|Кирибати|Kiribati|Тарава|Tarawa||
+MH|S|OC|micro|Маршалловы Острова|Marshall Islands|Маджуро|Majuro||
+FM|S|OC|micro|Микронезия|Micronesia|Паликир|Palikir|Федеративные Штаты Микронезии|
+NR|S|OC|micro|Науру|Nauru|Ярен|Yaren||У Науру нет официальной столицы; правительственные учреждения находятся в округе Ярен.
+PW|S|OC|micro|Палау|Palau|Нгерулмуд|Ngerulmud||
+WS|S|OC|poly|Самоа|Samoa|Апиа|Apia||
+TO|S|OC|poly|Тонга|Tonga|Нукуалофа|Nukuʻalofa||
+TV|S|OC|poly|Тувалу|Tuvalu|Фунафути|Funafuti||
+# ---------------------------------------------------------------- Территории и образования с особым статусом (не входят в число 195 государств)
+TW|T|AS|easia|Тайвань|Taiwan|Тайбэй|Taipei||Тайвань управляется собственным правительством; КНР считает остров частью своей территории, а большинство государств не поддерживает с ним официальных дипломатических отношений. В ООН Тайвань не состоит.
+XK|T|EU|seur|Косово|Kosovo|Приштина|Pristina||Косово провозгласило независимость от Сербии в 2008 году. Её признаёт значительная часть государств, но не все; Сербия считает Косово своей территорией. В ООН Косово не состоит.
+HK|T|AS|easia|Гонконг|Hong Kong|Гонконг|Hong Kong|Сянган|Гонконг — особый административный район Китая, который с 1997 года сохраняет отдельную правовую и экономическую систему.
+MO|T|AS|easia|Макао|Macau|Макао|Macau|Аомэнь|Макао — особый административный район Китая (с 1999 года) с отдельной правовой системой.
+GL|T|NA|namer|Гренландия|Greenland|Нуук|Nuuk||Гренландия — автономная территория в составе Королевства Дания и самый большой остров мира.
+PR|T|NA|carib|Пуэрто-Рико|Puerto Rico|Сан-Хуан|San Juan||Пуэрто-Рико — самоуправляемая территория США.
+FO|T|EU|neur|Фарерские острова|Faroe Islands|Торсхавн|Tórshavn|Фареры|Фарерские острова — самоуправляемая территория в составе Королевства Дания.
+PF|T|OC|poly|Французская Полинезия|French Polynesia|Папеэте|Papeete|Таити|Французская Полинезия — заморское сообщество Франции; самый известный остров — Таити, на нём находится Папеэте.
+NC|T|OC|mela|Новая Каледония|New Caledonia|Нумеа|Nouméa||Новая Каледония — заморская территория Франции с особым статусом.
+GU|T|OC|micro|Гуам|Guam|Хагатна|Hagåtña||Гуам — неинкорпорированная территория США.
+BM|T|NA|namer|Бермудские острова|Bermuda|Гамильтон|Hamilton|Бермуды|Бермуды — заморская территория Великобритании в Атлантическом океане.
+AW|T|NA|carib|Аруба|Aruba|Ораньестад|Oranjestad||Аруба — самоуправляемая страна в составе Королевства Нидерландов.
+CW|T|NA|carib|Кюрасао|Curaçao|Виллемстад|Willemstad||Кюрасао — самоуправляемая страна в составе Королевства Нидерландов.
