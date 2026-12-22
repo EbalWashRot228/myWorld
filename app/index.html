@@ -137,14 +137,14 @@ body.gated #top,body.gated #sheet{visibility:hidden}
 <div id="gate" hidden>
   <h1>Мой глобус</h1>
   <p class="say">Отмечай свои страны и города. Войди под своим ником или придумай новый.</p>
-  <form id="enter" class="glass" autocomplete="off" novalidate>
-    <label class="row"><span>Ник</span><input id="nick" maxlength="20" placeholder="придумай никнейм" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+  <form id="enter" class="glass" autocomplete="on" novalidate>
+    <label class="row"><span>Ник</span><input id="nick" maxlength="20" placeholder="придумай никнейм" enterkeyhint="go" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label class="row"><span>Пароль</span><input id="pass" type="password" maxlength="100" placeholder="от 6 символов" enterkeyhint="go" autocomplete="current-password"></label>
     <button id="go" type="submit">Войти или создать глобус</button>
     <p id="gatenote" role="status" hidden></p>
   </form>
   <div id="known" hidden></div>
-  <p class="fine" id="fine">Глобус хранится зашифрованным только в этом браузере, на другом устройстве он будет пустым. Забытый пароль восстановить нельзя. Не используй пароль от почты или банка.</p>
+  <p class="fine" id="fine">Глобус хранится на сервере под твоим ником и паролем и открывается на любом устройстве. Пароль не восстановить: почты у нас нет. Не используй пароль от почты или банка.</p>
 </div>
 
 <style>
@@ -179,6 +179,35 @@ body.gated #top,body.gated #sheet{visibility:hidden}
   <ul id="list"></ul>
 </section>
 <div id="toast" class="glass" role="status" hidden><span></span><button class="link" type="button" hidden></button></div>
+
+<style>
+#acct{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#acct .card{width:min(360px,100%);padding:20px 16px 12px;border-radius:26px;display:flex;flex-direction:column;gap:10px;background:rgba(36,39,48,.92)}
+#acct h2{font:700 21px/1.2 var(--display);letter-spacing:-.015em;padding:0 4px;overflow-wrap:anywhere}
+#acct .say{color:var(--text2);font-size:14px;padding:0 4px}
+#acct .act{min-height:48px;border-radius:14px;background:var(--fill);font-size:17px;font-weight:600}
+#acct .act:active{filter:brightness(.85)}
+#acct .danger{color:#ff453a}
+#acct .sure{background:#ff453a;color:#fff}
+#acct form{display:flex;flex-direction:column;gap:10px}
+#acct .box{border-radius:14px;background:var(--fill);padding:0 4px}
+#acctnote{font-size:14px;color:#ff9f0a;padding:0 4px}
+</style>
+<div id="acct" hidden role="dialog" aria-modal="true" aria-labelledby="accth">
+  <div class="card glass">
+    <h2 id="accth"></h2>
+    <p class="say" id="accts">Глобус хранится на сервере: на другом устройстве он откроется под этим ником и паролем.</p>
+    <button id="acctout" class="act" type="button">Выйти</button>
+    <button id="acctdel" class="act danger" type="button" aria-expanded="false">Удалить аккаунт…</button>
+    <form id="acctform" autocomplete="off" novalidate hidden>
+      <p class="say">Аккаунт и все его места удалятся насовсем. Чтобы подтвердить, введи пароль.</p>
+      <label class="row box"><span>Пароль</span><input id="acctpass" type="password" maxlength="100" autocomplete="current-password" enterkeyhint="go"></label>
+      <button id="acctsure" class="act sure" type="submit">Удалить навсегда</button>
+    </form>
+    <p id="acctnote" role="status" hidden></p>
+    <button id="acctclose" class="act" type="button">Закрыть</button>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
@@ -2610,8 +2639,7 @@ function visit(p) {
 }
 
 /* ---------- saved places ---------- */
-// The author's globe lives in the database. Anyone else gets their own, kept in their browser under a nickname and password:
-// visitors from outside cannot write to the database.
+// The author's globe lives in the artifact's database. Anyone else gets their own on the server, under a nickname and password.
 let places = [], ready = false, mode = '', me = null, session = 0;
 const pending = new Map(), writes = new Map(), gone = new Set();
 const capability = name => window.claude && window.claude.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
@@ -2626,9 +2654,9 @@ const valid = p => p && typeof p.city === 'string' && typeof p.lat === 'number' 
 const readLocal = () => { try { return JSON.parse(localStorage.getItem('globe.places') || '[]').filter(valid); } catch { return []; } };
 const saveLocal = () => { try { localStorage.setItem('globe.places', JSON.stringify(places)); } catch {} };
 
-// Guests on this device: { users: { id: { name, iv, data } } }. The id and the key both come from nickname + password,
-// so the same nickname with another password is another globe, and the places can't be read without the password.
-const ACCOUNTS = 'globe.accounts', SESSION = 'globe.session', OLD = 'globe.guests';
+// Globes made in this browser before the accounts moved to the server: { users: { id: { name, iv, data } } }, encrypted with a key
+// made from nickname + password. They are only read, once, when the same nickname and password sign in, and moved to the server.
+const ACCOUNTS = 'globe.accounts', OLD = 'globe.guests';
 let memory = { users: {} };
 const canStore = (() => { try { localStorage.setItem('globe.test', '1'); localStorage.removeItem('globe.test'); return true; } catch { return false; } })();
 const b64 = bytes => btoa(String.fromCharCode(...bytes)), unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
@@ -2650,19 +2678,106 @@ async function unlock(record, raw) {
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(record.iv) }, await aes(raw), unb64(record.data));
   return JSON.parse(new TextDecoder().decode(plain)).filter(valid);
 }
-let saving = Promise.resolve();
-function saveGuest() {
-  if (!me) return saving;
-  const who = me, body = new TextEncoder().encode(JSON.stringify(places));
-  return saving = saving.then(async () => {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(who.raw), body));
-    let text = ''; for (const b of data) text += String.fromCharCode(b);
-    const d = accounts();
-    d.users[who.id] = { name: who.name, iv: b64(iv), data: btoa(text) };
-    if (!writeAccounts(d)) toast('Не удалось сохранить: в браузере нет места');
-  }).catch(err => { console.warn(err); toast('Не удалось сохранить. Попробуй ещё раз'); });
+/* ---------- the account on the server ---------- */
+// The globe lives in the database on the server, under a nickname and password, so it opens on every device.
+// This browser keeps a copy of the last globe: it opens without a connection, and changes made offline are sent later.
+const CACHE = 'globe.c.', LAST = 'globe.last', NICKS = 'globe.nicks';
+const sync = { rev: 0, base: new Set(), ver: 0, saved: 0, job: null, timer: 0, tries: 0, warned: false, pulled: 0 };
+const lowNick = n => String(n).normalize('NFKC').toLowerCase().replace(/ё/g, 'е');
+async function api(method, path, body) {
+  let res;
+  try {
+    res = await fetch(path, { method, credentials: 'same-origin', cache: 'no-store', headers: body ? { 'X-Globe': '1', 'Content-Type': 'application/json' } : { 'X-Globe': '1' }, body: body ? JSON.stringify(body) : undefined });
+  } catch { return { ok: false, status: 0, data: null, away: true }; }
+  let data = null; try { data = await res.json(); } catch {}
+  // no connection, the server is down, or this page has no server behind it (a preview, a saved copy)
+  return { ok: res.ok, status: res.status, data, away: !data || res.status >= 500 };
 }
+const plain = p => ({ id: p.id, city: p.city, country: p.country || '', cc: p.cc || '', lat: p.lat, lon: p.lon, at: p.at || 0 });
+const withId = p => (p.id ? p : { ...p, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) });
+function readCache(nick) {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE + lowNick(nick)));
+    return c && Array.isArray(c.places) ? { nick: c.nick, rev: +c.rev || 0, dirty: !!c.dirty, base: Array.isArray(c.base) ? c.base : [], places: c.places.filter(valid) } : null;
+  } catch { return null; }
+}
+function writeCache() {
+  if (!me || mode !== 'guest') return;
+  try {
+    localStorage.setItem(CACHE + lowNick(me.name), JSON.stringify({ nick: me.name, rev: sync.rev, base: [...sync.base], dirty: sync.ver !== sync.saved, places }));
+    localStorage.setItem(LAST, me.name);
+  } catch {}
+}
+function remember(nick) {
+  try {
+    const all = JSON.parse(localStorage.getItem(NICKS) || '[]').filter(n => typeof n === 'string' && lowNick(n) !== lowNick(nick));
+    localStorage.setItem(NICKS, JSON.stringify([...all, nick].slice(-6)));
+  } catch {}
+}
+// base: what the server had when this device last synced; mine: what is here now; theirs: what the server has now
+function mergeLists(base, mine, theirs) {
+  const had = new Set(base), now = new Set(mine.map(p => p.id));
+  const out = theirs.filter(p => !(had.has(p.id) && !now.has(p.id)));   // deleted here since the last sync
+  const ids = new Set(out.map(p => p.id));
+  for (const p of mine) if (!had.has(p.id) && !ids.has(p.id)) out.push(p);   // added here since the last sync
+  return out;
+}
+function queueSave() {
+  if (!me || mode !== 'guest') return;
+  sync.ver++; sync.tries = 0; writeCache();
+  clearTimeout(sync.timer); sync.timer = setTimeout(push, 600);
+}
+function retryLater() {
+  const wait = [4, 12, 30, 90, 180][Math.min(sync.tries++, 4)];
+  clearTimeout(sync.timer); sync.timer = setTimeout(push, wait * 1000);
+  if (!sync.warned) { sync.warned = true; toast('Нет связи. Сохраню, как только она появится'); }
+}
+function push() {
+  clearTimeout(sync.timer);
+  if (!me || mode !== 'guest' || sync.ver === sync.saved) return Promise.resolve();
+  if (sync.job) return sync.job;
+  const who = session;
+  return sync.job = (async () => {
+    try {
+      while (me && who === session && sync.ver !== sync.saved) {
+        const ver = sync.ver, sent = places.map(plain);
+        const r = await api('PUT', '/api/places', { places: sent, rev: sync.rev });
+        if (who !== session) return;
+        if (r.ok) {
+          sync.rev = r.data.rev; sync.base = new Set(sent.map(p => p.id)); sync.saved = ver; sync.tries = 0;
+          if (sync.warned) { sync.warned = false; toast('Сохранено'); }
+          writeCache(); continue;
+        }
+        if (r.status === 409 && r.data && Array.isArray(r.data.places)) {
+          // another device saved first: take its list and lay this device's changes on top
+          const theirs = r.data.places.filter(valid), before = places.length;
+          places = mergeLists([...sync.base], places, theirs);
+          sync.rev = r.data.rev; sync.base = new Set(theirs.map(p => p.id));
+          if (places.length === theirs.length && places.every(p => sync.base.has(p.id))) sync.saved = sync.ver; else sync.ver++;
+          if (places.length !== before) toast('Подтянул места с другого устройства');
+          refresh(); kick(); writeCache(); continue;
+        }
+        if (r.status === 401) return signedOut('Вход закончился. Войди снова: несохранённые места не пропадут.');
+        if (r.away) return retryLater();
+        toast(r.status === 413 ? 'Не удалось сохранить: слишком много мест' : 'Не удалось сохранить. Попробуй ещё раз');
+        return;
+      }
+    } finally { sync.job = null; }
+  })();
+}
+// when the page comes back to the front, pick up what another device has saved since
+async function pull() {
+  if (!me || mode !== 'guest' || sync.job || sync.ver !== sync.saved || Date.now() - sync.pulled < 20000) return;
+  sync.pulled = Date.now();
+  const who = session, r = await api('GET', '/api/me');
+  if (who !== session || !me || sync.ver !== sync.saved) return;
+  if (r.status === 401) return signedOut('Вход закончился. Войди снова.');
+  if (!r.ok || !r.data || !Array.isArray(r.data.places) || r.data.rev === sync.rev) return;
+  places = r.data.places.filter(valid); sync.rev = r.data.rev; sync.base = new Set(places.map(p => p.id));
+  refresh(); kick(); writeCache();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pull(); if (sync.ver !== sync.saved) push(); } });
+addEventListener('online', () => { sync.tries = 0; push(); });
 
 function arrive() {
   // on the first load, turn the globe to the newest place
@@ -2684,63 +2799,157 @@ function showGate(on) {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     $('toast').hidden = true; fly = null; inertia = null; view.zoom = 1;
     $('nick').value = $('pass').value = ''; gateNote();
-    if (!canStore) $('fine').textContent = 'Этот браузер не даёт ничего сохранять: после закрытия страницы глобус сбросится.';
     const box = $('known'); box.textContent = '';
-    const all = [...Object.values(oldGuests().users), ...Object.values(accounts().users)];
-    const names = [...new Set(all.map(u => u && u.name).filter(n => typeof n === 'string'))].slice(-6);
+    let used = []; try { used = JSON.parse(localStorage.getItem(NICKS) || '[]'); } catch {}
+    const old = [...Object.values(oldGuests().users), ...Object.values(accounts().users)];   // globes made here before the server
+    const names = [...new Map([...old.map(u => u && u.name), ...used].filter(n => typeof n === 'string' && n).map(n => [lowNick(n), n])).values()].slice(-6);
     if (names.length) box.append(el('small', '', 'Уже на этом устройстве:'));
     for (const n of names) { const b = el('button', '', n); b.type = 'button'; b.onclick = () => { $('nick').value = n; gateNote(); $('pass').focus(); }; box.append(b); }
     box.hidden = !names.length;
   }
   locate(); kick();
 }
-function enter(who, list) {
+function enter(who, list, rev, base, dirty) {
   clearGlobe();
   me = who; places = list; ready = true;
-  // stay signed in until the tab is closed
-  try { sessionStorage.setItem(SESSION, JSON.stringify(who)); } catch {}
+  sync.rev = rev; sync.base = new Set(base); sync.ver = dirty ? 1 : 0; sync.saved = 0; sync.tries = 0; sync.warned = false; sync.pulled = Date.now();
+  remember(who.name); writeCache();
   $('who').hidden = false; $('who').querySelector('span').textContent = me.name;
-  $('who').setAttribute('aria-label', 'Выйти или сменить глобус, сейчас ' + me.name);
+  $('who').setAttribute('aria-label', 'Аккаунт ' + me.name + ': выйти или удалить');
   showGate(false); refresh(); arrive(); kick();
 }
-function signOut() {
-  try { sessionStorage.removeItem(SESSION); } catch {}
+// the server's list, merged with changes this device has not sent yet
+function open(nick, list, rev) {
+  list = list.filter(valid);
+  const base = list.map(p => p.id), cache = readCache(nick);
+  let mine = list, dirty = false;
+  if (cache && cache.dirty) {
+    mine = mergeLists(cache.base, cache.places, list);
+    const had = new Set(base);
+    dirty = mine.length !== list.length || mine.some(p => !had.has(p.id));
+  }
+  enter({ name: nick }, mine, rev, base, dirty);
+  if (dirty) push();
+}
+function signedOut(text) {
+  try { localStorage.removeItem(LAST); } catch {}
+  clearGlobe(); me = null; refresh(); showGate(true);
+  if (text) gateNote(text);
+}
+async function signOut() {
+  if (!me) return;
+  const nick = me.name;
+  hideAccount();
+  if (sync.ver !== sync.saved) await Promise.race([push(), new Promise(r => setTimeout(r, 3000))]);
+  const unsaved = sync.ver !== sync.saved;
+  await Promise.race([api('POST', '/api/logout'), new Promise(r => setTimeout(r, 1500))]);
+  try { localStorage.removeItem(LAST); if (!unsaved) localStorage.removeItem(CACHE + lowNick(nick)); } catch {}
   clearGlobe(); me = null; refresh(); showGate(true);
 }
 async function startGuest() {
   mode = 'guest';
-  try {
-    const who = JSON.parse(sessionStorage.getItem(SESSION)), record = who && accounts().users[who.id];
-    if (record) { const list = await unlock(record, who.raw); if (mode === 'guest') enter(who, list); return; }
-  } catch (err) { console.warn(err); }
-  if (mode === 'guest') showGate(true);
+  const r = await api('GET', '/api/me');
+  if (mode !== 'guest') return;
+  if (r.ok && r.data && r.data.user) return open(r.data.user.nick, r.data.places || [], r.data.rev || 0);
+  if (r.status === 401) return showGate(true);
+  // no connection: the last globe from this device opens, and what changes in it is sent later
+  let last = null; try { last = readCache(localStorage.getItem(LAST) || ''); } catch {}
+  if (last) {
+    enter({ name: last.nick }, last.places, last.rev, last.base, last.dirty);
+    toast('Нет связи. Показываю последнее сохранённое');
+    sync.warned = true; if (last.dirty) retryLater(); else pullSoon();
+    return;
+  }
+  showGate(true); gateNote('Нет связи с сервером. Проверь интернет и обнови страницу.');
 }
+// once the connection is back, the page asks the server which version is the newest
+function pullSoon() { sync.pulled = 0; setTimeout(pull, 8000); addEventListener('online', () => { sync.pulled = 0; pull(); }, { once: true }); }
 let fresh = '';  // the nickname and password for which a new globe was offered
 function gateNote(text) { $('gatenote').textContent = text || ''; $('gatenote').hidden = !text; $('go').textContent = 'Войти или создать глобус'; fresh = ''; locate(); kick(); }
+// globes made in this browser before the accounts moved to the server: the same nickname and password opens them once more
+async function oldGlobe(name, pass) {
+  const out = { list: [], forget() {} };
+  try {
+    const a = accounts(), o = oldGuests(), k = '@' + name.toLowerCase(), had = Object.hasOwn(o.users, k) ? o.users[k] : null;
+    if (!Object.keys(a.users).length && !had) return out;
+    if (!(window.crypto && crypto.subtle)) return out;
+    const keys = await derive(name, pass), record = a.users[keys.id];
+    let list = [];
+    if (record) list = list.concat(await unlock(record, keys.raw));
+    if (had && Array.isArray(had.places)) list = list.concat(had.places.filter(valid));
+    out.list = list.map(withId);
+    out.forget = () => {
+      try {
+        if (record) { const d = accounts(); delete d.users[keys.id]; writeAccounts(d); }
+        if (had) { const d = oldGuests(); delete d.users[k]; localStorage.setItem(OLD, JSON.stringify(d)); }
+      } catch {}
+    };
+  } catch (err) { console.warn(err); }
+  return out;
+}
+const WHY = {
+  bad_nick: 'Ник: от 2 до 20 знаков, без « < > & " \' / \\ ».',
+  bad_password: 'Пароль: от 6 до 100 знаков, и он не должен совпадать с ником.',
+  wrong: 'Пароль не подходит к этому нику. Проверь его.',
+  too_many: 'Слишком много попыток. Подожди несколько минут.',
+  taken: 'Этот ник только что заняли. Придумай другой.',
+};
 async function signIn() {
   const name = $('nick').value.trim().replace(/\s+/g, ' '), pass = $('pass').value;
   if (name.length < 2) { gateNote('В нике нужно хотя бы два символа.'); return $('nick').focus(); }
   if (pass.length < 6) { gateNote('В пароле нужно хотя бы 6 символов.'); return $('pass').focus(); }
-  if (!(window.crypto && crypto.subtle)) return gateNote('Этот браузер не умеет шифровать данные. Открой ссылку в другом.');
   $('go').disabled = true;
   try {
-    await saving;
-    const keys = await derive(name, pass), record = accounts().users[keys.id];
+    const key = lowNick(name) + '\n' + pass;
+    const r = await api('POST', '/api/enter', { nick: name, password: pass, create: fresh === key });
     if (mode !== 'guest') return;
-    if (record) return enter({ ...keys, name: record.name }, await unlock(record, keys.raw));
-    // nothing under this pair: ask before creating, it may be a typo
-    if (fresh !== keys.id) {
-      const taken = Object.values(accounts().users).some(u => u.name.toLowerCase() === name.toLowerCase());
-      gateNote(taken ? 'Пароль не подходит к глобусу с этим ником. Проверь его или создай отдельный глобус с тем же ником.' : 'На этом устройстве такого глобуса ещё нет. Проверь ник и пароль или создай новый.');
-      fresh = keys.id; $('go').textContent = 'Создать новый глобус';
+    if (r.ok && r.data && r.data.user) {
+      // a browser that refuses cookies would lose the sign-in at the first save
+      if ((await api('GET', '/api/me')).status === 401) return gateNote('Браузер не принимает cookie, а без них вход не держится. Разреши их для этого сайта.');
+      const old = await oldGlobe(name, pass);
+      if (mode !== 'guest') return;
+      open(r.data.user.nick, r.data.places || [], r.data.rev || 0);
+      if (r.data.created) toast('Глобус создан. Теперь он открывается с любого устройства');
+      if (old.list.length) {
+        let added = 0;
+        for (const p of old.list) if (!places.some(q => q.id === p.id || (q.cc === p.cc && km(q, p) < 8))) { places.push(p); added++; }
+        if (added) { refresh(); arrive(); kick(); queueSave(); await push(); toast('Перенёс сюда места, которые были в этом браузере: ' + added); }
+        if (sync.ver === sync.saved) old.forget();
+      }
       return;
     }
-    const old = oldGuests(), k = '@' + name.toLowerCase(), had = Object.hasOwn(old.users, k) ? old.users[k] : null;
-    enter({ ...keys, name }, had && Array.isArray(had.places) ? had.places.filter(valid) : []);
-    await saveGuest();
-    if (had && accounts().users[keys.id]) { delete old.users[k]; try { localStorage.setItem(OLD, JSON.stringify(old)); } catch {} }
+    if (r.status === 404 && r.data && r.data.error === 'no_user') {
+      // nothing under this nickname: ask before creating, it may be a typo
+      gateNote('Такого ника ещё нет. Создать новый глобус с ником «' + name + '» и этим паролем? Если опечатался, поправь ник и нажми снова.');
+      fresh = key; $('go').textContent = 'Создать новый глобус';
+      return;
+    }
+    if (r.data && WHY[r.data.error]) return gateNote(WHY[r.data.error]);
+    gateNote(r.away ? 'Нет связи с сервером. Попробуй ещё раз через минуту.' : 'Не получилось войти. Попробуй ещё раз.');
   } catch (err) { console.warn(err); gateNote('Не получилось войти. Попробуй ещё раз.'); }
   finally { $('go').disabled = false; }
+}
+function acctNote(text) { $('acctnote').textContent = text || ''; $('acctnote').hidden = !text; }
+function showAccount() {
+  if (!me) return;
+  $('accth').textContent = me.name;
+  $('acctform').hidden = true; $('acctdel').setAttribute('aria-expanded', 'false'); $('acctpass').value = ''; acctNote();
+  $('acct').hidden = false; $('acctout').focus();
+}
+function hideAccount() { $('acct').hidden = true; $('acctpass').value = ''; }
+async function deleteAccount() {
+  const pass = $('acctpass').value;
+  if (pass.length < 6) return acctNote('Введи пароль от этого аккаунта.');
+  $('acctsure').disabled = true; acctNote();
+  const nick = me && me.name, r = await api('DELETE', '/api/me', { password: pass });
+  $('acctsure').disabled = false;
+  if (!r.ok) return acctNote(r.data && WHY[r.data.error] ? WHY[r.data.error] : r.away ? 'Нет связи с сервером. Попробуй ещё раз.' : 'Не получилось удалить. Попробуй ещё раз.');
+  try {
+    localStorage.removeItem(CACHE + lowNick(nick)); localStorage.removeItem(LAST);
+    const left = JSON.parse(localStorage.getItem(NICKS) || '[]').filter(n => lowNick(n) !== lowNick(nick));
+    localStorage.setItem(NICKS, JSON.stringify(left));
+  } catch {}
+  hideAccount(); clearGlobe(); me = null; refresh(); showGate(true); gateNote('Аккаунт удалён. Все его места стёрты с сервера.');
 }
 function startOwner() {
   if (mode === 'owner') return;
@@ -2770,7 +2979,7 @@ function startOwner() {
 // writes to one document go one after another
 function queue(id, job) { const next = (writes.get(id) || Promise.resolve()).then(job, job); writes.set(id, next); return next; }
 function persist(p) {
-  if (mode !== 'owner') return saveGuest();
+  if (mode !== 'owner') return queueSave();
   queue(p.id, async () => {
     const db = await dbP;
     if (!db) return saveLocal();
@@ -2783,7 +2992,7 @@ function persist(p) {
   });
 }
 function erase(p) {
-  if (mode !== 'owner') return saveGuest();
+  if (mode !== 'owner') return queueSave();
   queue(p.id, async () => {
     const db = await dbP;
     if (!db) return saveLocal();
@@ -3369,7 +3578,17 @@ $('enter').addEventListener('submit', e => {
 });
 for (const id of ['nick', 'pass']) $(id).addEventListener('input', () => { if (!$('gatenote').hidden) gateNote(); });
 $('nick').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('pass').value) { e.preventDefault(); $('pass').focus(); } });
-$('who').onclick = signOut;
+$('who').onclick = showAccount;
+$('acctout').onclick = signOut;
+$('acctclose').onclick = hideAccount;
+$('acct').addEventListener('click', e => { if (e.target === $('acct')) hideAccount(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('acct').hidden) hideAccount(); });
+$('acctdel').onclick = () => {
+  const open = $('acctform').hidden;
+  $('acctform').hidden = !open; $('acctdel').setAttribute('aria-expanded', String(open)); acctNote();
+  if (open) $('acctpass').focus();
+};
+$('acctform').addEventListener('submit', e => { e.preventDefault(); deleteAccount(); });
 // the author never sees the entry screen; if the answer comes late, the page switches over
 Promise.race([ownerP, new Promise(r => setTimeout(() => r(false), 2500))]).then(own => { if (own) startOwner(); else if (!mode) startGuest(); });
 ownerP.then(own => { if (own) startOwner(); });
