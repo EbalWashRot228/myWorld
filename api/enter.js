@@ -1,4 +1,5 @@
-// POST /api/enter { nick, password, create? } — вход или создание глобуса
+// POST /api/enter { nick, password } — вход; с register: true — новый аккаунт (занятый ник → 409, даже если пароль подошёл бы).
+// create: true — прежний запрос «войти или создать», его ещё шлют страницы, открытые до обновления
 import { route, json, readJson, clientIp, HttpError } from './_lib/http.js';
 import { sql } from './_lib/db.js';
 import { cleanNick, nickKey, cleanPassword, hashPassword, verifyPassword, startSession, hit, counts, forget, tooMany, sweep } from './_lib/auth.js';
@@ -21,6 +22,7 @@ export default route(['POST'], async request => {
   const found = (await sql('select id, nick, pass_hash, places, rev from users where nick_key = $1', [key])).rows[0];
 
   if (found) {
+    if (body.register === true) throw new HttpError(409, 'taken');
     if (!(await verifyPassword(pass, found.pass_hash))) {
       await hit(failIp, 900);
       await hit(failNick, 3600);
@@ -31,7 +33,7 @@ export default route(['POST'], async request => {
     return json({ ok: true, created: false, user: { nick: found.nick }, places: parsePlaces(found.places), rev: +found.rev }, 200, [cookie]);
   }
 
-  if (body.create !== true) throw new HttpError(404, 'no_user');
+  if (body.create !== true && body.register !== true) throw new HttpError(404, 'no_user');
   if ((await hit('new:' + ip, 3600)) > 5) throw tooMany();
   const now = new Date().toISOString();
   let id;

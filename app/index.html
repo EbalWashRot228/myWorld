@@ -35,7 +35,7 @@ button{cursor:pointer}
 
 <style>
 #top{position:fixed;left:0;right:0;top:0;z-index:3;padding:12px 14px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none}
-#top>form,#top>ul,.round{pointer-events:auto}
+#top>form,#top>ul,#openform,.round{pointer-events:auto}
 header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:6px 8px 6px 12px}
 header h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em}
 .sub{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;color:var(--text2);font-size:13px;font-variant-numeric:tabular-nums}
@@ -43,7 +43,12 @@ header h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em}
 #who span{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tools{display:flex;gap:8px}
 .round{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
-#form{border-radius:22px;padding:4px 8px 8px}
+#form{position:relative;border-radius:22px;padding:4px 8px 8px}
+#openform{align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 12px;border-radius:22px;font-size:16px;font-weight:600}
+#openform i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font:600 18px/1 var(--font)}
+#openform:active{filter:brightness(.85)}
+#closeform{position:absolute;right:4px;top:4px;width:44px;height:44px;color:var(--text2);font-size:15px}
+#city{margin-right:36px}
 .row{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px}
 .row+.row{border-top:.5px solid var(--line)}
 .row span{width:64px;flex:none;color:var(--text2);font-size:15px}
@@ -75,7 +80,7 @@ header h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em}
   <header>
     <div>
       <h1>Мой глобус</h1>
-      <p class="sub"><button id="who" type="button" hidden><span></span>▾</button><span id="stats">Впиши первый город</span></p>
+      <p class="sub"><button id="who" type="button" hidden><span></span>▾</button><span id="stats">Отметь первый город</span></p>
     </div>
     <div class="tools">
       <button id="friendsbtn" class="round glass" type="button" aria-label="Друзья и рейтинг" hidden>
@@ -92,9 +97,11 @@ header h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em}
       </button></claude-share>
     </div>
   </header>
-  <form id="form" class="glass" autocomplete="off" novalidate>
+  <button id="openform" class="glass" type="button" aria-expanded="false" aria-controls="form"><i aria-hidden="true">+</i>Отметить на глобусе</button>
+  <form id="form" class="glass" autocomplete="off" novalidate hidden>
     <label class="row"><span>Город</span><input id="city" placeholder="Лиссабон" enterkeyhint="go" autocapitalize="words" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false"></label>
     <label class="row"><span>Страна</span><input id="country" placeholder="Португалия" enterkeyhint="go" autocapitalize="words" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false"></label>
+    <button id="closeform" type="button" aria-label="Свернуть">✕</button>
     <button id="add" type="submit">Отметить на глобусе</button>
     <p id="note" role="status" hidden></p>
   </form>
@@ -113,8 +120,6 @@ header h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em}
 header{transition:background .25s;border-radius:18px}
 body.near{--glass:rgba(20,23,31,.86);--text2:rgba(235,235,245,.76)}
 body.near header{background:var(--glass)}
-#form{transition:opacity .25s,visibility .25s}
-@media (max-width:759px){body.streets #form{opacity:0;visibility:hidden}} /* on a phone the streets need the room */
 #layers{position:fixed;z-index:2;transform:translateX(-50%);display:flex;padding:3px;border-radius:22px}
 #layers button{position:relative;min-height:38px;padding:0 clamp(9px,3.4vw,15px);border-radius:19px;font-size:15px;font-weight:600;color:var(--text2)}
 #layers [aria-pressed=true]{background:#f5f5f7;color:#14171f}
@@ -147,6 +152,9 @@ body.gated #layers,body.gated #nav,body.gated #info{visibility:hidden}
 #gate .fine{color:var(--text2);font-size:13px;padding:0 4px}
 #enter{border-radius:22px;padding:4px 8px 8px}
 #go{width:100%;height:46px;margin-top:4px;border-radius:14px;background:var(--blue);color:#fff;font-weight:600;font-size:17px}
+#gatehead{font:700 19px/1.2 var(--display);padding:10px 8px 6px}
+#gateswitch{text-align:center;color:var(--text2);font-size:15px;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+#gateswitch button{min-height:44px;padding:0 6px;color:#4ca7ff;font-size:16px;font-weight:600}
 #go:active{filter:brightness(.85)}
 #gatenote{font-size:14px;color:#ff9f0a;padding:10px 8px 2px}
 #known{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 4px}
@@ -157,13 +165,16 @@ body.gated #top,body.gated #sheet{visibility:hidden}
 </style>
 <div id="gate" hidden>
   <h1>Мой глобус</h1>
-  <p class="say">Отмечай свои страны и города. Войди под своим ником или придумай новый.</p>
-  <form id="enter" class="glass" autocomplete="on" novalidate>
-    <label class="row"><span>Ник</span><input id="nick" maxlength="20" placeholder="придумай никнейм" enterkeyhint="go" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-    <label class="row"><span>Пароль</span><input id="pass" type="password" maxlength="100" placeholder="от 6 символов" enterkeyhint="go" autocomplete="current-password"></label>
-    <button id="go" type="submit">Войти или создать глобус</button>
+  <p class="say" id="gatesay"></p>
+  <form id="enter" class="glass" autocomplete="on" novalidate aria-labelledby="gatehead">
+    <h2 id="gatehead">Вход</h2>
+    <label class="row"><span>Ник</span><input id="nick" maxlength="20" placeholder="твой ник" enterkeyhint="go" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label class="row"><span>Пароль</span><input id="pass" type="password" maxlength="100" placeholder="твой пароль" enterkeyhint="go" autocomplete="current-password"></label>
+    <label class="row" id="againrow" hidden><span>Ещё раз</span><input id="again" type="password" maxlength="100" placeholder="повтори пароль" enterkeyhint="go" autocomplete="new-password"></label>
+    <button id="go" type="submit">Войти</button>
     <p id="gatenote" role="status" hidden></p>
   </form>
+  <p id="gateswitch"><span></span> <button type="button"></button></p>
   <div id="known" hidden></div>
   <p class="fine" id="fine">Глобус хранится на сервере под твоим ником и паролем и открывается на любом устройстве. Пароль не восстановить: почты у нас нет. Не используй пароль от почты или банка.</p>
   <button id="gateinstall" type="button" hidden>Установить как приложение</button>
@@ -2757,6 +2768,7 @@ pc.addEventListener('wheel', e => {
 function step(f) { const c = centre(), z = view.zoom * f; spin = false; touched = true; inertia = null; if (Math.abs(roll()) < .2) flyTo(c, z); else { zoomAt(cx, cy, f); kick(); } }
 
 function tap(x, y) {
+  if (!$('form').hidden) return unfold(false);
   let best = null, reach = 26;
   for (const p of showCities() ? shown() : []) {
     const s = project(p.lat, p.lon);
@@ -2942,13 +2954,13 @@ function showGate(on) {
     $('friendsbtn').hidden = $('friendstab').hidden = true; hideFriends();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     $('toast').hidden = true; fly = null; inertia = null; view.zoom = 1;
-    $('nick').value = $('pass').value = ''; gateNote();
+    $('nick').value = ''; gateMode('login');
     const box = $('known'); box.textContent = '';
     let used = []; try { used = JSON.parse(localStorage.getItem(NICKS) || '[]'); } catch {}
     const old = [...Object.values(oldGuests().users), ...Object.values(accounts().users)];   // globes made here before the server
     const names = [...new Map([...old.map(u => u && u.name), ...used].filter(n => typeof n === 'string' && n).map(n => [lowNick(n), n])).values()].slice(-6);
     if (names.length) box.append(el('small', '', 'Уже на этом устройстве:'));
-    for (const n of names) { const b = el('button', '', n); b.type = 'button'; b.onclick = () => { $('nick').value = n; gateNote(); $('pass').focus(); }; box.append(b); }
+    for (const n of names) { const b = el('button', '', n); b.type = 'button'; b.onclick = () => { gateMode('login'); $('nick').value = n; $('pass').focus(); }; box.append(b); }
     box.hidden = !names.length;
   }
   locate(); kick();
@@ -3008,8 +3020,22 @@ async function startGuest() {
 }
 // once the connection is back, the page asks the server which version is the newest
 function pullSoon() { sync.pulled = 0; setTimeout(pull, 8000); addEventListener('online', () => { sync.pulled = 0; pull(); }, { once: true }); }
-let fresh = '';  // the nickname and password for which a new globe was offered
-function gateNote(text) { $('gatenote').textContent = text || ''; $('gatenote').hidden = !text; $('go').textContent = 'Войти или создать глобус'; fresh = ''; locate(); kick(); }
+function gateNote(text) { $('gatenote').textContent = text || ''; $('gatenote').hidden = !text; locate(); kick(); }
+// two separate screens: signing in never creates an account, and signing up never opens somebody's existing one
+let gate = 'login';
+function gateMode(m) {
+  gate = m; const up = m === 'signup';
+  $('gatehead').textContent = up ? 'Регистрация' : 'Вход';
+  $('gatesay').textContent = up ? 'Придумай ник и пароль: под ними будет храниться твой глобус.' : 'Отмечай свои страны и города на глобусе.';
+  $('go').textContent = up ? 'Зарегистрироваться' : 'Войти';
+  $('nick').placeholder = up ? 'придумай ник' : 'твой ник';
+  $('pass').placeholder = up ? 'от 6 символов' : 'твой пароль'; $('pass').autocomplete = up ? 'new-password' : 'current-password';
+  $('pass').value = $('again').value = ''; $('againrow').hidden = !up;
+  $('gateswitch').querySelector('span').textContent = up ? 'Уже есть аккаунт?' : 'Нет аккаунта?';
+  $('gateswitch').querySelector('button').textContent = up ? 'Войти' : 'Зарегистрировать аккаунт';
+  $('known').hidden = up || !$('known').children.length;
+  gateNote();
+}
 // globes made in this browser before the accounts moved to the server: the same nickname and password opens them once more
 async function oldGlobe(name, pass) {
   const out = { list: [], forget() {} };
@@ -3036,16 +3062,17 @@ const WHY = {
   bad_password: 'Пароль: от 6 до 100 знаков, и он не должен совпадать с ником.',
   wrong: 'Пароль не подходит к этому нику. Проверь его.',
   too_many: 'Слишком много попыток. Подожди несколько минут.',
-  taken: 'Этот ник только что заняли. Придумай другой.',
+  taken: 'Этот ник уже занят. Придумай другой или, если он твой, нажми «Войти» ниже.',
 };
 async function signIn() {
   const name = $('nick').value.trim().replace(/\s+/g, ' '), pass = $('pass').value;
   if (name.length < 2) { gateNote('В нике нужно хотя бы два символа.'); return $('nick').focus(); }
   if (pass.length < 6) { gateNote('В пароле нужно хотя бы 6 символов.'); return $('pass').focus(); }
+  const up = gate === 'signup';
+  if (up && $('again').value !== pass) { gateNote($('again').value ? 'Пароли не совпадают. Введи их ещё раз.' : 'Повтори пароль: восстановить его потом нельзя.'); return $('again').focus(); }
   $('go').disabled = true;
   try {
-    const key = lowNick(name) + '\n' + pass;
-    const r = await api('POST', '/api/enter', { nick: name, password: pass, create: fresh === key });
+    const r = await api('POST', '/api/enter', { nick: name, password: pass, register: up });
     if (mode !== 'guest') return;
     if (r.ok && r.data && r.data.user) {
       // a browser that refuses cookies would lose the sign-in at the first save
@@ -3053,7 +3080,7 @@ async function signIn() {
       const old = await oldGlobe(name, pass);
       if (mode !== 'guest') return;
       open(r.data.user.nick, r.data.places || [], r.data.rev || 0);
-      if (r.data.created) toast('Глобус создан. Теперь он открывается с любого устройства');
+      if (r.data.created) toast('Аккаунт создан. Глобус открывается с любого устройства');
       if (old.list.length) {
         let added = 0;
         for (const p of old.list) if (!places.some(q => q.id === p.id || (q.cc === p.cc && km(q, p) < 8))) { places.push(p); added++; }
@@ -3063,10 +3090,7 @@ async function signIn() {
       return;
     }
     if (r.status === 404 && r.data && r.data.error === 'no_user') {
-      // nothing under this nickname: ask before creating, it may be a typo
-      gateNote('Такого ника ещё нет. Создать новый глобус с ником «' + name + '» и этим паролем? Если опечатался, поправь ник и нажми снова.');
-      fresh = key; $('go').textContent = 'Создать новый глобус';
-      return;
+      return gateNote('Аккаунта с ником «' + name + '» нет. Проверь, нет ли опечатки, или зарегистрируй аккаунт ниже.');
     }
     if (r.data && WHY[r.data.error]) return gateNote(WHY[r.data.error]);
     gateNote(r.away ? 'Нет связи с сервером. Попробуй ещё раз через минуту.' : 'Не получилось войти. Попробуй ещё раз.');
@@ -3150,6 +3174,7 @@ function km(a, b) {
   return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 function add(found) {
+  unfold(false);
   $('city').value = ''; $('country').value = ''; note(); hideSuggest(); picked = null; autoCountry = false;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const same = places.find(p => p.cc === found.cc && km(p, found) < 8);
@@ -3196,10 +3221,10 @@ function refresh() {
   list.scrollTop = keep;
   const n = places.length, m = new Set(places.map(p => p.cc).filter(Boolean)).size;
   const form = { one: 'город', few: 'города', many: 'городов' }[plural.select(n)] || 'города';
-  $('stats').textContent = n ? `${n} ${form} · ${m} из 195 стран` : 'Впиши первый город';
+  $('stats').textContent = n ? `${n} ${form} · ${m} из 195 стран` : 'Отметь первый город';
   const on = shown().length;
   $('empty').hidden = on > 0;
-  if (!on) $('empty').textContent = visiting ? visiting.nick + ' пока ничего не отметил(а).' : ready ? 'Пока пусто. Впиши город сверху, и он появится на глобусе.' : 'Загружаю твои места…';
+  if (!on) $('empty').textContent = visiting ? visiting.nick + ' пока ничего не отметил(а).' : ready ? 'Пока пусто. Нажми «Отметить на глобусе» и впиши город: он появится на глобусе.' : 'Загружаю твои места…';
   $('toggle').hidden = on < 2;
   if (!$('sheet').classList.contains('open')) locate();
   kick();
@@ -3642,6 +3667,17 @@ $('form').addEventListener('submit', async e => {
 });
 
 /* ---------- sheet, buttons, layout ---------- */
+// the city and country fields stay folded into one small button until they are needed
+function unfold(on) {
+  if ($('form').hidden === !on) return;
+  if (!on) { hideSuggest(); note(); if ($('form').contains(document.activeElement)) document.activeElement.blur(); }
+  $('form').hidden = !on; $('openform').hidden = on || !!visiting; $('openform').setAttribute('aria-expanded', String(on));
+  if (on) { setOpen(false); $('city').focus({ preventScroll: true }); }
+  locate(); kick();
+}
+$('openform').onclick = () => unfold(true);
+$('closeform').onclick = () => { unfold(false); $('openform').focus({ preventScroll: true }); };
+$('form').addEventListener('keydown', e => { if (e.key === 'Escape') unfold(false); });
 function setOpen(open) {
   $('sheet').classList.toggle('open', open);
   $('grab').setAttribute('aria-expanded', String(open));
@@ -3664,7 +3700,9 @@ $('north').onclick = () => flyTo(centre(), view.zoom);
 $('info').onclick = () => { const p = shown().find(p => p.id === sel); if (p) flyTo(p, Math.max(view.zoom, streetZ())); };
 
 function locate() {
-  const form = $(visiting ? 'visit' : 'form').getBoundingClientRect(), sheet = $('sheet');
+  // on a phone the open form lies over the globe, so the globe does not jump when it unfolds
+  const box = $(visiting ? 'visit' : $('form').hidden ? 'openform' : 'form').getBoundingClientRect(), sheet = $('sheet');
+  const form = W < 760 && !$('form').hidden ? { bottom: box.top + 44 } : box;
   if (W >= 760) {
     sheet.style.top = (form.bottom + 12) + 'px';
     cx = (400 + W) / 2; cy = H / 2;
@@ -3724,7 +3762,8 @@ $('enter').addEventListener('submit', e => {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   signIn();
 });
-for (const id of ['nick', 'pass']) $(id).addEventListener('input', () => { if (!$('gatenote').hidden) gateNote(); });
+$('gateswitch').querySelector('button').onclick = () => gateMode(gate === 'login' ? 'signup' : 'login');
+for (const id of ['nick', 'pass', 'again']) $(id).addEventListener('input', () => { if (!$('gatenote').hidden) gateNote(); });
 $('nick').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('pass').value) { e.preventDefault(); $('pass').focus(); } });
 // install as an app: Chrome/Edge/Android give an install prompt, iPhone and iPad only have the Share menu
 const standaloneMq = matchMedia('(display-mode: standalone)');
@@ -3910,7 +3949,7 @@ $('frtablist').onclick = () => frTab('list');
 /* a friend's globe: the same globe, drawn from the friend's list, nothing in it can be changed */
 function syncVisit() {
   const v = visiting;
-  $('form').hidden = !!v; $('visit').hidden = !v; $('friendstab').classList.toggle('on', !!v);
+  unfold(false); $('openform').hidden = !!v; $('visit').hidden = !v; $('friendstab').classList.toggle('on', !!v);
   $('listname').textContent = v ? 'Места: ' + v.nick : 'Мои места';
   $('sheet').setAttribute('aria-label', v ? 'Места друга' : 'Мои места');
   if (!v) return;

@@ -32,14 +32,14 @@ def toast_text(pg): return pg.locator('#toast span').inner_text() if pg.locator(
 def note(pg): return pg.locator('#gatenote').inner_text() if pg.locator('#gatenote').is_visible() else ''
 
 def sign_in(pg, nick, pw, expect_create=False):
+    if expect_create: pg.click('#gateswitch button')
     pg.fill('#nick', nick); pg.fill('#pass', pw)
+    if expect_create: pg.fill('#again', pw)
     pg.click('#go')
-    if expect_create:
-        pg.wait_for_function("document.querySelector('#go').textContent.includes('Создать')")
-        pg.click('#go')
     pg.wait_for_selector('#gate', state='hidden', timeout=8000)
 
 def add_city(pg, city, country):
+    if pg.locator('#openform').is_visible(): pg.click('#openform')
     pg.fill('#city', city); pg.fill('#country', country)
     with pg.expect_response(lambda r: '/api/places' in r.url and r.request.method == 'PUT' and r.status != 308, timeout=8000) as info:
         pg.click('#add')
@@ -67,12 +67,26 @@ with sync_playwright() as p:
 
     # --- создание
     pg.fill('#nick', 'Тест Один'); pg.fill('#pass', 'test-pass-123'); pg.click('#go')
-    pg.wait_for_function("document.querySelector('#go').textContent.includes('Создать')")
-    ok('Такого ника ещё нет' in note(pg), 'неизвестный ник: спрашивает, создавать ли', note(pg))
-    pg.click('#go')
+    pg.wait_for_function("document.querySelector('#gatenote').textContent.includes('Аккаунта с ником')")
+    ok(pg.locator('#go').inner_text() == 'Войти', 'вход с неизвестным ником: ошибка, аккаунт не создаётся', note(pg))
+    pg.click('#go'); time.sleep(.6)
+    ok(gate_visible(pg), 'и второе нажатие «Войти» его тоже не создаёт')
+    ok('Зарегистрировать аккаунт' in pg.locator('#gateswitch').inner_text() and not pg.locator('#again').is_visible(), 'внизу «Зарегистрировать аккаунт»')
+    pg.click('#gateswitch button')
+    ok(pg.locator('#gatehead').inner_text() == 'Регистрация' and pg.input_value('#nick') == 'Тест Один', 'экран регистрации, ник сохранился')
+    pg.fill('#pass', 'test-pass-123'); pg.fill('#again', 'test-pass-124'); pg.click('#go')
+    ok('не совпадают' in note(pg), 'разные пароли не проходят', note(pg))
+    pg.fill('#again', 'test-pass-123'); pg.screenshot(path='/tmp/e2e-signup.png'); pg.click('#go')
     pg.wait_for_selector('#gate', state='hidden', timeout=8000)
     ok(pg.locator('#who span').inner_text() == 'Тест Один', 'вошёл: ник показан под заголовком')
-    ok('Глобус создан' in toast_text(pg), 'сообщение о создании', toast_text(pg))
+    ok(pg.locator('#openform').is_visible() and not pg.locator('#form').is_visible() and pg.locator('#openform').bounding_box()['height'] < 50, 'форма свёрнута в маленькую кнопку')
+    pg.screenshot(path='/tmp/e2e-fold.png'); cy0 = pg.evaluate('cy')
+    pg.click('#openform')
+    ok(pg.locator('#form').is_visible() and pg.evaluate("document.activeElement.id") == 'city' and pg.evaluate('cy') == cy0, 'раскрылась, курсор в «Город», глобус не прыгает')
+    pg.fill('#city', 'Лис'); time.sleep(.6); pg.screenshot(path='/tmp/e2e-unfold.png')
+    pg.click('#closeform'); ok(not pg.locator('#form').is_visible() and not pg.locator('#suggest').is_visible(), 'крестик сворачивает вместе с подсказками')
+    pg.click('#openform'); pg.mouse.click(195, 560); ok(not pg.locator('#form').is_visible(), 'касание глобуса тоже сворачивает'); pg.evaluate("$('city').value=''")
+    ok('Аккаунт создан' in toast_text(pg), 'сообщение о создании', toast_text(pg))
     st, data = me(pg)
     ok(st == 200 and data['user']['nick'] == 'Тест Один' and data['places'] == [], 'на сервере пустой глобус', data)
 
@@ -97,6 +111,9 @@ with sync_playwright() as p:
     pg2.fill('#nick', 'тест один'); pg2.fill('#pass', 'неверный-пароль'); pg2.click('#go')
     pg2.wait_for_function("document.querySelector('#gatenote') && !document.querySelector('#gatenote').hidden")
     ok('не подходит' in note(pg2), 'неверный пароль: понятное сообщение', note(pg2))
+    pg2.click('#gateswitch button'); pg2.fill('#nick', 'тест один'); pg2.fill('#pass', 'test-pass-123'); pg2.fill('#again', 'test-pass-123'); pg2.click('#go')
+    pg2.wait_for_function("document.querySelector('#gatenote').textContent.includes('занят')")
+    ok(gate_visible(pg2), 'зарегистрировать занятый ник нельзя'); pg2.click('#gateswitch button')
     sign_in(pg2, 'тест один', 'test-pass-123')
     ok(pg2.locator('#list li').count() == 1 and pg2.locator('#who span').inner_text() == 'Тест Один', 'на втором устройстве вход (ник без учёта регистра), город виден')
     add_city(pg2, 'Токио', 'Япония')
@@ -119,7 +136,7 @@ with sync_playwright() as p:
 
     # --- без сети: сохранится позже
     ctx1.set_offline(True)
-    pg.fill('#city', 'Берлин'); pg.fill('#country', 'Германия'); pg.click('#add')
+    pg.click('#openform'); pg.fill('#city', 'Берлин'); pg.fill('#country', 'Германия'); pg.click('#add')
     pg.wait_for_function("document.querySelector('#toast') && document.querySelector('#toast').textContent.includes('Нет связи')", timeout=8000)
     ok(pg.locator('#list li').count() == 4, 'без сети город всё равно отмечается на глобусе')
     cache = pg.evaluate("JSON.parse(localStorage.getItem('globe.c.' + 'тест один'))")
@@ -160,8 +177,7 @@ with sync_playwright() as p:
     ok(seeded == 1, 'подготовили старый локальный глобус')
     pg3.reload(wait_until='load'); pg3.wait_for_selector('#gate', state='visible')
     ok(pg3.locator('#known button').count() == 1 and pg3.locator('#known button').inner_text() == 'Старый', 'старый ник предложен подсказкой')
-    pg3.fill('#nick', 'Старый'); pg3.fill('#pass', 'old-pass-123'); pg3.click('#go')
-    pg3.wait_for_function("document.querySelector('#go').textContent.includes('Создать')")
+    pg3.click('#gateswitch button'); pg3.fill('#nick', 'Старый'); pg3.fill('#pass', 'old-pass-123'); pg3.fill('#again', 'old-pass-123')
     with pg3.expect_response(lambda r: '/api/places' in r.url and r.request.method == 'PUT' and r.status != 308, timeout=15000):
         pg3.click('#go')
     pg3.wait_for_function("document.querySelectorAll('#list li').length === 2", timeout=8000)
@@ -178,8 +194,8 @@ with sync_playwright() as p:
     pg3.wait_for_selector('#gate', state='visible', timeout=8000)
     ok('Аккаунт удалён' in note(pg3), 'после удаления — экран входа с пояснением', note(pg3))
     pg3.fill('#nick', 'Старый'); pg3.fill('#pass', 'old-pass-123'); pg3.click('#go')
-    pg3.wait_for_function("document.querySelector('#go').textContent.includes('Создать')")
-    ok(True, 'удалённого ника больше нет: предлагает создать заново')
+    pg3.wait_for_function("document.querySelector('#gatenote').textContent.includes('Аккаунта с ником')")
+    ok(True, 'удалённого ника больше нет')
 
     print('JS-ошибки:', [e for e in errors if 'Карта' not in e][:6])
     b.close()

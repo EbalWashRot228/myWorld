@@ -54,6 +54,15 @@ ok(r.status === 401 && r.data.error === 'auth', 'me без cookie → 401', r);
 r = await call('me', 'GET', undefined, { cookie: 'gsid=' + 'x'.repeat(43) });
 ok(r.status === 401, 'me с чужим ключом → 401');
 
+// отдельная регистрация
+r = await call('enter', 'POST', { nick: 'маша', password: 'secret123', register: true });
+ok(r.status === 409 && r.data.error === 'taken' && !r.cookie, 'регистрация на занятый ник → «занят», даже с верным паролем', r);
+r = await call('enter', 'POST', { nick: 'Новенький', password: 'secret123', register: true }, { ip: '10.9.9.1' });
+ok(r.status === 200 && r.data.created && r.cookie, 'регистрация создаёт аккаунт и сразу впускает', r);
+r = await call('enter', 'POST', { nick: 'Новенький', password: 'secret123', register: false }, { ip: '10.9.9.1' });
+ok(r.status === 200 && !r.data.created, 'потом вход с первого раза', r);
+mock.db.prepare("delete from users where nick_key = 'новенький'").run();
+
 // ник без учёта регистра, ё/е и пробелов; неправильный пароль
 r = await call('enter', 'POST', { nick: '  МАША ', password: 'wrongpass' });
 ok(r.status === 401 && r.data.error === 'wrong', 'другой регистр = тот же ник; чужой пароль → 401', r);

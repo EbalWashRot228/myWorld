@@ -31,11 +31,11 @@ def vis(pg, sel): return pg.locator(sel).is_visible()
 
 def sign_up(pg, nick, pw):
     pg.goto(BASE + '/app/', wait_until='load'); pg.wait_for_selector('#gate', state='visible', timeout=8000)
-    pg.fill('#nick', nick); pg.fill('#pass', pw); pg.click('#go')
-    pg.wait_for_function("document.querySelector('#go').textContent.includes('Создать')"); pg.click('#go')
+    pg.click('#gateswitch button'); pg.fill('#nick', nick); pg.fill('#pass', pw); pg.fill('#again', pw); pg.click('#go')
     pg.wait_for_selector('#gate', state='hidden', timeout=8000)
 
 def add_city(pg, city, country):
+    if pg.locator('#openform').is_visible(): pg.click('#openform')
     pg.fill('#city', city); pg.fill('#country', country)
     with pg.expect_response(lambda r: '/api/places' in r.url and r.request.method == 'PUT' and r.status != 308, timeout=8000) as info:
         pg.click('#add')
@@ -92,10 +92,10 @@ with sync_playwright() as p:
     ok(txt(fa, '#visitname') == 'Фома' and '2 города · 2 страны' in txt(fa, '#visitstats'), 'открылся глобус Фомы', txt(fa, '#visit'))
     names = [x.inner_text() for x in fa.locator('#list .name').all()]
     ok(sorted(names) == ['Мадрид', 'Париж'] and txt(fa, '#listname') == 'Места: Фома', 'в списке места Фомы', names)
-    ok(fa.locator('#list .del').count() == 0 and not vis(fa, '#form'), 'чужое нельзя удалить и добавить')
+    ok(fa.locator('#list .del').count() == 0 and not vis(fa, '#form') and not vis(fa, '#openform'), 'чужое нельзя удалить и добавить')
     fa.screenshot(path='/tmp/f-globe.png')
     fa.click('#list .go'); time.sleep(1.5); ok(fa.locator('#list li.sel').count() == 1, 'место друга открывается на глобусе')
-    fa.click('#visitback'); fa.wait_for_selector('#form', state='visible')
+    fa.click('#visitback'); fa.wait_for_selector('#openform', state='visible')
     ok(fa.locator('#list li').count() == 3 and txt(fa, '#listname') == 'Мои места' and not vis(fa, '#visit'), 'вернулся мой глобус')
     fa.reload(); fa.wait_for_selector('#friendstab', state='visible'); wait(fa, "document.querySelectorAll('#list li').length === 3")
     ok(True, 'после просмотра мои три места на сервере целы')

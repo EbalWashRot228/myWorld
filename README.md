@@ -33,7 +33,7 @@ node scripts/check.mjs        # проверить ссылки, заголов�
 Проверки входа и приложения (нужен Python с Playwright; базу подменяет макет `scripts/test/mock-neon.mjs`, настоящую Neon они не трогают):
 
 ```
-node --no-warnings scripts/test/api.test.mjs   # 170 проверок серверной части, включая друзей
+node --no-warnings scripts/test/api.test.mjs   # 173 проверки серверной части, включая друзей
 sh scripts/test/e2e.sh                         # вход, сохранение, слияние, выход, друзья, глобус друга и переписка в браузере
 sh scripts/test/pwa.sh                         # установка, кэш и работа без интернета в Chromium
 ```

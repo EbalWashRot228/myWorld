@@ -41,10 +41,9 @@ def watch(pg):
 def visible(pg, sel): return pg.locator(sel).is_visible()
 
 def sign_in_and_add(pg, nick, pw, city, country):
-    pg.fill('#nick', nick); pg.fill('#pass', pw); pg.click('#go')
-    pg.wait_for_function("document.querySelector('#go').textContent.includes('Создать')")
-    pg.click('#go')
+    pg.click('#gateswitch button'); pg.fill('#nick', nick); pg.fill('#pass', pw); pg.fill('#again', pw); pg.click('#go')
     pg.wait_for_selector('#gate', state='hidden', timeout=8000)
+    if pg.locator('#openform').is_visible(): pg.click('#openform')
     pg.fill('#city', city); pg.fill('#country', country)
     with pg.expect_response(lambda r: '/api/places' in r.url and r.request.method == 'PUT' and r.status != 308, timeout=8000):
         pg.click('#add')
@@ -179,8 +178,7 @@ with sync_playwright() as p:
     pg2.evaluate("window.dispatchEvent(new Event('appinstalled'))")
     pg2.wait_for_selector('#toast', state='visible')
     ok('среди приложений' in pg2.locator('#toast span').inner_text(), 'после установки показано «Готово»')
-    pg2.fill('#nick', 'Гость'); pg2.fill('#pass', 'secret-pass-2'); pg2.click('#go')
-    pg2.wait_for_function("document.querySelector('#go').textContent.includes('Создать')"); pg2.click('#go')
+    pg2.click('#gateswitch button'); pg2.fill('#nick', 'Гость'); pg2.fill('#pass', 'secret-pass-2'); pg2.fill('#again', 'secret-pass-2'); pg2.click('#go')
     pg2.wait_for_selector('#gate', state='hidden', timeout=8000)
     ok(not visible(pg2, '#install'), 'кнопка в шапке тоже скрыта после установки')
     ok(not errors[1:] if len(errors) > 1 else True, 'и без ошибок', errors)
