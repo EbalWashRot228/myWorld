@@ -72,13 +72,13 @@ export async function endSession(request) {
   if (token) await sql('delete from sessions where token_hash = $1', [sha(token)]);
 }
 
-// кто сейчас вошёл: { id, nick, places (текст JSON), rev } или null
-export async function currentUser(request, { touch = false } = {}) {
+// кто сейчас вошёл: { id, nick, places (текст JSON), rev } или null; light — без мест, для частых запросов
+export async function currentUser(request, { touch = false, light = false } = {}) {
   const token = tokenOf(request);
   if (!token || token.length > 100) return null;
   const now = Date.now();
   const { rows } = await sql(
-    'select s.id as sid, u.id as uid, u.nick as nick, u.places as places, u.rev as rev from sessions s join users u on u.id = s.user_id where s.token_hash = $1 and s.expires_at > $2',
+    `select s.id as sid, u.id as uid, u.nick as nick, ${light ? "''" : 'u.places'} as places, u.rev as rev from sessions s join users u on u.id = s.user_id where s.token_hash = $1 and s.expires_at > $2`,
     [sha(token), iso(now)]);
   const row = rows[0];
   if (!row) return null;

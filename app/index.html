@@ -57,6 +57,13 @@ header h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em}
 #note{font-size:14px;color:var(--text2);padding:10px 8px 2px}
 .link{color:#4ca7ff;font-weight:600}
 #note .link{padding:6px 0 2px}
+#visit{pointer-events:auto;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px}
+#visit p{padding:0 4px}
+#visit small,#visit span{display:block;color:var(--text2);font-size:14px}
+#visit b{display:block;font:700 21px/1.25 var(--display);overflow-wrap:anywhere}
+#visit div{display:flex;gap:8px}
+#visit button{flex:1;min-height:44px;border-radius:14px;background:var(--fill);font-size:15px;font-weight:600}
+#visit #visitback{background:var(--blue);color:#fff}
 #suggest{border-radius:18px;overflow:hidden;list-style:none;background:rgba(36,39,48,.92)}
 #suggest li+li{border-top:.5px solid var(--line)}
 #suggest button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 16px;text-align:left}
@@ -72,7 +79,7 @@ header h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em}
     </div>
     <div class="tools">
       <button id="friendsbtn" class="round glass" type="button" aria-label="Друзья и рейтинг" hidden>
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.600-3.600 3.100-5.500 6.500-5.500s5.900 1.900 6.500 5.500"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600M17.500 14.800c2.200.600 3.600 2.300 4 5.200"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.600-3.600 3.100-5.500 6.500-5.500s5.900 1.900 6.500 5.500"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600M17.500 14.800c2.200.600 3.600 2.300 4 5.200"/></svg><i class="badge" hidden></i>
       </button>
       <button id="install" class="round glass" type="button" aria-label="Установить как приложение" hidden>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 19.500h14"/></svg>
@@ -91,6 +98,10 @@ header h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em}
     <button id="add" type="submit">Отметить на глобусе</button>
     <p id="note" role="status" hidden></p>
   </form>
+  <div id="visit" class="glass" hidden>
+    <p><small>Глобус друга</small><b id="visitname"></b><span id="visitstats"></span></p>
+    <div><button id="visitchat" type="button">Написать</button><button id="visitback" type="button">К моему глобусу</button></div>
+  </div>
   <ul id="suggest" class="glass" role="listbox" aria-label="Подсказки" hidden></ul>
 </div>
 
@@ -105,8 +116,11 @@ body.near header{background:var(--glass)}
 #form{transition:opacity .25s,visibility .25s}
 @media (max-width:759px){body.streets #form{opacity:0;visibility:hidden}} /* on a phone the streets need the room */
 #layers{position:fixed;z-index:2;transform:translateX(-50%);display:flex;padding:3px;border-radius:22px}
-#layers button{min-height:38px;padding:0 15px;border-radius:19px;font-size:15px;font-weight:600;color:var(--text2)}
+#layers button{position:relative;min-height:38px;padding:0 clamp(9px,3.4vw,15px);border-radius:19px;font-size:15px;font-weight:600;color:var(--text2)}
 #layers [aria-pressed=true]{background:#f5f5f7;color:#14171f}
+#friendstab.on{color:#4ca7ff}
+.badge{position:absolute;top:-3px;right:-2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff453a;color:#fff;font:600 12px/18px var(--font);text-align:center;font-style:normal}
+#friendsbtn{position:relative}
 body.gated #layers,body.gated #nav,body.gated #info{visibility:hidden}
 </style>
 <div id="nav">
@@ -120,6 +134,7 @@ body.gated #layers,body.gated #nav,body.gated #info{visibility:hidden}
   <button type="button" data-show="cities" aria-pressed="false">Города</button>
   <button type="button" data-show="countries" aria-pressed="false">Страны</button>
   <button type="button" data-show="all" aria-pressed="true">Всё</button>
+  <button type="button" id="friendstab" aria-haspopup="dialog" hidden>Друзья<i class="badge" hidden></i></button>
 </div>
 <button id="info" class="glass" type="button" disabled hidden></button>
 
@@ -181,7 +196,7 @@ body.gated #top,body.gated #sheet{visibility:hidden}
 }
 </style>
 <section id="sheet" class="glass" aria-label="Мои места">
-  <button id="grab" type="button" aria-expanded="false"><i></i><span class="h">Мои места <span id="toggle" hidden>Показать все</span></span></button>
+  <button id="grab" type="button" aria-expanded="false"><i></i><span class="h"><span id="listname">Мои места</span> <span id="toggle" hidden>Показать все</span></span></button>
   <p id="empty">Загружаю твои места…</p>
   <ul id="list"></ul>
 </section>
@@ -201,7 +216,17 @@ body.gated #top,body.gated #sheet{visibility:hidden}
 .seg button{flex:1;min-height:34px;border-radius:10px;font-size:14px;font-weight:600;color:var(--text2)}
 .seg button[aria-selected=true],.seg button[aria-pressed=true]{background:rgba(255,255,255,.16);color:var(--text)}
 #frbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
-#frtop,#frfind{display:flex;flex-direction:column;gap:10px}
+#frpeople{list-style:none;display:flex;flex-direction:column;gap:8px}
+#frpeople li{display:flex;align-items:center;gap:8px;min-height:60px;padding:4px 6px;border-radius:16px;background:var(--fill)}
+#frpeople .open{flex:1;min-width:0;min-height:52px;padding:0 6px;text-align:left}
+#frpeople .open:disabled{cursor:default}
+#frpeople b{display:block;font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#frpeople small{display:block;color:var(--text2);font-size:13px;line-height:1.3}
+#frpeople .lnk{color:#4ca7ff}
+#frpeople .say2{position:relative;flex:none;min-height:38px;padding:0 13px;border-radius:19px;background:var(--blue);color:#fff;font-size:14px;font-weight:600}
+#frpeople .out{flex:none;min-width:34px;height:38px;border-radius:12px;color:var(--text2);font-size:14px}
+#frpeople .out.sure{background:#ff453a;color:#fff;font-weight:600;padding:0 10px}
+#frmine,#frtop,#frfind{display:flex;flex-direction:column;gap:10px}
 #fr .row input{width:0}
 #frlist,#frres{list-style:none;display:flex;flex-direction:column}
 #frlist li,#frres li{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 4px;border-radius:14px}
@@ -216,9 +241,6 @@ body.gated #top,body.gated #sheet{visibility:hidden}
 #frlist .num small{display:block;color:var(--text2);font-size:12px}
 #frlist .hid .who{color:var(--text2);font-weight:500}
 #frlist .hid .num{color:var(--text2);font-size:13px}
-#frlist .pad{flex:none;width:36px}
-#frlist .out{flex:none;min-width:36px;height:36px;padding:0 6px;border-radius:12px;color:var(--text2);font-size:14px}
-#frlist .out.sure{background:#ff453a;color:#fff;font-weight:600;padding:0 10px}
 #frres .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:600}
 #frres button{flex:none;min-height:34px;padding:0 14px;border-radius:17px;font-size:15px;font-weight:600}
 #frres .add{background:var(--blue);color:#fff}
@@ -270,11 +292,16 @@ body.gated #top,body.gated #sheet{visibility:hidden}
   <div class="card glass">
     <div class="head"><h2 id="frh">Друзья</h2><button id="frclose" type="button" aria-label="Закрыть">✕</button></div>
     <div class="seg" role="tablist">
-      <button id="frtabtop" type="button" role="tab" aria-selected="true">Рейтинг</button>
-      <button id="frtabfind" type="button" role="tab" aria-selected="false">Найти друга</button>
+      <button id="frtablist" type="button" role="tab" aria-selected="true">Список</button>
+      <button id="frtabtop" type="button" role="tab" aria-selected="false">Рейтинг</button>
+      <button id="frtabfind" type="button" role="tab" aria-selected="false">Найти</button>
     </div>
     <div id="frbody">
-      <section id="frtop" aria-labelledby="frtabtop">
+      <section id="frmine" aria-labelledby="frtablist">
+        <ul id="frpeople"></ul>
+        <p id="frnobody" class="say">Загружаю…</p>
+      </section>
+      <section id="frtop" aria-labelledby="frtabtop" hidden>
         <div class="seg" id="frby"><button type="button" data-by="countries" aria-pressed="true">По странам</button><button type="button" data-by="cities" aria-pressed="false">По городам</button></div>
         <ol id="frlist"></ol>
         <p id="frempty" class="say">Загружаю…</p>
@@ -283,10 +310,41 @@ body.gated #top,body.gated #sheet{visibility:hidden}
         <label class="row box"><span>Ник</span><input id="frq" maxlength="20" placeholder="ник друга" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
         <ul id="frres"></ul>
         <p id="frhint" class="say">Введи хотя бы две буквы ника друга.</p>
-        <label class="switch"><input id="frvis" type="checkbox" checked><span>Меня можно найти по нику<small>Тогда друзья видят моё число стран и городов в рейтинге. Сами места не видны никому.</small></span></label>
+        <label class="switch"><input id="frvis" type="checkbox" checked><span>Меня можно найти по нику<small>Если выключить, друзья не увидят ни моих чисел, ни моего глобуса.</small></span></label>
       </section>
     </div>
     <p id="frnote" role="status" hidden></p>
+  </div>
+</div>
+<style>
+#chat{position:fixed;left:0;right:0;top:0;height:100%;z-index:7;display:flex;justify-content:center;background:rgba(10,12,18,.97)}
+#chat .in{width:min(640px,100%);display:flex;flex-direction:column;min-height:0;padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
+#chat .head{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px 10px;border-bottom:.5px solid var(--line)}
+#chat h2{flex:1;min-width:0;font:700 19px/1.2 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chat .head button{flex:none;min-height:40px;padding:0 12px;border-radius:14px;color:#4ca7ff;font-size:15px;font-weight:600}
+#chatlog{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;display:flex;flex-direction:column;gap:6px}
+#chatlog>:first-child{margin-top:auto}
+#chatlog .m{align-self:flex-start;max-width:82%;padding:8px 12px 6px;border-radius:18px;background:#262a35;font-size:16px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+#chatlog .m.me{align-self:flex-end;background:#0a6fe0;color:#fff}
+#chatlog .m,#chattext{-webkit-user-select:text;user-select:text}
+#chattext:focus{outline:none}
+#chatlog time{display:block;margin-top:2px;font-size:11px;text-align:right;color:rgba(255,255,255,.72)}
+#chatlog .day,#chatlog .none{align-self:center;color:var(--text2);font-size:13px;padding:6px;text-align:center}
+#chatmore{align-self:center;min-height:36px;padding:0 14px;color:#4ca7ff;font-size:14px}
+#chatseen{flex:none;min-height:18px;padding:0 16px 4px;text-align:right;color:var(--text2);font-size:12px}
+#chatnote{flex:none;padding:4px 16px;color:#ff9f0a;font-size:14px}
+#chatform{flex:none;display:flex;align-items:flex-end;gap:8px;padding:4px 12px}
+#chattext{flex:1;min-width:0;min-height:44px;max-height:132px;padding:10px 14px;border:0;border-radius:22px;resize:none;background:var(--fill);color:var(--text);font:17px/1.4 var(--font)}
+#chatsend{flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-size:20px;font-weight:700}
+#chatsend:disabled{opacity:.45}
+</style>
+<div id="chat" hidden role="dialog" aria-modal="true" aria-labelledby="chath">
+  <div class="in">
+    <div class="head"><button id="chatback" type="button" aria-label="Назад к друзьям">‹ Назад</button><h2 id="chath"></h2><button id="chatglobe" type="button">Глобус</button></div>
+    <div id="chatlog" aria-live="polite"></div>
+    <p id="chatseen"></p>
+    <p id="chatnote" role="status" hidden></p>
+    <form id="chatform"><textarea id="chattext" rows="1" maxlength="1000" placeholder="Сообщение" aria-label="Сообщение"></textarea><button id="chatsend" type="submit" aria-label="Отправить" disabled>↑</button></form>
   </div>
 </div>
 
@@ -1839,7 +1897,7 @@ let tint = {};
 function pickColours() {
   tint = {};
   const at = {};
-  for (const p of [...places].sort((a, b) => (a.at || 0) - (b.at || 0))) {
+  for (const p of [...shown()].sort((a, b) => (a.at || 0) - (b.at || 0))) {
     if (!p.cc || tint[p.cc]) continue;
     at[p.cc] = p;
     let best = PALETTE[0], top = -1;
@@ -1858,7 +1916,7 @@ const showCities = () => layers !== 'countries', showCountries = () => layers !=
 function setLayers(v) {
   layers = v;
   try { localStorage.setItem('globe.layers', v); } catch {}
-  for (const b of $('layers').children) b.setAttribute('aria-pressed', String(b.dataset.show === v));
+  for (const b of $('layers').querySelectorAll('[data-show]')) b.setAttribute('aria-pressed', String(b.dataset.show === v));
   if (!showCities() && sel) select(null);
   repaint(); kick();
 }
@@ -2455,7 +2513,7 @@ function drawNames(boxes) {
     }
   }
   if (showCities() && towns && r > 1500 && mpp > 5) {
-    const least = mpp * .4, mine = places.map(p => unit(p.lon, p.lat)); let n = 0;
+    const least = mpp * .4, mine = shown().map(p => unit(p.lon, p.lat)); let n = 0;
     for (const t of towns) {
       if (t.pop < least || n > 45) break;
       if (dot(t.v, view.Z) < .5) continue;
@@ -2494,7 +2552,7 @@ function drawPins(now) {
   px.setTransform(dpr, 0, 0, dpr, 0, 0);
   px.clearRect(0, 0, W, H);
   let moving = false;
-  const seen = (showCities() ? places : []).filter(p => { const waits = born.has(p.id) && born.get(p.id) > now; if (waits) moving = true; return !waits; })
+  const seen = (showCities() ? shown() : []).filter(p => { const waits = born.has(p.id) && born.get(p.id) > now; if (waits) moving = true; return !waits; })
     .map(p => ({ p, s: project(p.lat, p.lon) })).filter(o => o.s.z > .02 && o.s.x > -60 && o.s.x < W + 60 && o.s.y > -60 && o.s.y < H + 90)
     .sort((a, b) => (a.p.id === sel) - (b.p.id === sel) || a.s.z - b.s.z);
   const boxes = seen.map(o => [o.s.x - 9, o.s.y - 9, o.s.x + 9, o.s.y + 9]);
@@ -2579,7 +2637,7 @@ function render(now = performance.now()) {
 }
 let said = '';
 function status() {
-  const mpp = metres(), turned = Math.abs(roll()) > .02, p = places.find(p => p.id === sel);
+  const mpp = metres(), turned = Math.abs(roll()) > .02, p = shown().find(p => p.id === sel);
   document.body.classList.toggle('near', mpp < 3500);
   document.body.classList.toggle('streets', mpp < 130);
   $('north').hidden = !turned;
@@ -2700,7 +2758,7 @@ function step(f) { const c = centre(), z = view.zoom * f; spin = false; touched 
 
 function tap(x, y) {
   let best = null, reach = 26;
-  for (const p of showCities() ? places : []) {
+  for (const p of showCities() ? shown() : []) {
     const s = project(p.lat, p.lon);
     if (s.z <= 0) continue;
     let d = Math.hypot(s.x - x, s.y - y);
@@ -2722,7 +2780,9 @@ function visit(p) {
 /* ---------- saved places ---------- */
 // The author's globe lives in the artifact's database. Anyone else gets their own on the server, under a nickname and password.
 let places = [], ready = false, mode = '', me = null, session = 0;
-const fr = { tab: 'top', by: 'countries', data: null, found: [], q: '', seq: 0, timer: 0, sure: '', searching: false };   // friends panel state
+let visiting = null;   // { nick, places }: a friend's globe is on screen; my own list keeps living in `places` and saves as usual
+const shown = () => visiting ? visiting.places : places;
+const fr = { badge: 0, tab: 'list', by: 'countries', data: null, found: [], q: '', seq: 0, timer: 0, sure: '', searching: false };   // friends panel state
 const pending = new Map(), writes = new Map(), gone = new Set();
 const capability = name => window.claude && window.claude.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
 const dbP = capability('db'), sampleP = capability('sample');
@@ -2870,7 +2930,7 @@ function arrive() {
   touched = true;
 }
 function clearGlobe() {
-  session++;
+  session++; visiting = null; syncVisit(); hideChat();
   places = []; ready = false; pending.clear(); gone.clear(); born.clear(); sel = null;
   fly = null; inertia = null; touched = false; spin = !reduced;
   $('toast').hidden = true; $('city').value = ''; $('country').value = ''; note(); hideSuggest(); setOpen(false);
@@ -2879,7 +2939,7 @@ function showGate(on) {
   $('gate').hidden = !on;
   document.body.classList.toggle('gated', on);
   if (on) {
-    $('friendsbtn').hidden = true; hideFriends();
+    $('friendsbtn').hidden = $('friendstab').hidden = true; hideFriends();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     $('toast').hidden = true; fly = null; inertia = null; view.zoom = 1;
     $('nick').value = $('pass').value = ''; gateNote();
@@ -2898,9 +2958,9 @@ function enter(who, list, rev, base, dirty) {
   me = who; places = list; ready = true;
   sync.rev = rev; sync.base = new Set(base); sync.ver = dirty ? 1 : 0; sync.saved = 0; sync.tries = 0; sync.warned = false; sync.pulled = Date.now();
   remember(who.name); writeCache();
-  $('who').hidden = false; $('who').querySelector('span').textContent = me.name; $('friendsbtn').hidden = false;
+  $('who').hidden = false; $('who').querySelector('span').textContent = me.name; $('friendsbtn').hidden = $('friendstab').hidden = false; fr.badge = 0;
   $('who').setAttribute('aria-label', 'Аккаунт ' + me.name + ': выйти или удалить');
-  showGate(false); refresh(); arrive(); kick();
+  showGate(false); refresh(); arrive(); kick(); checkBadge();
 }
 // the server's list, merged with changes this device has not sent yet
 function open(nick, list, rev) {
@@ -3119,24 +3179,28 @@ function refresh() {
   repaint();  // first, because the list shows the colours
   const list = $('list'), keep = list.scrollTop;
   list.textContent = '';
-  for (const p of places) {
+  for (const p of shown()) {
     const li = el('li', p.id === sel ? 'sel' : ''); li.dataset.id = p.id;
     const go = el('button', 'go'); go.type = 'button';
     const text = el('span'); text.append(el('span', 'name', p.city), el('span', 'sub', countryName(p.cc) || p.country || 'Отмечено вручную'));
     const badge = el('span', 'flag', flag(p.cc)); badge.style.borderColor = `color-mix(in srgb, ${colourOf(p.cc)} 72%, white)`;  // the country's colour on the globe
     go.append(badge, text);
     go.onclick = () => { setOpen(false); visit(p); };
-    const del = el('button', 'del', '✕'); del.type = 'button'; del.setAttribute('aria-label', 'Удалить: ' + p.city);
-    del.onclick = () => remove(p);
-    li.append(go, del); list.append(li);
+    li.append(go);
+    if (!visiting) {
+      const del = el('button', 'del', '✕'); del.type = 'button'; del.setAttribute('aria-label', 'Удалить: ' + p.city);
+      del.onclick = () => remove(p); li.append(del);
+    }
+    list.append(li);
   }
   list.scrollTop = keep;
   const n = places.length, m = new Set(places.map(p => p.cc).filter(Boolean)).size;
   const form = { one: 'город', few: 'города', many: 'городов' }[plural.select(n)] || 'города';
   $('stats').textContent = n ? `${n} ${form} · ${m} из 195 стран` : 'Впиши первый город';
-  $('empty').hidden = n > 0;
-  if (!n) $('empty').textContent = ready ? 'Пока пусто. Впиши город сверху, и он появится на глобусе.' : 'Загружаю твои места…';
-  $('toggle').hidden = n < 2;
+  const on = shown().length;
+  $('empty').hidden = on > 0;
+  if (!on) $('empty').textContent = visiting ? visiting.nick + ' пока ничего не отметил(а).' : ready ? 'Пока пусто. Впиши город сверху, и он появится на глобусе.' : 'Загружаю твои места…';
+  $('toggle').hidden = on < 2;
   if (!$('sheet').classList.contains('open')) locate();
   kick();
 }
@@ -3592,15 +3656,15 @@ $('grab').addEventListener('pointerup', e => {
 $('grab').addEventListener('click', () => { if (!swiped) setOpen(!$('sheet').classList.contains('open')); swiped = false; });
 $('list').addEventListener('transitionend', () => { if (!$('sheet').classList.contains('open')) { locate(); kick(); } });
 $('reset').onclick = () => { select(null); setOpen(false); flyTo({ lat: 25, lon: centre().lon }, 1); };
-for (const b of $('layers').children) b.onclick = () => setLayers(b.dataset.show);
+for (const b of $('layers').querySelectorAll('[data-show]')) b.onclick = () => setLayers(b.dataset.show);
 setLayers(layers);
 $('closer').onclick = () => step(2.5);
 $('farther').onclick = () => step(.4);
 $('north').onclick = () => flyTo(centre(), view.zoom);
-$('info').onclick = () => { const p = places.find(p => p.id === sel); if (p) flyTo(p, Math.max(view.zoom, streetZ())); };
+$('info').onclick = () => { const p = shown().find(p => p.id === sel); if (p) flyTo(p, Math.max(view.zoom, streetZ())); };
 
 function locate() {
-  const form = $('form').getBoundingClientRect(), sheet = $('sheet');
+  const form = $(visiting ? 'visit' : 'form').getBoundingClientRect(), sheet = $('sheet');
   if (W >= 760) {
     sheet.style.top = (form.bottom + 12) + 'px';
     cx = (400 + W) / 2; cy = H / 2;
@@ -3639,7 +3703,7 @@ function size() {
 }
 addEventListener('resize', () => {
   // the on-screen keyboard shrinks the window; the globe should stay put while typing
-  if (document.activeElement && document.activeElement.tagName === 'INPUT' && innerWidth === W) return;
+  if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && innerWidth === W) return;
   size(); kick();
 });
 glc.addEventListener('webglcontextlost', e => e.preventDefault());
@@ -3693,7 +3757,7 @@ addEventListener('appinstalled', () => toast('Готово: «Мой глобу�
 try { standaloneMq.addEventListener('change', syncInstall); } catch {}
 syncInstall();
 
-// friends and the leaderboard: only for accounts on the server; the server sends counts, never anyone's places
+// friends: only for accounts on the server. Places and messages come only from a friend who confirmed too
 const FWHY = {
   no_friend: 'Такого ника нет, или человек скрыл себя от поиска.',
   self: 'Это твой ник.',
@@ -3722,10 +3786,36 @@ function frRemoveButton(nick) {
   b.type = 'button'; b.setAttribute('aria-label', (sure ? 'Подтвердить: убрать из друзей ' : 'Убрать из друзей: ') + nick);
   b.onclick = () => {
     if (fr.sure === nick) return removeFriend(nick);
-    fr.sure = nick; renderTop();
-    setTimeout(() => { if (fr.sure === nick) { fr.sure = ''; renderTop(); } }, 4000);
+    fr.sure = nick; renderPeople();
+    setTimeout(() => { if (fr.sure === nick) { fr.sure = ''; renderPeople(); } }, 4000);
   };
   return b;
+}
+function renderPeople() {
+  const box = $('frpeople'), d = fr.data; box.textContent = '';
+  const row = (nick, sub, act, open) => {
+    const li = el('li'), b = el('button', 'open'); b.type = 'button';
+    b.append(el('b', '', nick), el('small', '', sub));
+    if (open) { b.onclick = open; b.append(el('small', 'lnk', 'Открыть глобус ›')); b.setAttribute('aria-label', 'Открыть глобус: ' + nick); } else b.disabled = true;
+    li.append(b); if (act) li.append(act); li.append(frRemoveButton(nick)); box.append(li);
+  };
+  const button = (text, run) => { const b = el('button', 'say2', text); b.type = 'button'; b.onclick = () => run(b); return b; };
+  if (d) {
+    for (const n of d.requests) row(n, 'Хочет дружить: вы увидите глобусы друг друга', button('Принять', b => addFriend(n, b)));
+    for (const f of d.friends) {
+      if (f.state === 'incoming') continue;
+      const nums = f.hidden ? 'Глобус скрыт' : count(f.cities, 'cities') + ' · ' + count(f.countries, 'countries');
+      if (f.state === 'open') {
+        const b = button('Написать', () => showChat(f.nick)); b.setAttribute('aria-label', 'Написать: ' + f.nick);
+        if (f.unread) b.append(el('i', 'badge', String(f.unread)));
+        row(f.nick, nums, b, f.hidden ? null : () => visitFriend(f.nick));
+      } else if (f.state === 'sent') row(f.nick, nums + '. Ждём, когда примет заявку');
+      else row(f.nick, nums + '. Чтобы видеть глобусы друг друга, нужно согласие обоих', button('Открыть', b => addFriend(f.nick, b)));
+    }
+  }
+  const none = !d || !(d.friends.length + d.requests.length);
+  $('frnobody').hidden = !none;
+  $('frnobody').textContent = d ? 'Друзей пока нет. Найди друга по нику на вкладке «Найти».' : 'Загружаю…';
 }
 function renderTop() {
   const box = $('frlist'); box.textContent = '';
@@ -3735,23 +3825,22 @@ function renderTop() {
     who.append(el('b', '', r.nick)); if (r.me) who.append(el('em', '', 'ты'));
     const num = el('span', 'num'); num.append(el('b', '', count(r[a], a)), el('small', '', count(r[b], b)));
     li.append(el('span', 'rank' + (r.rank === 1 ? ' lead' : ''), String(r.rank)), who, num);
-    li.append(r.me ? el('span', 'pad') : frRemoveButton(r.nick));
     box.append(li);
   }
   for (const f of d ? d.friends.filter(x => x.hidden) : []) {
     const li = el('li', 'hid'), who = el('span', 'who');
     who.append(el('b', '', f.nick));
-    li.append(el('span', 'rank', '–'), who, el('span', 'num', 'скрыл свой глобус'), frRemoveButton(f.nick));
+    li.append(el('span', 'rank', '–'), who, el('span', 'num', 'глобус скрыт'));
     box.append(li);
   }
   $('frempty').hidden = !!d && d.friends.length > 0;
-  $('frempty').textContent = d ? 'Пока здесь только ты. Найди друга по нику на вкладке «Найти друга».' : 'Загружаю…';
+  $('frempty').textContent = d ? 'Пока здесь только ты. Найди друга по нику на вкладке «Найти».' : 'Загружаю…';
   for (const x of $('frby').children) x.setAttribute('aria-pressed', String(x.dataset.by === fr.by));
 }
 function renderFind() {
   const ul = $('frres'); ul.textContent = '';
   for (const f of fr.found) {
-    const li = el('li'), btn = el('button', f.friend ? 'added' : 'add', f.friend ? 'В друзьях' : 'Добавить');
+    const li = el('li'), btn = el('button', f.friend ? 'added' : 'add', f.friend ? (f.state === 'sent' ? 'Заявка отправлена' : 'В друзьях') : f.state === 'incoming' ? 'Принять' : 'Добавить');
     btn.type = 'button'; btn.disabled = f.friend;
     if (!f.friend) btn.onclick = () => addFriend(f.nick, btn);
     li.append(el('span', 'nm', f.nick), btn); ul.append(li);
@@ -3764,9 +3853,9 @@ async function loadFriends() {
   const r = await api('GET', '/api/friends');
   if ($('fr').hidden) return;
   if (r.status === 401) return frLost();
-  if (!r.ok) { renderTop(); return frNote(frFail(r)); }
-  fr.data = r.data; $('frvis').checked = !!r.data.me.visible;
-  renderTop();
+  if (!r.ok) { renderPeople(); return frNote(frFail(r)); }
+  fr.data = { ...r.data, requests: r.data.requests || [] }; $('frvis').checked = !!r.data.me.visible;
+  renderTop(); renderPeople(); checkBadge();
 }
 async function runSearch() {
   const q = fr.q, seq = ++fr.seq;
@@ -3783,35 +3872,159 @@ async function addFriend(nick, btn) {
   const r = await api('POST', '/api/friends', { nick });
   if (r.status === 401) return frLost();
   if (!r.ok) { btn.disabled = false; return frNote(frFail(r)); }
-  for (const f of fr.found) if (f.nick === nick) f.friend = true;
-  renderFind(); frNote('Добавлено: ' + nick + '. Он появился в рейтинге.', true);
+  const state = r.data.state;
+  for (const f of fr.found) if (f.nick === nick) { f.friend = true; f.state = state; }
+  renderFind(); frNote(state === 'open' ? 'Теперь вы друзья с ' + nick + ': открыты глобусы и переписка.' : 'Заявка отправлена: ' + nick + '. Когда её примут, откроются глобус и переписка.', true);
   loadFriends();
 }
 async function removeFriend(nick) {
   fr.sure = ''; frNote();
   const r = await api('DELETE', '/api/friends', { nick });
   if (r.status === 401) return frLost();
-  if (!r.ok) { renderTop(); return frNote(frFail(r)); }
-  if (fr.data) fr.data.friends = fr.data.friends.filter(f => f.nick !== nick);
-  for (const f of fr.found) if (f.nick === nick) f.friend = false;
-  renderTop(); renderFind();
+  if (!r.ok) { renderPeople(); return frNote(frFail(r)); }
+  if (fr.data) { fr.data.friends = fr.data.friends.filter(f => f.nick !== nick); fr.data.requests = fr.data.requests.filter(n => n !== nick); }
+  for (const f of fr.found) if (f.nick === nick) { f.friend = false; f.state = 'none'; }
+  if (visiting && visiting.nick === nick) leaveFriend();
+  renderTop(); renderPeople(); renderFind(); checkBadge();
 }
 function frTab(tab) {
   fr.tab = tab; frNote();
-  $('frtop').hidden = tab !== 'top'; $('frfind').hidden = tab !== 'find';
-  $('frtabtop').setAttribute('aria-selected', String(tab === 'top')); $('frtabfind').setAttribute('aria-selected', String(tab === 'find'));
+  for (const [t, body, head] of [['list', 'frmine', 'frtablist'], ['top', 'frtop', 'frtabtop'], ['find', 'frfind', 'frtabfind']]) {
+    $(body).hidden = tab !== t; $(head).setAttribute('aria-selected', String(tab === t));
+  }
   if (tab === 'find') $('frq').focus();
 }
 function showFriends() {
   if (!me) return;
   hideAccount();
   Object.assign(fr, { data: null, found: [], q: '', sure: '', searching: false });
-  $('frq').value = ''; frTab('top'); renderTop(); renderFind();
+  $('frq').value = ''; frTab('list'); renderTop(); renderPeople(); renderFind();
   $('fr').hidden = false; $('frclose').focus();
   loadFriends();
 }
 function hideFriends() { $('fr').hidden = true; fr.seq++; clearTimeout(fr.timer); }
 $('friendsbtn').onclick = showFriends;
+$('friendstab').onclick = showFriends;
+$('frtablist').onclick = () => frTab('list');
+
+/* a friend's globe: the same globe, drawn from the friend's list, nothing in it can be changed */
+function syncVisit() {
+  const v = visiting;
+  $('form').hidden = !!v; $('visit').hidden = !v; $('friendstab').classList.toggle('on', !!v);
+  $('listname').textContent = v ? 'Места: ' + v.nick : 'Мои места';
+  $('sheet').setAttribute('aria-label', v ? 'Места друга' : 'Мои места');
+  if (!v) return;
+  $('visitname').textContent = v.nick;
+  $('visitstats').textContent = count(v.places.length, 'cities') + ' · ' + count(new Set(v.places.map(p => p.cc).filter(Boolean)).size, 'countries');
+}
+const CLOSED = { closed: 'Глобус откроется, когда вы оба подтвердите дружбу.', hidden: 'Друг скрыл свой глобус.' };
+async function visitFriend(nick) {
+  const who = session, r = await api('GET', '/api/friends?globe=' + encodeURIComponent(nick));
+  if (who !== session || !me) return;
+  if (r.status === 401) return frLost();
+  if (!r.ok) { const t = (r.data && CLOSED[r.data.error]) || frFail(r); return $('fr').hidden ? ($('chat').hidden ? toast(t) : chatNote(t)) : frNote(t); }
+  hideFriends(); hideChat(); hideSuggest(); note();
+  visiting = { nick: r.data.nick, places: r.data.places.filter(valid) };
+  showGlobe();
+}
+function leaveFriend() { if (!visiting) return; visiting = null; showGlobe(); }
+function showGlobe() {
+  sel = null; $('toast').hidden = true; setOpen(false); syncVisit(); refresh(); $('list').scrollTop = 0; locate();
+  const p = shown()[0];
+  spin = false; touched = true;
+  flyTo(p ? { lat: clamp(p.lat, -60, 60), lon: p.lon } : centre(), 1); kick();
+}
+$('visitback').onclick = leaveFriend;
+$('visitchat').onclick = () => visiting && showChat(visiting.nick);
+
+/* messages: while the chat is open, new ones are asked for every few seconds; the badge once a minute */
+const chat = { nick: '', list: [], seen: 0, more: false, timer: 0, seq: 0, sending: false };
+function chatNote(t) { $('chatnote').textContent = t || ''; $('chatnote').hidden = !t; }
+const dayOf = at => new Date(at).toLocaleDateString('ru', { day: 'numeric', month: 'long' });
+function renderChat(stay) {
+  const log = $('chatlog'), end = log.scrollHeight - log.scrollTop - log.clientHeight < 80, fromEnd = log.scrollHeight - log.scrollTop;
+  log.textContent = '';
+  if (chat.more) { const b = el('button', '', 'Показать раньше'); b.id = 'chatmore'; b.type = 'button'; b.onclick = () => loadChat('before'); log.append(b); }
+  let day = '';
+  for (const m of chat.list) {
+    const d = dayOf(m.at); if (d !== day) { day = d; log.append(el('span', 'day', d)); }
+    const b = el('div', 'm' + (m.mine ? ' me' : ''), m.text);
+    b.append(el('time', '', new Date(m.at).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }))); log.append(b);
+  }
+  if (!chat.list.length) log.append(el('span', 'none', 'Сообщений пока нет. Напиши первым.'));
+  const last = chat.list[chat.list.length - 1];
+  $('chatseen').textContent = last && last.mine ? (last.id <= chat.seen ? 'Прочитано' : 'Отправлено') : '';
+  log.scrollTop = stay ? log.scrollHeight - fromEnd : end ? log.scrollHeight : log.scrollHeight - fromEnd;
+}
+function takeMessages(more) {
+  const byId = new Map(chat.list.map(m => [m.id, m])), had = byId.size;
+  for (const m of more) byId.set(m.id, m);
+  chat.list = [...byId.values()].sort((a, b) => a.id - b.id);
+  return byId.size !== had;
+}
+async function loadChat(kind) {
+  const seq = chat.seq, first = kind === 'first', list = chat.list;
+  // my own message may get its number after one from the friend that is not here yet, so ask from the friend's last one
+  const theirs = list.filter(m => !m.mine).at(-1);
+  let q = '/api/messages?with=' + encodeURIComponent(chat.nick);
+  if (kind === 'before' && list.length) q += '&before=' + list[0].id;
+  if (kind === 'after' && theirs) q += '&after=' + theirs.id;
+  const r = await api('GET', q);
+  if (seq !== chat.seq || $('chat').hidden) return;
+  if (r.status === 401) { hideChat(); return frLost(); }
+  if (!r.ok) { if (kind !== 'after' || r.status === 403) chatNote(r.data && r.data.error === 'closed' ? 'Переписка закрыта: вы больше не в друзьях.' : frFail(r)); }
+  else {
+    const news = takeMessages(r.data.messages), seen = r.data.seen !== chat.seen;
+    chat.seen = r.data.seen; if (first || kind === 'before') chat.more = r.data.more;
+    if (first || kind === 'before' || news || seen) renderChat(kind === 'before');
+    if (first) { $('chatlog').scrollTop = $('chatlog').scrollHeight; checkBadge(); }
+    if (kind === 'after') chatNote();
+  }
+  if (kind !== 'before') chatLater();
+}
+function chatLater() { clearTimeout(chat.timer); chat.timer = setTimeout(() => { if ($('chat').hidden) return; if (document.visibilityState === 'visible') loadChat(chat.list.length ? 'after' : 'first'); else chatLater(); }, 4000); }
+function fitChat() { const v = window.visualViewport; if (!v || $('chat').hidden) return; $('chat').style.height = v.height + 'px'; $('chat').style.top = v.offsetTop + 'px'; }
+function growText() { const t = $('chattext'); t.style.height = 'auto'; t.style.height = Math.min(132, t.scrollHeight) + 'px'; $('chatsend').disabled = chat.sending || !t.value.trim(); }
+function showChat(nick) {
+  if (!me) return;
+  hideFriends();
+  Object.assign(chat, { nick, list: [], seen: 0, more: false, sending: false }); chat.seq++;
+  $('chath').textContent = nick; $('chattext').value = ''; $('chatseen').textContent = ''; chatNote();
+  $('chatlog').textContent = ''; $('chatlog').append(el('span', 'none', 'Загружаю…'));
+  $('chatglobe').hidden = !!visiting && visiting.nick === nick;
+  $('chat').hidden = false; fitChat(); growText(); $('chatback').focus();
+  loadChat('first');
+}
+function hideChat() { $('chat').hidden = true; chat.seq++; clearTimeout(chat.timer); if (document.activeElement === $('chattext')) $('chattext').blur(); }
+async function sendMessage() {
+  const t = $('chattext'), text = t.value.trim();
+  if (!text || chat.sending) return;
+  chat.sending = true; growText(); chatNote();
+  const seq = chat.seq, r = await api('POST', '/api/messages', { with: chat.nick, text });
+  if (seq !== chat.seq) return;
+  chat.sending = false;
+  if (r.status === 401) { hideChat(); return frLost(); }
+  if (r.ok) { if (t.value.trim() === text) t.value = ''; takeMessages([r.data.message]); renderChat(); $('chatlog').scrollTop = $('chatlog').scrollHeight; }
+  else chatNote(r.status === 429 ? 'Слишком часто. Подожди минуту.' : r.data && r.data.error === 'closed' ? 'Переписка закрыта: вы больше не в друзьях.' : 'Не отправилось. Попробуй ещё раз.');
+  growText();
+}
+async function checkBadge() {
+  if (!me || mode !== 'guest') return;
+  const who = session, r = await api('GET', '/api/messages');
+  if (who !== session || !r.ok || !r.data) return;
+  const n = r.data.unread + r.data.requests;
+  for (const b of [$('friendstab'), $('friendsbtn')]) { const i = b.querySelector('.badge'); i.hidden = !n; i.textContent = n > 99 ? '99+' : String(n); }
+  if (n > fr.badge && !$('fr').hidden) loadFriends();
+  fr.badge = n;
+}
+setInterval(() => { if (document.visibilityState === 'visible' && $('chat').hidden) checkBadge(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkBadge(); });
+$('chatback').onclick = () => { hideChat(); if (visiting && visiting.nick === chat.nick) checkBadge(); else showFriends(); };
+$('chatglobe').onclick = () => visitFriend(chat.nick);
+$('chatform').addEventListener('submit', e => { e.preventDefault(); sendMessage(); });
+$('chattext').addEventListener('input', growText);
+$('chattext').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); sendMessage(); } });
+if (window.visualViewport) for (const n of ['resize', 'scroll']) visualViewport.addEventListener(n, fitChat);
 $('frclose').onclick = hideFriends;
 $('fr').addEventListener('click', e => { if (e.target === $('fr')) hideFriends(); });
 $('frtabtop').onclick = () => frTab('top');
@@ -3830,14 +4043,14 @@ $('frvis').onchange = async () => {
   if (r.status === 401) return frLost();
   if (!r.ok) { $('frvis').checked = !want; return frNote(frFail(r)); }
   if (fr.data) fr.data.me.visible = want;
-  frNote(want ? 'Теперь тебя можно найти по нику.' : 'Тебя не найти по нику, а друзья видят «скрыл свой глобус».', true);
+  frNote(want ? 'Теперь тебя можно найти по нику.' : 'Тебя не найти по нику, а друзья не видят твой глобус.', true);
 };
 
 $('who').onclick = showAccount;
 $('acctout').onclick = signOut;
 $('acctclose').onclick = hideAccount;
 $('acct').addEventListener('click', e => { if (e.target === $('acct')) hideAccount(); });
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('acct').hidden) hideAccount(); if (!$('inst').hidden) hideInst(); if (!$('fr').hidden) hideFriends(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('acct').hidden) hideAccount(); if (!$('inst').hidden) hideInst(); if (!$('fr').hidden) hideFriends(); else if (!$('chat').hidden) hideChat(); });
 $('acctdel').onclick = () => {
   const open = $('acctform').hidden;
   $('acctform').hidden = !open; $('acctdel').setAttribute('aria-expanded', String(open)); acctNote();

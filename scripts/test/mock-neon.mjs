@@ -16,7 +16,10 @@ create index sessions_user on sessions(user_id);
 create table rate_limits (key text primary key, hits integer not null, reset_at text not null);
 create table friendships (
   user_id integer not null references users(id) on delete cascade, friend_id integer not null references users(id) on delete cascade,
-  created_at text not null, primary key (user_id, friend_id));
+  created_at text not null, shares integer not null default 0, primary key (user_id, friend_id));
+create table messages (
+  id integer primary key autoincrement, from_id integer not null references users(id) on delete cascade, to_id integer not null references users(id) on delete cascade,
+  body text not null, at integer not null, seen integer not null default 0);
 `;
 
 export function startMock({ port = 0, log = false } = {}) {
