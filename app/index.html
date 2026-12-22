@@ -71,6 +71,9 @@ header h1{font:700 28px/1.15 var(--display);letter-spacing:-.022em}
       <p class="sub"><button id="who" type="button" hidden><span></span>▾</button><span id="stats">Впиши первый город</span></p>
     </div>
     <div class="tools">
+      <button id="friendsbtn" class="round glass" type="button" aria-label="Друзья и рейтинг" hidden>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.600-3.600 3.100-5.500 6.500-5.500s5.900 1.900 6.500 5.500"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600M17.500 14.800c2.200.600 3.600 2.300 4 5.200"/></svg>
+      </button>
       <button id="install" class="round glass" type="button" aria-label="Установить как приложение" hidden>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 19.500h14"/></svg>
       </button>
@@ -185,12 +188,47 @@ body.gated #top,body.gated #sheet{visibility:hidden}
 <div id="toast" class="glass" role="status" hidden><span></span><button class="link" type="button" hidden></button></div>
 
 <style>
-#acct,#inst{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#acct .card,#inst .card{width:min(360px,100%);padding:20px 16px 12px;border-radius:26px;display:flex;flex-direction:column;gap:10px;background:rgba(36,39,48,.92)}
-#acct h2,#inst h2{font:700 21px/1.2 var(--display);letter-spacing:-.015em;padding:0 4px;overflow-wrap:anywhere}
-#acct .say,#inst .say{color:var(--text2);font-size:14px;padding:0 4px}
-#acct .act,#inst .act{min-height:48px;border-radius:14px;background:var(--fill);font-size:17px;font-weight:600}
-#acct .act:active,#inst .act:active{filter:brightness(.85)}
+#acct,#inst,#fr{position:fixed;inset:0;z-index:6;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#acct .card,#inst .card,#fr .card{width:min(360px,100%);padding:20px 16px 12px;border-radius:26px;display:flex;flex-direction:column;gap:10px;background:rgba(36,39,48,.92)}
+#acct h2,#inst h2,#fr h2{font:700 21px/1.2 var(--display);letter-spacing:-.015em;padding:0 4px;overflow-wrap:anywhere}
+#acct .say,#inst .say,#fr .say{color:var(--text2);font-size:14px;padding:0 4px}
+#acct .act,#inst .act,#fr .act{min-height:48px;border-radius:14px;background:var(--fill);font-size:17px;font-weight:600}
+#acct .act:active,#inst .act:active,#fr .act:active{filter:brightness(.85)}
+#fr .card{width:min(400px,100%);max-height:100%;padding:16px 12px 12px;gap:12px}
+#fr .head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px}
+#frclose{flex:none;width:32px;height:32px;border-radius:50%;background:var(--fill);color:var(--text2);font-size:14px}
+.seg{flex:none;display:flex;gap:2px;padding:2px;border-radius:12px;background:var(--fill)}
+.seg button{flex:1;min-height:34px;border-radius:10px;font-size:14px;font-weight:600;color:var(--text2)}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:rgba(255,255,255,.16);color:var(--text)}
+#frbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}
+#frtop,#frfind{display:flex;flex-direction:column;gap:10px}
+#fr .row input{width:0}
+#frlist,#frres{list-style:none;display:flex;flex-direction:column}
+#frlist li,#frres li{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 4px;border-radius:14px}
+#frlist li+li,#frres li+li{border-top:.5px solid var(--line)}
+#frlist li.me{background:rgba(255,207,106,.1)}
+#frlist .rank{flex:none;width:26px;text-align:center;font:700 17px/1 var(--display);color:var(--text2);font-variant-numeric:tabular-nums}
+#frlist .rank.lead{color:#ffcf6a}
+#frlist .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:600}
+#frlist .who em{font-style:normal;font-weight:500;color:var(--text2);font-size:13px;margin-left:4px}
+#frlist .num{flex:none;text-align:right;font-variant-numeric:tabular-nums;line-height:1.2}
+#frlist .num b{display:block;font:700 19px/1.1 var(--display)}
+#frlist .num small{display:block;color:var(--text2);font-size:12px}
+#frlist .hid .who{color:var(--text2);font-weight:500}
+#frlist .hid .num{color:var(--text2);font-size:13px}
+#frlist .pad{flex:none;width:36px}
+#frlist .out{flex:none;min-width:36px;height:36px;padding:0 6px;border-radius:12px;color:var(--text2);font-size:14px}
+#frlist .out.sure{background:#ff453a;color:#fff;font-weight:600;padding:0 10px}
+#frres .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:600}
+#frres button{flex:none;min-height:34px;padding:0 14px;border-radius:17px;font-size:15px;font-weight:600}
+#frres .add{background:var(--blue);color:#fff}
+#frres .added{color:var(--text2)}
+#frres button:disabled{opacity:.7}
+#fr .switch{display:flex;align-items:flex-start;gap:12px;padding:10px 4px 0;border-top:.5px solid var(--line);font-size:15px}
+#fr .switch input{flex:none;width:22px;height:22px;margin-top:1px;accent-color:var(--blue)}
+#fr .switch small{display:block;color:var(--text2);font-size:13px;margin-top:2px}
+#frnote{font-size:14px;color:#ff9f0a;padding:0 4px}
+#frnote.good{color:#30d158}
 #inst ol{margin:0;padding:0 6px 0 28px;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.35}
 #inst li::marker{color:var(--text2);font-weight:600}
 #inst .ico{display:inline-block;vertical-align:-4px;margin:0 1px;color:#4ca7ff}
@@ -198,7 +236,7 @@ body.gated #top,body.gated #sheet{visibility:hidden}
 #acct .danger{color:#ff453a}
 #acct .sure{background:#ff453a;color:#fff}
 #acct form{display:flex;flex-direction:column;gap:10px}
-#acct .box{border-radius:14px;background:var(--fill);padding:0 4px}
+#acct .box,#fr .box{border-radius:14px;background:var(--fill);padding:0 4px}
 #acctnote{font-size:14px;color:#ff9f0a;padding:0 4px}
 </style>
 <div id="acct" hidden role="dialog" aria-modal="true" aria-labelledby="accth">
@@ -226,6 +264,29 @@ body.gated #top,body.gated #sheet{visibility:hidden}
     </ol>
     <p class="say">Если кнопки «Поделиться» не видно, открой эту страницу в Safari. Войти в приложении придётся один раз: оно хранит вход отдельно от Safari.</p>
     <button id="instclose" class="act" type="button">Понятно</button>
+  </div>
+</div>
+<div id="fr" hidden role="dialog" aria-modal="true" aria-labelledby="frh">
+  <div class="card glass">
+    <div class="head"><h2 id="frh">Друзья</h2><button id="frclose" type="button" aria-label="Закрыть">✕</button></div>
+    <div class="seg" role="tablist">
+      <button id="frtabtop" type="button" role="tab" aria-selected="true">Рейтинг</button>
+      <button id="frtabfind" type="button" role="tab" aria-selected="false">Найти друга</button>
+    </div>
+    <div id="frbody">
+      <section id="frtop" aria-labelledby="frtabtop">
+        <div class="seg" id="frby"><button type="button" data-by="countries" aria-pressed="true">По странам</button><button type="button" data-by="cities" aria-pressed="false">По городам</button></div>
+        <ol id="frlist"></ol>
+        <p id="frempty" class="say">Загружаю…</p>
+      </section>
+      <section id="frfind" aria-labelledby="frtabfind" hidden>
+        <label class="row box"><span>Ник</span><input id="frq" maxlength="20" placeholder="ник друга" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <ul id="frres"></ul>
+        <p id="frhint" class="say">Введи хотя бы две буквы ника друга.</p>
+        <label class="switch"><input id="frvis" type="checkbox" checked><span>Меня можно найти по нику<small>Тогда друзья видят моё число стран и городов в рейтинге. Сами места не видны никому.</small></span></label>
+      </section>
+    </div>
+    <p id="frnote" role="status" hidden></p>
   </div>
 </div>
 
@@ -2661,6 +2722,7 @@ function visit(p) {
 /* ---------- saved places ---------- */
 // The author's globe lives in the artifact's database. Anyone else gets their own on the server, under a nickname and password.
 let places = [], ready = false, mode = '', me = null, session = 0;
+const fr = { tab: 'top', by: 'countries', data: null, found: [], q: '', seq: 0, timer: 0, sure: '', searching: false };   // friends panel state
 const pending = new Map(), writes = new Map(), gone = new Set();
 const capability = name => window.claude && window.claude.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
 const dbP = capability('db'), sampleP = capability('sample');
@@ -2817,6 +2879,7 @@ function showGate(on) {
   $('gate').hidden = !on;
   document.body.classList.toggle('gated', on);
   if (on) {
+    $('friendsbtn').hidden = true; hideFriends();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     $('toast').hidden = true; fly = null; inertia = null; view.zoom = 1;
     $('nick').value = $('pass').value = ''; gateNote();
@@ -2835,7 +2898,7 @@ function enter(who, list, rev, base, dirty) {
   me = who; places = list; ready = true;
   sync.rev = rev; sync.base = new Set(base); sync.ver = dirty ? 1 : 0; sync.saved = 0; sync.tries = 0; sync.warned = false; sync.pulled = Date.now();
   remember(who.name); writeCache();
-  $('who').hidden = false; $('who').querySelector('span').textContent = me.name;
+  $('who').hidden = false; $('who').querySelector('span').textContent = me.name; $('friendsbtn').hidden = false;
   $('who').setAttribute('aria-label', 'Аккаунт ' + me.name + ': выйти или удалить');
   showGate(false); refresh(); arrive(); kick();
 }
@@ -3630,11 +3693,151 @@ addEventListener('appinstalled', () => toast('Готово: «Мой глобу�
 try { standaloneMq.addEventListener('change', syncInstall); } catch {}
 syncInstall();
 
+// friends and the leaderboard: only for accounts on the server; the server sends counts, never anyone's places
+const FWHY = {
+  no_friend: 'Такого ника нет, или человек скрыл себя от поиска.',
+  self: 'Это твой ник.',
+  limit: 'В списке уже 200 друзей: это предел.',
+  too_many: 'Слишком часто. Подожди пару минут.',
+};
+const WORDS = { countries: { one: 'страна', few: 'страны', many: 'стран' }, cities: { one: 'город', few: 'города', many: 'городов' } };
+const count = (n, kind) => `${n} ${WORDS[kind][plural.select(n)] || WORDS[kind].many}`;
+function frNote(text, good) { $('frnote').textContent = text || ''; $('frnote').hidden = !text; $('frnote').classList.toggle('good', !!good); }
+function frFail(r) {
+  if (r.away) return 'Нет связи с сервером. Попробуй, когда интернет вернётся.';
+  return (r.data && FWHY[r.data.error]) || 'Не получилось. Попробуй ещё раз.';
+}
+function frLost() { hideFriends(); signedOut('Вход закончился. Войди снова.'); }
+// my own numbers come from the globe on screen, so they are right even before the last save reaches the server
+function frRows() {
+  if (!fr.data || !me) return [];
+  const rows = [{ nick: me.name, cities: places.length, countries: new Set(places.map(p => p.cc).filter(Boolean)).size, me: true }, ...fr.data.friends.filter(f => !f.hidden)];
+  const a = fr.by, b = a === 'countries' ? 'cities' : 'countries';
+  rows.sort((x, y) => y[a] - x[a] || y[b] - x[b] || x.nick.localeCompare(y.nick, 'ru'));
+  rows.forEach((r, i) => { r.rank = i && r[a] === rows[i - 1][a] && r[b] === rows[i - 1][b] ? rows[i - 1].rank : i + 1; });
+  return rows;
+}
+function frRemoveButton(nick) {
+  const sure = fr.sure === nick, b = el('button', 'out' + (sure ? ' sure' : ''), sure ? 'Убрать?' : '✕');
+  b.type = 'button'; b.setAttribute('aria-label', (sure ? 'Подтвердить: убрать из друзей ' : 'Убрать из друзей: ') + nick);
+  b.onclick = () => {
+    if (fr.sure === nick) return removeFriend(nick);
+    fr.sure = nick; renderTop();
+    setTimeout(() => { if (fr.sure === nick) { fr.sure = ''; renderTop(); } }, 4000);
+  };
+  return b;
+}
+function renderTop() {
+  const box = $('frlist'); box.textContent = '';
+  const d = fr.data, a = fr.by, b = a === 'countries' ? 'cities' : 'countries';
+  for (const r of frRows()) {
+    const li = el('li', r.me ? 'me' : ''), who = el('span', 'who');
+    who.append(el('b', '', r.nick)); if (r.me) who.append(el('em', '', 'ты'));
+    const num = el('span', 'num'); num.append(el('b', '', count(r[a], a)), el('small', '', count(r[b], b)));
+    li.append(el('span', 'rank' + (r.rank === 1 ? ' lead' : ''), String(r.rank)), who, num);
+    li.append(r.me ? el('span', 'pad') : frRemoveButton(r.nick));
+    box.append(li);
+  }
+  for (const f of d ? d.friends.filter(x => x.hidden) : []) {
+    const li = el('li', 'hid'), who = el('span', 'who');
+    who.append(el('b', '', f.nick));
+    li.append(el('span', 'rank', '–'), who, el('span', 'num', 'скрыл свой глобус'), frRemoveButton(f.nick));
+    box.append(li);
+  }
+  $('frempty').hidden = !!d && d.friends.length > 0;
+  $('frempty').textContent = d ? 'Пока здесь только ты. Найди друга по нику на вкладке «Найти друга».' : 'Загружаю…';
+  for (const x of $('frby').children) x.setAttribute('aria-pressed', String(x.dataset.by === fr.by));
+}
+function renderFind() {
+  const ul = $('frres'); ul.textContent = '';
+  for (const f of fr.found) {
+    const li = el('li'), btn = el('button', f.friend ? 'added' : 'add', f.friend ? 'В друзьях' : 'Добавить');
+    btn.type = 'button'; btn.disabled = f.friend;
+    if (!f.friend) btn.onclick = () => addFriend(f.nick, btn);
+    li.append(el('span', 'nm', f.nick), btn); ul.append(li);
+  }
+  const short = [...fr.q].length < 2;
+  $('frhint').textContent = short ? 'Введи хотя бы две буквы ника друга.' : fr.searching ? 'Ищу…' : fr.found.length ? '' : 'Никого не нашли. Проверь ник: человек мог скрыть себя от поиска.';
+  $('frhint').hidden = !$('frhint').textContent;
+}
+async function loadFriends() {
+  const r = await api('GET', '/api/friends');
+  if ($('fr').hidden) return;
+  if (r.status === 401) return frLost();
+  if (!r.ok) { renderTop(); return frNote(frFail(r)); }
+  fr.data = r.data; $('frvis').checked = !!r.data.me.visible;
+  renderTop();
+}
+async function runSearch() {
+  const q = fr.q, seq = ++fr.seq;
+  const r = await api('GET', '/api/friends?q=' + encodeURIComponent(q));
+  if (seq !== fr.seq || $('fr').hidden) return;
+  fr.searching = false;
+  if (r.status === 401) return frLost();
+  fr.found = r.ok && r.data ? r.data.found || [] : [];
+  renderFind();
+  if (!r.ok) frNote(frFail(r));
+}
+async function addFriend(nick, btn) {
+  btn.disabled = true; frNote();
+  const r = await api('POST', '/api/friends', { nick });
+  if (r.status === 401) return frLost();
+  if (!r.ok) { btn.disabled = false; return frNote(frFail(r)); }
+  for (const f of fr.found) if (f.nick === nick) f.friend = true;
+  renderFind(); frNote('Добавлено: ' + nick + '. Он появился в рейтинге.', true);
+  loadFriends();
+}
+async function removeFriend(nick) {
+  fr.sure = ''; frNote();
+  const r = await api('DELETE', '/api/friends', { nick });
+  if (r.status === 401) return frLost();
+  if (!r.ok) { renderTop(); return frNote(frFail(r)); }
+  if (fr.data) fr.data.friends = fr.data.friends.filter(f => f.nick !== nick);
+  for (const f of fr.found) if (f.nick === nick) f.friend = false;
+  renderTop(); renderFind();
+}
+function frTab(tab) {
+  fr.tab = tab; frNote();
+  $('frtop').hidden = tab !== 'top'; $('frfind').hidden = tab !== 'find';
+  $('frtabtop').setAttribute('aria-selected', String(tab === 'top')); $('frtabfind').setAttribute('aria-selected', String(tab === 'find'));
+  if (tab === 'find') $('frq').focus();
+}
+function showFriends() {
+  if (!me) return;
+  hideAccount();
+  Object.assign(fr, { data: null, found: [], q: '', sure: '', searching: false });
+  $('frq').value = ''; frTab('top'); renderTop(); renderFind();
+  $('fr').hidden = false; $('frclose').focus();
+  loadFriends();
+}
+function hideFriends() { $('fr').hidden = true; fr.seq++; clearTimeout(fr.timer); }
+$('friendsbtn').onclick = showFriends;
+$('frclose').onclick = hideFriends;
+$('fr').addEventListener('click', e => { if (e.target === $('fr')) hideFriends(); });
+$('frtabtop').onclick = () => frTab('top');
+$('frtabfind').onclick = () => frTab('find');
+$('frby').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fr.by = b.dataset.by; renderTop(); } });
+$('frq').addEventListener('input', () => {
+  fr.q = $('frq').value.trim().replace(/\s+/g, ' ');
+  clearTimeout(fr.timer); fr.seq++; frNote();
+  fr.searching = [...fr.q].length >= 2; fr.found = [];
+  renderFind();
+  if (fr.searching) fr.timer = setTimeout(runSearch, 300);
+});
+$('frvis').onchange = async () => {
+  const want = $('frvis').checked;
+  const r = await api('PUT', '/api/friends', { visible: want });
+  if (r.status === 401) return frLost();
+  if (!r.ok) { $('frvis').checked = !want; return frNote(frFail(r)); }
+  if (fr.data) fr.data.me.visible = want;
+  frNote(want ? 'Теперь тебя можно найти по нику.' : 'Тебя не найти по нику, а друзья видят «скрыл свой глобус».', true);
+};
+
 $('who').onclick = showAccount;
 $('acctout').onclick = signOut;
 $('acctclose').onclick = hideAccount;
 $('acct').addEventListener('click', e => { if (e.target === $('acct')) hideAccount(); });
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('acct').hidden) hideAccount(); if (!$('inst').hidden) hideInst(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('acct').hidden) hideAccount(); if (!$('inst').hidden) hideInst(); if (!$('fr').hidden) hideFriends(); });
 $('acctdel').onclick = () => {
   const open = $('acctform').hidden;
   $('acctform').hidden = !open; $('acctdel').setAttribute('aria-expanded', String(open)); acctNote();

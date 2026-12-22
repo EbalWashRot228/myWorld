@@ -7,7 +7,7 @@ process.env.DATABASE_URL = 'postgres://test:test@db.example.test/globus';
 process.env.GLOBUS_SQL_URL = mock.url;
 
 const mods = {};
-for (const n of ['enter', 'me', 'places', 'logout', 'health']) mods[n] = (await import(`../../api/${n}.js`)).default;
+for (const n of ['enter', 'me', 'places', 'logout', 'health', 'friends']) mods[n] = (await import(`../../api/${n}.js`)).default;
 
 let failed = 0, passed = 0;
 const ok = (cond, name, extra) => { if (cond) passed++; else { failed++; console.log('✗', name, extra === undefined ? '' : JSON.stringify(extra)); } };
@@ -19,7 +19,7 @@ async function call(name, method, body, { cookie, ip = '10.0.0.1', headers = {},
   if (cookie) h.cookie = cookie;
   for (const [k, v] of Object.entries(headers)) { if (v === null) delete h[k]; else h[k] = v; }
   const req = new Request(ORIGIN + '/api/' + name, { method, headers: h, body: body === undefined ? undefined : (raw ? body : JSON.stringify(body)) });
-  const res = await mods[name].fetch(req);
+  const res = await mods[name.split('?')[0]].fetch(req);
   const text = await res.text();
   let data = null; try { data = JSON.parse(text); } catch { /* пусто */ }
   const set = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
@@ -182,6 +182,138 @@ r = await call('me', 'GET', undefined, { cookie: cookies[8] });
 ok(r.status === 401, 'другие входы удалённого аккаунта тоже не работают');
 r = await call('enter', 'POST', { nick: 'Маша', password: 'secret123', create: true }, { ip: '10.4.4.4' });
 ok(r.status === 200 && r.data.created === true && r.data.places.length === 0, 'ник можно занять снова, глобус пустой', r);
+
+// ---------- друзья ----------
+{
+  const mk = async (nick, ip) => (await call('enter', 'POST', { nick, password: 'secret-' + nick, create: true }, { ip })).cookie;
+  const place = (id, city, cc) => ({ id, city, country: cc, cc, lat: 10, lon: 20, at: 1 });
+  const save = async (cookie, list) => { const cur = await call('me', 'GET', undefined, { cookie }); return call('places', 'PUT', { places: list, rev: cur.data.rev }, { cookie }); };
+  const anna = await mk('Анна', '10.5.0.1'), boris = await mk('Борис', '10.5.0.2'), vera = await mk('Вера', '10.5.0.3'), anton = await mk('Антон', '10.5.0.4');
+  ok(anna && boris && vera && anton, 'друзья: четыре аккаунта созданы');
+  await save(anna, [place('a1', 'Лиссабон', 'PT'), place('a2', 'Порту', 'PT'), place('a3', 'Рим', 'IT')]);
+  await save(boris, [place('b1', 'Париж', 'FR'), place('b2', 'Лион', 'FR'), place('b3', 'Берлин', 'DE'), place('b4', 'Вена', 'AT'), place('b5', 'Грац', 'AT')]);
+
+  r = await call('friends', 'GET');
+  ok(r.status === 401 && r.data.error === 'auth', 'друзья без входа → 401', r);
+  r = await call('friends?q=бо', 'GET');
+  ok(r.status === 401, 'поиск без входа → 401', r.status);
+  r = await call('friends', 'POST', { nick: 'Борис' }, { cookie: anna, headers: { 'x-globe': null } });
+  ok(r.status === 403, 'добавить без заголовка X-Globe нельзя', r.status);
+  r = await call('friends', 'POST', { nick: 'Борис' }, { cookie: anna, headers: { origin: 'https://evil.example' } });
+  ok(r.status === 403, 'добавить с чужого сайта нельзя', r.status);
+  r = await call('friends', 'PATCH', {}, { cookie: anna });
+  ok(r.status === 405, 'друзья: только GET, POST, DELETE и PUT', r.status);
+
+  r = await call('friends', 'GET', undefined, { cookie: anna });
+  ok(r.status === 200 && r.data.me.nick === 'Анна' && r.data.me.cities === 3 && r.data.me.countries === 2 && r.data.me.visible === true && r.data.friends.length === 0, 'пустой список друзей и мои числа', r.data);
+  ok(r.headers.get('cache-control') === 'no-store', 'список друзей не кэшируется');
+
+  // поиск
+  r = await call('friends?q=' + encodeURIComponent('бо'), 'GET', undefined, { cookie: anna });
+  ok(r.status === 200 && r.data.found.length === 1 && r.data.found[0].nick === 'Борис' && r.data.found[0].friend === false, 'поиск «бо» находит Бориса', r.data);
+  r = await call('friends?q=' + encodeURIComponent('БОР'), 'GET', undefined, { cookie: anna });
+  ok(r.data.found.length === 1 && r.data.found[0].nick === 'Борис', 'поиск без учёта регистра', r.data);
+  r = await call('friends?q=' + encodeURIComponent('б'), 'GET', undefined, { cookie: anna });
+  ok(r.status === 200 && r.data.found.length === 0, 'поиск по одной букве ничего не отдаёт', r.data);
+  r = await call('friends?q=' + encodeURIComponent('ан'), 'GET', undefined, { cookie: anna });
+  ok(r.data.found.length === 1 && r.data.found[0].nick === 'Антон', 'себя в поиске нет (Анна ищет «ан» и видит только Антона)', r.data);
+  for (const q of ['%%', 'б_', '_б', "' or 1=1 --", '\\']) {
+    r = await call('friends?q=' + encodeURIComponent(q), 'GET', undefined, { cookie: anna });
+    ok(r.status === 200 && r.data.found.length === 0, 'поиск «' + q + '» не работает как шаблон и не ломает запрос', r.data);
+  }
+  r = await call('friends?q=', 'GET', undefined, { cookie: anna });
+  ok(r.status === 200 && r.data.found.length === 0, 'пустой поиск → пустой ответ');
+
+  // добавить
+  r = await call('friends', 'POST', { nick: 'борис' }, { cookie: anna });
+  ok(r.status === 200 && r.data.ok, 'добавить друга по нику без учёта регистра', r);
+  r = await call('friends', 'POST', { nick: 'Борис' }, { cookie: anna });
+  ok(r.status === 200, 'повторное добавление не ошибка');
+  ok(mock.db.prepare('select count(*) c from friendships').get().c === 1, 'повторно строка не появляется');
+  r = await call('friends', 'GET', undefined, { cookie: anna });
+  ok(r.data.friends.length === 1 && r.data.friends[0].nick === 'Борис' && r.data.friends[0].cities === 5 && r.data.friends[0].countries === 3, 'в списке Борис с его числами', r.data);
+  ok(!JSON.stringify(r.data).includes('Париж') && !JSON.stringify(r.data).includes('places') && !JSON.stringify(r.data).includes('lat'), 'сами места друга в ответе не передаются');
+  r = await call('friends?q=' + encodeURIComponent('бо'), 'GET', undefined, { cookie: anna });
+  ok(r.data.found[0].friend === true, 'в поиске друг помечен');
+  r = await call('friends', 'POST', { nick: 'Анна' }, { cookie: anna });
+  ok(r.status === 400 && r.data.error === 'self', 'себя добавить нельзя', r);
+  r = await call('friends', 'POST', { nick: 'Нетакого' }, { cookie: anna });
+  ok(r.status === 404 && r.data.error === 'no_friend', 'неизвестный ник → 404', r);
+  for (const nick of ['<b>x</b>', 'a', '', null, 5]) {
+    r = await call('friends', 'POST', { nick }, { cookie: anna });
+    ok(r.status === 400 && r.data.error === 'bad_nick', 'неверный ник ' + JSON.stringify(nick) + ' → 400', r);
+  }
+  r = await call('friends', 'POST', '[1]', { cookie: anna, raw: true });
+  ok(r.status === 400, 'не объект в теле → 400');
+  // чужие числа обновляются вместе с их местами
+  await save(boris, [place('b1', 'Париж', 'FR'), place('b2', 'Лион', 'FR'), place('b3', 'Берлин', 'DE'), place('b4', 'Вена', 'AT'), place('b5', 'Грац', 'AT'), place('b6', 'Мадрид', 'ES')]);
+  r = await call('friends', 'GET', undefined, { cookie: anna });
+  ok(r.data.friends[0].cities === 6 && r.data.friends[0].countries === 4, 'числа друга обновились после его сохранения', r.data.friends);
+
+  // скрыть себя
+  r = await call('friends', 'PUT', { visible: 'no' }, { cookie: boris });
+  ok(r.status === 400, 'visible должен быть true или false', r.status);
+  r = await call('friends', 'PUT', { visible: false }, { cookie: boris });
+  ok(r.status === 200 && r.data.visible === false, 'Борис скрывает себя', r);
+  r = await call('friends', 'GET', undefined, { cookie: boris });
+  ok(r.data.me.visible === false, 'Борис видит, что скрыт');
+  r = await call('friends', 'GET', undefined, { cookie: anna });
+  ok(r.data.friends.length === 1 && r.data.friends[0].nick === 'Борис' && r.data.friends[0].hidden === true && !('cities' in r.data.friends[0]) && !('countries' in r.data.friends[0]), 'у скрывшего себя друга числа не видны', r.data.friends);
+  r = await call('friends?q=' + encodeURIComponent('бо'), 'GET', undefined, { cookie: vera });
+  ok(r.data.found.length === 0, 'скрытого нет в поиске');
+  r = await call('friends', 'POST', { nick: 'Борис' }, { cookie: vera });
+  ok(r.status === 404 && r.data.error === 'no_friend', 'скрытого нельзя добавить (ответ такой же, как для неизвестного ника)', r);
+  r = await call('friends', 'PUT', { visible: true }, { cookie: boris });
+  r = await call('friends', 'GET', undefined, { cookie: anna });
+  ok(r.data.friends[0].cities === 6 && !r.data.friends[0].hidden, 'после возврата числа снова видны');
+
+  // связь односторонняя
+  r = await call('friends', 'POST', { nick: 'Анна' }, { cookie: boris });
+  ok(r.status === 200, 'Борис добавляет Анну');
+  r = await call('friends', 'DELETE', { nick: 'Борис' }, { cookie: anna });
+  ok(r.status === 200, 'Анна убирает Бориса');
+  r = await call('friends', 'GET', undefined, { cookie: anna });
+  ok(r.data.friends.length === 0, 'у Анны Бориса больше нет');
+  r = await call('friends', 'GET', undefined, { cookie: boris });
+  ok(r.data.friends.length === 1 && r.data.friends[0].nick === 'Анна' && r.data.friends[0].cities === 3, 'у Бориса Анна осталась: связь односторонняя', r.data.friends);
+  r = await call('friends', 'DELETE', { nick: 'Нетакого' }, { cookie: anna });
+  ok(r.status === 200, 'убрать неизвестного не ошибка');
+  r = await call('friends', 'DELETE', { nick: 'Вера' }, { cookie: anna });
+  ok(r.status === 200 && mock.db.prepare('select count(*) c from friendships').get().c === 1, 'убрать не друга ничего не ломает');
+
+  // порядок: друзья идут в том порядке, в каком добавлены
+  await call('friends', 'POST', { nick: 'Вера' }, { cookie: anna });
+  await call('friends', 'POST', { nick: 'Антон' }, { cookie: anna });
+  r = await call('friends', 'GET', undefined, { cookie: anna });
+  ok(r.data.friends.map(f => f.nick).join() === 'Вера,Антон', 'друзья в порядке добавления', r.data.friends);
+
+  // предел числа друзей
+  {
+    const ins = mock.db.prepare("insert into users (nick, nick_key, pass_hash, created_at, updated_at, last_seen) values (?, ?, 'x', 'now', 'now', 'now')");
+    const link = mock.db.prepare("insert or ignore into friendships (user_id, friend_id, created_at) values (?, ?, 'now')");
+    const annaId = mock.db.prepare("select id from users where nick_key = 'анна'").get().id;
+    for (let i = 0; i < 200; i++) { const id = Number(ins.run('Фейк' + i, 'фейк' + i).lastInsertRowid); link.run(annaId, id); }
+    r = await call('friends', 'POST', { nick: 'Борис' }, { cookie: anna });
+    ok(r.status === 409 && r.data.error === 'limit', 'больше 200 друзей нельзя', r);
+    mock.db.prepare("delete from users where nick_key like 'фейк%'").run();
+  }
+
+  // лимит поиска: 120 запросов за 10 минут
+  {
+    let last = null;
+    for (let i = 0; i < 121; i++) last = await call('friends?q=' + encodeURIComponent('ве'), 'GET', undefined, { cookie: vera });
+    ok(last.status === 429 && last.data.error === 'too_many', '121-й поиск за 10 минут → 429', last.status);
+    r = await call('friends', 'GET', undefined, { cookie: vera });
+    ok(r.status === 200, 'список при этом открывается');
+  }
+
+  // удаление аккаунта стирает его связи с обеих сторон
+  r = await call('me', 'DELETE', { password: 'secret-Борис' }, { cookie: boris });
+  ok(r.status === 200, 'Борис удаляет аккаунт');
+  ok(mock.db.prepare("select count(*) c from friendships f where f.user_id not in (select id from users) or f.friend_id not in (select id from users)").get().c === 0, 'связи удалённого аккаунта стёрты');
+  r = await call('friends', 'GET', undefined, { cookie: anna });
+  ok(r.status === 200 && r.data.friends.every(f => f.nick !== 'Борис'), 'у друзей удалённого он исчез', r.data.friends);
+}
 
 // ---------- ошибки базы ----------
 const savedUrl = process.env.GLOBUS_SQL_URL;
